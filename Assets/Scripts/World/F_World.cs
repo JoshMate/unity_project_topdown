@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer), typeof(PolygonCollider2D))]
-public class F_World : F_Ent
+public class F_World : F_Ent, IF_LevelEditorPreview
 {
     [Header("World Features")]
     // Outline and collision shape; the sprite for each shape is set in OB_Config_WorldShapes
@@ -9,6 +9,12 @@ public class F_World : F_Ent
     protected override void Awake()
     {
         base.Awake();
+        ApplyWorldAppearance();
+    }
+
+    /// <summary>Applies the shape and material texture to level editor previews, which never run Awake.</summary>
+    public void PrepareLevelEditorPreview()
+    {
         ApplyWorldAppearance();
     }
 

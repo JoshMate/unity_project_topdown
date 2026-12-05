@@ -2,12 +2,13 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// A level-design placement marker. Its sprite and name label are only visible in the editor; it has no collision and is hidden when the game runs.
+/// A level-design placement marker. Its sprite and name label are only visible in the editors (Unity and the in-game level editor);
+/// it has no collision and is hidden when the game runs.
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(SpriteRenderer))]
-public class F_Point : MonoBehaviour
+public class F_Point : MonoBehaviour, IF_LevelEditorPreview
 {
     [Header("Constants Private")]
     private const string pointLabelObjectName = "PointLabel";
@@ -23,9 +24,9 @@ public class F_Point : MonoBehaviour
     // What this point is used for; game logic finds points by this type
     public enumPointType pointType = enumPointType.None;
 
-#if UNITY_EDITOR
     [Header("Privates")]
     private TextMeshPro pointLabel;
+#if UNITY_EDITOR
     private string pointLabelShownName;
     private Sprite pointLabelShownSprite;
 #endif
@@ -37,6 +38,12 @@ public class F_Point : MonoBehaviour
         {
             GetComponent<SpriteRenderer>().enabled = false;
         }
+    }
+
+    /// <summary>Builds the name label at runtime, so the in-game level editor shows points exactly as the Unity editor does.</summary>
+    public void PrepareLevelEditorPreview()
+    {
+        RefreshLabel();
     }
 
 #if UNITY_EDITOR
@@ -69,7 +76,7 @@ public class F_Point : MonoBehaviour
         Gizmos.DrawCube(pointSprite.bounds.center, pointSprite.bounds.size);
     }
 
-    // Creates, updates or removes the hidden, unsaved label that shows pointName inside the sprite
+    // Keeps the edit-mode label in sync; the game itself never shows it
     private void RefreshEditorLabel()
     {
         if (Application.isPlaying)
@@ -77,9 +84,16 @@ public class F_Point : MonoBehaviour
             return;
         }
 
-        SpriteRenderer pointSpriteRenderer = GetComponent<SpriteRenderer>();
         pointLabelShownName = pointName;
-        pointLabelShownSprite = pointSpriteRenderer.sprite;
+        pointLabelShownSprite = GetComponent<SpriteRenderer>().sprite;
+        RefreshLabel();
+    }
+#endif
+
+    // Creates, updates or removes the label that shows pointName inside the sprite
+    private void RefreshLabel()
+    {
+        SpriteRenderer pointSpriteRenderer = GetComponent<SpriteRenderer>();
 
         if (pointLabel == null)
         {
@@ -99,7 +113,7 @@ public class F_Point : MonoBehaviour
 
         if (pointLabel == null)
         {
-            pointLabel = CreateEditorLabel();
+            pointLabel = CreateLabel();
         }
 
         Bounds spriteBounds = pointSpriteRenderer.sprite.bounds;
@@ -112,12 +126,14 @@ public class F_Point : MonoBehaviour
         pointLabelRenderer.sortingOrder = pointSpriteRenderer.sortingOrder + pointLabelSortingBoost;
     }
 
-    // The label is hidden from the hierarchy, never saved into scenes or prefabs, and cannot be clicked
-    private TextMeshPro CreateEditorLabel()
+    // In edit mode the label is hidden from the hierarchy, never saved into scenes or prefabs, and cannot be clicked.
+    // At runtime (level editor previews) it is a normal child so it is cleaned up with its point.
+    // The label is configured before it is parented: under an inactive parent (level editor staging) TextMeshPro's
+    // Awake would run later and reset these settings, leaving the text too big to draw.
+    private TextMeshPro CreateLabel()
     {
         GameObject labelObject = new GameObject(pointLabelObjectName);
-        labelObject.hideFlags = HideFlags.HideAndDontSave;
-        labelObject.transform.SetParent(transform, false);
+        labelObject.hideFlags = Application.isPlaying ? HideFlags.None : HideFlags.HideAndDontSave;
 
         TextMeshPro createdLabel = labelObject.AddComponent<TextMeshPro>();
         createdLabel.alignment = TextAlignmentOptions.Center;
@@ -127,9 +143,14 @@ public class F_Point : MonoBehaviour
         createdLabel.fontSizeMin = pointLabelFontSizeMin;
         createdLabel.fontSizeMax = pointLabelFontSizeMax;
         createdLabel.color = F_Utility_Config_Colours.cfgColourPointLabelText;
+        labelObject.transform.SetParent(transform, false);
 
-        UnityEditor.SceneVisibilityManager.instance.DisablePicking(labelObject, false);
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            UnityEditor.SceneVisibilityManager.instance.DisablePicking(labelObject, false);
+        }
+#endif
         return createdLabel;
     }
-#endif
 }

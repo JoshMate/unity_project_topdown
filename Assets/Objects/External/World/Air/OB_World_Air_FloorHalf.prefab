@@ -57,6 +57,10 @@ PrefabInstance:
       value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3156603666387615710, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[0].y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3156603666387615710, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[1].x
       value: 0.5
       objectReference: {fileID: 0}
@@ -76,6 +80,10 @@ PrefabInstance:
       propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].x
       value: -0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 3156603666387615710, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
+      propertyPath: m_Points.m_Paths.Array.data[0].Array.data[3].y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4611494174158579643, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -87,6 +95,10 @@ PrefabInstance:
     - target: {fileID: 4611494174158579643, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
       propertyPath: m_SortingLayerID
       value: 1872713263
+      objectReference: {fileID: 0}
+    - target: {fileID: 4611494174158579643, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
       propertyPath: worldShape

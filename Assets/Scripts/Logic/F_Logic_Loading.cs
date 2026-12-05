@@ -32,7 +32,9 @@ public class F_Logic_Loading : MonoBehaviour
         yield return null;
         SetProgress(initSceneProgressShare);
 
-        AsyncOperation gameplayLoad = SceneManager.LoadSceneAsync(F_Utility_Config_Scenes.initialGameplaySceneName, LoadSceneMode.Additive);
+        // Either the default test room or the level base scene, depending on what was chosen in the Play menu
+        string gameplaySceneName = F_Logic_LevelSession.GameplaySceneName;
+        AsyncOperation gameplayLoad = SceneManager.LoadSceneAsync(gameplaySceneName, LoadSceneMode.Additive);
         while (!gameplayLoad.isDone)
         {
             SetProgress(initSceneProgressShare + Mathf.Clamp01(gameplayLoad.progress / asyncLoadReadyProgress) * (1f - initSceneProgressShare));
@@ -40,7 +42,7 @@ public class F_Logic_Loading : MonoBehaviour
         }
 
         SetProgress(1f);
-        SceneManager.SetActiveScene(SceneManager.GetSceneByName(F_Utility_Config_Scenes.initialGameplaySceneName));
+        SceneManager.SetActiveScene(SceneManager.GetSceneByName(gameplaySceneName));
 
         SceneManager.UnloadSceneAsync(F_Utility_Config_Scenes.initSceneName);
         SceneManager.UnloadSceneAsync(F_Utility_Config_Scenes.loadingSceneName);

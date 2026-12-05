@@ -32,7 +32,7 @@ public class F_Logic_InitScene : MonoBehaviour
 
     private void PlacePlayerAtSpawnPoint(Scene loadedScene, LoadSceneMode loadMode)
     {
-        if (loadedScene.name != F_Utility_Config_Scenes.initialGameplaySceneName)
+        if (loadedScene.name != F_Logic_LevelSession.GameplaySceneName)
         {
             return;
         }

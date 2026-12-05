@@ -17,6 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Scene_TestRoom.unity
     guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/Scenes/Scene_Level_Base.unity
+    guid: 90a598766ce0aeb49bc4c70fdd323843
+  - enabled: 1
+    path: Assets/Scenes/Scene_Level_Editor.unity
+    guid: 357cfb9213e9d2546a775f893b645744
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
   m_UseUCBPForAssetBundles: 0

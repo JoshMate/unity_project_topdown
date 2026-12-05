@@ -18,7 +18,9 @@ public static class F_Editor_PlayFromMainMenu
         F_Utility_Config_Scenes.mainMenuSceneName,
         F_Utility_Config_Scenes.loadingSceneName,
         F_Utility_Config_Scenes.initSceneName,
-        F_Utility_Config_Scenes.initialGameplaySceneName
+        F_Utility_Config_Scenes.initialGameplaySceneName,
+        F_Utility_Config_Scenes.levelBaseSceneName,
+        F_Utility_Config_Scenes.levelEditorSceneName
     };
 
     static F_Editor_PlayFromMainMenu()

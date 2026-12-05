@@ -78,4 +78,15 @@ public static class F_Utility_Config_Colours
     public static readonly Color32 cfgColourPointLabelText = cfgColourWhite;
     // Fully transparent so the Scene view click area over a point is invisible
     public static readonly Color32 cfgColourPointPickArea = new Color32(0, 0, 0, 0);
+
+    // Constants Public: Level editor
+    public static readonly Color32 cfgColourLevelEditorHoverBox = new Color32(240, 240, 240, 110);
+    public static readonly Color32 cfgColourLevelEditorSelectionBox = cfgColourWhite;
+    public static readonly Color32 cfgColourLevelEditorModalBackdrop = new Color32(0, 0, 0, 160);
+    public static readonly Color32 cfgColourLevelEditorBorderSelected = cfgColourGuiPanelBorder;
+    public static readonly Color32 cfgColourLevelEditorBorderDefault = cfgColourGuiOptionBackground;
+    public static readonly Color32 cfgColourLevelEditorErrorText = cfgColourHudAmmoEmptyText;
+    public static readonly Color32 cfgColourLevelEditorPlaceholderText = cfgColourGuiSeparator;
+    // Fully transparent but still raycastable, so scroll views and backdrops catch the pointer
+    public static readonly Color32 cfgColourLevelEditorInvisible = new Color32(0, 0, 0, 0);
 }

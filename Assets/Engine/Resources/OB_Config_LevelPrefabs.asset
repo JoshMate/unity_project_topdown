@@ -1,0 +1,1743 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0aee6498e88f614089b0cb66e4c28ac, type: 3}
+  m_Name: OB_Config_LevelPrefabs
+  m_EditorClassIdentifier: Assembly-CSharp::F_Utility_Config_LevelPrefabs
+  cfgLevelPrefabEntries:
+  - prefabId: 629f13020d1cc1e46a59a4aea2c62f10
+    prefabObject: {fileID: 7330765351039066794, guid: 629f13020d1cc1e46a59a4aea2c62f10, type: 3}
+    prefabDisplayName: Chest Common
+    prefabCategoryPath: Ents/Container
+    prefabIconSprite: {fileID: 21300000, guid: 8a6b901d3fcae644b98608a9548fc24f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: e19d49a5475601b4e8009eedbb74305c
+    prefabObject: {fileID: 7330765351039066794, guid: e19d49a5475601b4e8009eedbb74305c, type: 3}
+    prefabDisplayName: Sack
+    prefabCategoryPath: Ents/Container
+    prefabIconSprite: {fileID: 21300000, guid: 7b67711fff222014b92064b04b44328b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 789f6a34dd6d81a4381e15084b727f95
+    prefabObject: {fileID: 5194119782603112733, guid: 789f6a34dd6d81a4381e15084b727f95, type: 3}
+    prefabDisplayName: Energy
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: cbafbc579a04f6f429293a0b30bec0e3, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 8be919d8b1276674da1c1db6fcac0137
+    prefabObject: {fileID: 5194119782603112733, guid: 8be919d8b1276674da1c1db6fcac0137, type: 3}
+    prefabDisplayName: Magnum
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: 1cfe14ff61380014e98cb61515725d62, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 40129d09550e6cf45a60856fa32f5fd3
+    prefabObject: {fileID: 5194119782603112733, guid: 40129d09550e6cf45a60856fa32f5fd3, type: 3}
+    prefabDisplayName: Ordnance
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: bc065be662809ae45a52f1c8be0ff5d9, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 7e226b366eb06a347897a1f7ee111c2d
+    prefabObject: {fileID: 5194119782603112733, guid: 7e226b366eb06a347897a1f7ee111c2d, type: 3}
+    prefabDisplayName: Pistol
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: b2ef29c6ebdf25d42bfa68a91389e0f1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 04d01e6d74af6af40b591a757e41bd02
+    prefabObject: {fileID: 5194119782603112733, guid: 04d01e6d74af6af40b591a757e41bd02, type: 3}
+    prefabDisplayName: Rifle
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: f5159693ba114b244a0aa70a94d7e23c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: df5f3e946acaa3f41a6f2fd47516b46d
+    prefabObject: {fileID: 5194119782603112733, guid: df5f3e946acaa3f41a6f2fd47516b46d, type: 3}
+    prefabDisplayName: Shotgun
+    prefabCategoryPath: Items/Ammo
+    prefabIconSprite: {fileID: 21300000, guid: 160afa291f4b10e4fb57545d27fda0e3, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: ab4d493efe9d07c43bf0c52191b3ff85
+    prefabObject: {fileID: 5194119782603112733, guid: ab4d493efe9d07c43bf0c52191b3ff85, type: 3}
+    prefabDisplayName: Ak47
+    prefabCategoryPath: Items/Weapons/Firearms/Long Arms
+    prefabIconSprite: {fileID: 21300000, guid: 63dca8e0f2240684ba0152f59110441b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 6dc79cad537b9104ba9cd4b713884a3c
+    prefabObject: {fileID: 5194119782603112733, guid: 6dc79cad537b9104ba9cd4b713884a3c, type: 3}
+    prefabDisplayName: Famas
+    prefabCategoryPath: Items/Weapons/Firearms/Long Arms
+    prefabIconSprite: {fileID: 21300000, guid: 9b319aa062e8a8c46a3dcb373ae5e8ce, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 47d67708270cf0e498fb3bf92afe8fca
+    prefabObject: {fileID: 5194119782603112733, guid: 47d67708270cf0e498fb3bf92afe8fca, type: 3}
+    prefabDisplayName: Hunting Rifle
+    prefabCategoryPath: Items/Weapons/Firearms/Long Arms
+    prefabIconSprite: {fileID: 21300000, guid: 10a59948f9a223a4ab0f3e2bb1c3a144, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 0674c73fc68012540a1e73bbd9039f43
+    prefabObject: {fileID: 5194119782603112733, guid: 0674c73fc68012540a1e73bbd9039f43, type: 3}
+    prefabDisplayName: Pump Action Shotgun
+    prefabCategoryPath: Items/Weapons/Firearms/Long Arms
+    prefabIconSprite: {fileID: 21300000, guid: a2fcca167dccd0d42b27ad3cec16e78a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 8828cefe3d9a5f64496602cb59f7e62c
+    prefabObject: {fileID: 5194119782603112733, guid: 8828cefe3d9a5f64496602cb59f7e62c, type: 3}
+    prefabDisplayName: Glock
+    prefabCategoryPath: Items/Weapons/Firearms/Small Arms
+    prefabIconSprite: {fileID: 21300000, guid: e7a68358ea10b04488655010b0450ffd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: b929ad96510336143b748728c06ed87f
+    prefabObject: {fileID: 4347186304033204569, guid: b929ad96510336143b748728c06ed87f, type: 3}
+    prefabDisplayName: Kitchen Knife
+    prefabCategoryPath: Items/Weapons/Melee/One Handed
+    prefabIconSprite: {fileID: 21300000, guid: ca27fc1e919dd04429bf5ca16b914a81, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 89c151c4c2b6ac645884d554bd81716b
+    prefabObject: {fileID: 4347186304033204569, guid: 89c151c4c2b6ac645884d554bd81716b, type: 3}
+    prefabDisplayName: Unarmed
+    prefabCategoryPath: Items/Weapons/Melee/One Handed
+    prefabIconSprite: {fileID: 21300000, guid: 444107d253c194d42aebac6f0b630c7c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 7377f3a45f3bfe34092067c197c66708
+    prefabObject: {fileID: 4347186304033204569, guid: 7377f3a45f3bfe34092067c197c66708, type: 3}
+    prefabDisplayName: Zombie Claw
+    prefabCategoryPath: Items/Weapons/Melee/One Handed
+    prefabIconSprite: {fileID: 21300000, guid: f6cf5c70548fa864b82ae39fb0de1a2b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 2ca70a939e1a9e94c92511ad53421378
+    prefabObject: {fileID: 4347186304033204569, guid: 2ca70a939e1a9e94c92511ad53421378, type: 3}
+    prefabDisplayName: Base Ball Bat
+    prefabCategoryPath: Items/Weapons/Melee/Two handed
+    prefabIconSprite: {fileID: 21300000, guid: ff8120af70707744f86b81ec15325e9c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: acbde03d11abcba4bb2e63e882b909f7
+    prefabObject: {fileID: 489975696165763748, guid: acbde03d11abcba4bb2e63e882b909f7, type: 3}
+    prefabDisplayName: Bandit Friend
+    prefabCategoryPath: Npcs
+    prefabIconSprite: {fileID: 21300000, guid: 4563ea73dbbc73c4ebb64755c1d208f2, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 1a8284568a59f0b4dba45a10537aeda2
+    prefabObject: {fileID: 489975696165763748, guid: 1a8284568a59f0b4dba45a10537aeda2, type: 3}
+    prefabDisplayName: Zombie Basic
+    prefabCategoryPath: Npcs
+    prefabIconSprite: {fileID: 21300000, guid: c32958d4368a51b40b5cd1fd5436ee5b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: d1e31b92772047e4bbf958396c2fcd76
+    prefabObject: {fileID: 412539966889557468, guid: d1e31b92772047e4bbf958396c2fcd76, type: 3}
+    prefabDisplayName: Player Spawn
+    prefabCategoryPath: Points/FunctionPoints
+    prefabIconSprite: {fileID: 21300000, guid: 046550661b20dc44a9672f42df49b83e, type: 3}
+    prefabIconLabel: This thing spawns the player bruh. Like crazy man
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 69f94e68078b1d4458b5af78e27c4578
+    prefabObject: {fileID: 2869604562255069208, guid: 69f94e68078b1d4458b5af78e27c4578, type: 3}
+    prefabDisplayName: Test Random Ammo
+    prefabCategoryPath: Points/ItemSpawns
+    prefabIconSprite: {fileID: 21300000, guid: db4f81f2c0f6ed043b5c6580cf91b03c, type: 3}
+    prefabIconLabel: Test Random Ammo
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: f3df2ada3a8381f4b83ed58091158f7f
+    prefabObject: {fileID: 2869604562255069208, guid: f3df2ada3a8381f4b83ed58091158f7f, type: 3}
+    prefabDisplayName: Test Random Weapon
+    prefabCategoryPath: Points/ItemSpawns
+    prefabIconSprite: {fileID: 21300000, guid: db4f81f2c0f6ed043b5c6580cf91b03c, type: 3}
+    prefabIconLabel: Test Random Weapon
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: f78afb6b85e34f1448567a9319c1c96f
+    prefabObject: {fileID: 7159448023948557509, guid: f78afb6b85e34f1448567a9319c1c96f, type: 3}
+    prefabDisplayName: Bandit Friend
+    prefabCategoryPath: Points/NpcSpawns
+    prefabIconSprite: {fileID: 21300000, guid: bb5842aa9cf306f4f890635b58d09b6f, type: 3}
+    prefabIconLabel: Bandit Friend Spawn
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: c4134c11ffbd6704dbe14693fbb51230
+    prefabObject: {fileID: 7159448023948557509, guid: c4134c11ffbd6704dbe14693fbb51230, type: 3}
+    prefabDisplayName: Zombie Basic
+    prefabCategoryPath: Points/NpcSpawns
+    prefabIconSprite: {fileID: 21300000, guid: bb5842aa9cf306f4f890635b58d09b6f, type: 3}
+    prefabIconLabel: Zombie Spawn
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: d965af0ec47e85742911d3032aa0392e
+    prefabObject: {fileID: 4063182576597835982, guid: d965af0ec47e85742911d3032aa0392e, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 13
+  - prefabId: bc0b24a338637044c980a4dac2601fa8
+    prefabObject: {fileID: 4580217779709152880, guid: bc0b24a338637044c980a4dac2601fa8, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 13
+  - prefabId: 5051d44752cae36418042c85ba16048e
+    prefabObject: {fileID: 591195245358269788, guid: 5051d44752cae36418042c85ba16048e, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 13
+  - prefabId: 2fe403a4f523ad342abd0ce335ef4771
+    prefabObject: {fileID: 9179206135497246292, guid: 2fe403a4f523ad342abd0ce335ef4771, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 13
+  - prefabId: 8f521f7981f232a4a8c2d4bf739e0946
+    prefabObject: {fileID: 1481057742424028736, guid: 8f521f7981f232a4a8c2d4bf739e0946, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 13
+  - prefabId: cc607b6b5b4343441b56f89b7eeac3fa
+    prefabObject: {fileID: 1426405324829871974, guid: cc607b6b5b4343441b56f89b7eeac3fa, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 13
+  - prefabId: 59de6eefbb156ea40b49ba2c139dc8ec
+    prefabObject: {fileID: 1714088497693469635, guid: 59de6eefbb156ea40b49ba2c139dc8ec, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 13
+  - prefabId: 36cff11ce5de20c49a1dda9545f9565f
+    prefabObject: {fileID: 8492854926240287649, guid: 36cff11ce5de20c49a1dda9545f9565f, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 13
+  - prefabId: 8b1c327d5d594af4a9f42dbbb67f72c8
+    prefabObject: {fileID: 8516758935977347083, guid: 8b1c327d5d594af4a9f42dbbb67f72c8, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 13
+  - prefabId: 35b5c09b119aec7469878fe705c0e9d8
+    prefabObject: {fileID: 7487505333808042582, guid: 35b5c09b119aec7469878fe705c0e9d8, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 13
+  - prefabId: 8e0ffd896c4edc543bf8e8e36df84ef3
+    prefabObject: {fileID: 3171050880390493009, guid: 8e0ffd896c4edc543bf8e8e36df84ef3, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 13
+  - prefabId: 6f8f38cafc4713e43b93c1039c42a3f7
+    prefabObject: {fileID: 5899898345606418137, guid: 6f8f38cafc4713e43b93c1039c42a3f7, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Air
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 13
+  - prefabId: a13bce99983e02744a27eb1de1a22200
+    prefabObject: {fileID: 5275587193527777709, guid: a13bce99983e02744a27eb1de1a22200, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 8
+  - prefabId: f74ad3eab3300144ab1a49162f1a5030
+    prefabObject: {fileID: 6297842384566474990, guid: f74ad3eab3300144ab1a49162f1a5030, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 8
+  - prefabId: 9aa4b0dfb411dbf4d886f97a2211b3db
+    prefabObject: {fileID: 4676244867983182889, guid: 9aa4b0dfb411dbf4d886f97a2211b3db, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 8
+  - prefabId: 09b2642af030540428a20a4c5024c5c9
+    prefabObject: {fileID: 2818952943735883928, guid: 09b2642af030540428a20a4c5024c5c9, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 8
+  - prefabId: ea9613390d0820342af0874bcd754100
+    prefabObject: {fileID: 4848955121532438997, guid: ea9613390d0820342af0874bcd754100, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 8
+  - prefabId: d647da4f5e43e2943ad3d15079c10a56
+    prefabObject: {fileID: 963102121287813046, guid: d647da4f5e43e2943ad3d15079c10a56, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 8
+  - prefabId: 6cc7ed5344fc7004eb486c5d7346f8d4
+    prefabObject: {fileID: 2954113230365730003, guid: 6cc7ed5344fc7004eb486c5d7346f8d4, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 8
+  - prefabId: deed9a98254629b4ca49798486207c90
+    prefabObject: {fileID: 4425158634693889206, guid: deed9a98254629b4ca49798486207c90, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 8
+  - prefabId: 5105ef546f5826a428c247f0a2e03cbc
+    prefabObject: {fileID: 8375439483187718660, guid: 5105ef546f5826a428c247f0a2e03cbc, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 8
+  - prefabId: 2145ca59585c68144a97ae3b5fa4c5a7
+    prefabObject: {fileID: 7811598755949926708, guid: 2145ca59585c68144a97ae3b5fa4c5a7, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 8
+  - prefabId: 6c8a4562773818b498c1358871d74b0c
+    prefabObject: {fileID: 6885538485101231095, guid: 6c8a4562773818b498c1358871d74b0c, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 8
+  - prefabId: 13e8a723a17d21a4d885e461a2fdefbb
+    prefabObject: {fileID: 7720269589643986388, guid: 13e8a723a17d21a4d885e461a2fdefbb, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Composite
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 8
+  - prefabId: 47d3103e630e33e4b97eb6060a415abc
+    prefabObject: {fileID: 2942975500820244702, guid: 47d3103e630e33e4b97eb6060a415abc, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 0
+  - prefabId: 3f42e3f562292564a88a841474e6f627
+    prefabObject: {fileID: 590991786951584607, guid: 3f42e3f562292564a88a841474e6f627, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 0
+  - prefabId: b3840885865e37b4396e631bd89c79b3
+    prefabObject: {fileID: 5605668436331637676, guid: b3840885865e37b4396e631bd89c79b3, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 0
+  - prefabId: f579faebb47b7674283af0508d2f5588
+    prefabObject: {fileID: 4275687359599828123, guid: f579faebb47b7674283af0508d2f5588, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 0
+  - prefabId: a07b3e64b3859c3469e1affa4a6fad63
+    prefabObject: {fileID: 2731042908510426853, guid: a07b3e64b3859c3469e1affa4a6fad63, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 0
+  - prefabId: e0467ab66db28f44599f21d5bde6446a
+    prefabObject: {fileID: 7351063776305501143, guid: e0467ab66db28f44599f21d5bde6446a, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+  - prefabId: 11250b31ea8c3dc418e3dfd22fbf4bb5
+    prefabObject: {fileID: 3331171369043848935, guid: 11250b31ea8c3dc418e3dfd22fbf4bb5, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 0
+  - prefabId: e4eff999aab05cf4bac6e3ac816c0f2c
+    prefabObject: {fileID: 5763510851091558805, guid: e4eff999aab05cf4bac6e3ac816c0f2c, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 0
+  - prefabId: f9dd6bf048a08a846b5b7ab39ab518d5
+    prefabObject: {fileID: 1455232238239711998, guid: f9dd6bf048a08a846b5b7ab39ab518d5, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 0
+  - prefabId: 56c47120cfed0f64187d2439b9d629e5
+    prefabObject: {fileID: 7686305027692262808, guid: 56c47120cfed0f64187d2439b9d629e5, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 0
+  - prefabId: c0f9d818fd05c8945878dc1cd3ae3679
+    prefabObject: {fileID: 900686811952549990, guid: c0f9d818fd05c8945878dc1cd3ae3679, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 0
+  - prefabId: ee07f1cbefa460b44ad39b437d9592da
+    prefabObject: {fileID: 8925991240188527124, guid: ee07f1cbefa460b44ad39b437d9592da, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Dirt
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 0
+  - prefabId: 77458624ef994b242acf09e688f8ce2e
+    prefabObject: {fileID: 6630136472201173246, guid: 77458624ef994b242acf09e688f8ce2e, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 9
+  - prefabId: 24b2434e88d5a32429c705e1cd872f60
+    prefabObject: {fileID: 7700930496426789096, guid: 24b2434e88d5a32429c705e1cd872f60, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 9
+  - prefabId: f47bb33c6f1e65249975ae4d94daf61c
+    prefabObject: {fileID: 1772422987455600237, guid: f47bb33c6f1e65249975ae4d94daf61c, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 9
+  - prefabId: 4b1e0ecd9aadf0644969abeddf61b0c7
+    prefabObject: {fileID: 4500102618444929724, guid: 4b1e0ecd9aadf0644969abeddf61b0c7, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 9
+  - prefabId: 45247a6a5a52be54ea3a08531a2ad01f
+    prefabObject: {fileID: 6930069787326116977, guid: 45247a6a5a52be54ea3a08531a2ad01f, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 9
+  - prefabId: 2be7caad871c3d54aafc34365aba4f3a
+    prefabObject: {fileID: 3485917314361284592, guid: 2be7caad871c3d54aafc34365aba4f3a, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 9
+  - prefabId: 89651b9c5b4618644ac55153b60ea376
+    prefabObject: {fileID: 4666174384085520625, guid: 89651b9c5b4618644ac55153b60ea376, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 9
+  - prefabId: efe48eaae65121342a26e32b7d2371de
+    prefabObject: {fileID: 7464425890708590999, guid: efe48eaae65121342a26e32b7d2371de, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 9
+  - prefabId: 02ed814f9de19b14fb31daf7d8f18088
+    prefabObject: {fileID: 4632701906239953018, guid: 02ed814f9de19b14fb31daf7d8f18088, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 9
+  - prefabId: 9e6dd82a5be842745af17689dec7de52
+    prefabObject: {fileID: 6563612551601512591, guid: 9e6dd82a5be842745af17689dec7de52, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 9
+  - prefabId: cea65a3546dcd8247804213c7440713c
+    prefabObject: {fileID: 8350153322190039992, guid: cea65a3546dcd8247804213c7440713c, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 9
+  - prefabId: cbf43ddedacbca841b076ea0b980204b
+    prefabObject: {fileID: 977870263475466718, guid: cbf43ddedacbca841b076ea0b980204b, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Glass
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 9
+  - prefabId: 4703e3cacd78fbf4f91dbbb33222996b
+    prefabObject: {fileID: 2835740004740430994, guid: 4703e3cacd78fbf4f91dbbb33222996b, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 3
+  - prefabId: 457572c7cfd4cb64fb04856a56f4ef6e
+    prefabObject: {fileID: 3807777892799258714, guid: 457572c7cfd4cb64fb04856a56f4ef6e, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 3
+  - prefabId: 9771c4128bd215c4bb7f2a429b9b2a44
+    prefabObject: {fileID: 1072787913430206859, guid: 9771c4128bd215c4bb7f2a429b9b2a44, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 3
+  - prefabId: 15b3a0b224c3d464997da9521533a87d
+    prefabObject: {fileID: 743685170530582107, guid: 15b3a0b224c3d464997da9521533a87d, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 3
+  - prefabId: 9538fdd26b499bd4493d8894d4eb9e1e
+    prefabObject: {fileID: 2972637100544332312, guid: 9538fdd26b499bd4493d8894d4eb9e1e, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 3
+  - prefabId: 71a0b6c1f54f26742b8808c7b2dc422c
+    prefabObject: {fileID: 4852424403779412194, guid: 71a0b6c1f54f26742b8808c7b2dc422c, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 3
+  - prefabId: 3fd866e08a812e647b0f18049bf1f2f7
+    prefabObject: {fileID: 5310403694785267917, guid: 3fd866e08a812e647b0f18049bf1f2f7, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 3
+  - prefabId: 8a6adb2081c8610449a50b2cd5b24b0e
+    prefabObject: {fileID: 7543300412888787861, guid: 8a6adb2081c8610449a50b2cd5b24b0e, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 3
+  - prefabId: 2ae78d9b9a74fb14880bcb352440bc27
+    prefabObject: {fileID: 3067547994070632810, guid: 2ae78d9b9a74fb14880bcb352440bc27, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 3
+  - prefabId: 55c2703297b103f4da276ead5a054d80
+    prefabObject: {fileID: 4477009098605572483, guid: 55c2703297b103f4da276ead5a054d80, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 3
+  - prefabId: 4e99c0bf1caa5d743b3c53760b4eac5c
+    prefabObject: {fileID: 4522020936727160404, guid: 4e99c0bf1caa5d743b3c53760b4eac5c, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 3
+  - prefabId: 75a96d504e32b454c8ddcf3e406510f3
+    prefabObject: {fileID: 1320108204429612155, guid: 75a96d504e32b454c8ddcf3e406510f3, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Grass
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 3
+  - prefabId: 0f48f42e4bbd1ba4f9f4caf676509ca8
+    prefabObject: {fileID: 4441635000707586432, guid: 0f48f42e4bbd1ba4f9f4caf676509ca8, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 11
+  - prefabId: 568aba75e38fe8c4c84a859666a40a5e
+    prefabObject: {fileID: 6994652436023311618, guid: 568aba75e38fe8c4c84a859666a40a5e, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 11
+  - prefabId: e78bc63df043d014295f8ba25c003fa4
+    prefabObject: {fileID: 3882294606031264068, guid: e78bc63df043d014295f8ba25c003fa4, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 11
+  - prefabId: 2270c4fbc78357041b68fd43683ac79c
+    prefabObject: {fileID: 7336982757390223341, guid: 2270c4fbc78357041b68fd43683ac79c, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 11
+  - prefabId: 8278afa0bafeaac4f892459fb839e4bc
+    prefabObject: {fileID: 6095118256908436806, guid: 8278afa0bafeaac4f892459fb839e4bc, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 11
+  - prefabId: 25966d325379e79478fb095709c826ee
+    prefabObject: {fileID: 5275769129684649631, guid: 25966d325379e79478fb095709c826ee, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 11
+  - prefabId: c905687e7d335af489fbe907c6a39283
+    prefabObject: {fileID: 4109880471760680520, guid: c905687e7d335af489fbe907c6a39283, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 11
+  - prefabId: 555aceb1768927844978d121cab76cc8
+    prefabObject: {fileID: 4048440697182969551, guid: 555aceb1768927844978d121cab76cc8, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 11
+  - prefabId: 66697949bc556c246a91f60ad5d43c87
+    prefabObject: {fileID: 7196954688073452335, guid: 66697949bc556c246a91f60ad5d43c87, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 11
+  - prefabId: 4b1d31f30f7e24e429f782a5a8216d7a
+    prefabObject: {fileID: 6333978506146867950, guid: 4b1d31f30f7e24e429f782a5a8216d7a, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 11
+  - prefabId: af2da2ddb885b284b964b2e02f10ddfb
+    prefabObject: {fileID: 3811736256581360322, guid: af2da2ddb885b284b964b2e02f10ddfb, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 11
+  - prefabId: a49b1f4605741a843a991a54f2346ce3
+    prefabObject: {fileID: 3190842134737725054, guid: a49b1f4605741a843a991a54f2346ce3, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Meat
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 11
+  - prefabId: afe61a0569d8f1b459b0473c5d58a467
+    prefabObject: {fileID: 8747435282257400256, guid: afe61a0569d8f1b459b0473c5d58a467, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 7
+  - prefabId: 1ac8dc386bd43fb4f8c334247a367dd2
+    prefabObject: {fileID: 5266735846875289645, guid: 1ac8dc386bd43fb4f8c334247a367dd2, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 7
+  - prefabId: e0d2fbdabba3cdd40bd73d143826bc57
+    prefabObject: {fileID: 5284963598323719412, guid: e0d2fbdabba3cdd40bd73d143826bc57, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 7
+  - prefabId: 27c30a7c6289bf8498c7be062c5ee79c
+    prefabObject: {fileID: 3244520576264139436, guid: 27c30a7c6289bf8498c7be062c5ee79c, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 7
+  - prefabId: 6c9a3d6f3ee155041b4107efed891d57
+    prefabObject: {fileID: 1274448334294327895, guid: 6c9a3d6f3ee155041b4107efed891d57, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 7
+  - prefabId: 4553a4e650c7a1043ad1cb70ced44876
+    prefabObject: {fileID: 6373811865100791589, guid: 4553a4e650c7a1043ad1cb70ced44876, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 7
+  - prefabId: 09131672d46c3864caf6667b8c0eebe8
+    prefabObject: {fileID: 7676589515814044261, guid: 09131672d46c3864caf6667b8c0eebe8, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 7
+  - prefabId: 20bd3653e775cfc43b0287fb2abddcc8
+    prefabObject: {fileID: 2400806598542746310, guid: 20bd3653e775cfc43b0287fb2abddcc8, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 7
+  - prefabId: 1dd9a5b8b0b50014ba67f4098acce23e
+    prefabObject: {fileID: 937114808832886909, guid: 1dd9a5b8b0b50014ba67f4098acce23e, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 7
+  - prefabId: d60f7746c97fd0a4498aef9c5d9f0a69
+    prefabObject: {fileID: 3645346817312175172, guid: d60f7746c97fd0a4498aef9c5d9f0a69, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 7
+  - prefabId: 915bc62c39b223c4a9626a5533006833
+    prefabObject: {fileID: 7075814661538643058, guid: 915bc62c39b223c4a9626a5533006833, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 7
+  - prefabId: acff0a4b9dd505b46bef8df4e5676b2d
+    prefabObject: {fileID: 8364169078371672158, guid: acff0a4b9dd505b46bef8df4e5676b2d, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Metal
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 7
+  - prefabId: 4b73c97d0c3774d409dd967b31cd111a
+    prefabObject: {fileID: 90497432125684140, guid: 4b73c97d0c3774d409dd967b31cd111a, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 10
+  - prefabId: d57d8c2330987b148957f458fe2bd2c1
+    prefabObject: {fileID: 3953864370423723383, guid: d57d8c2330987b148957f458fe2bd2c1, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 10
+  - prefabId: 4424498f014872246bac0d915d8bd73f
+    prefabObject: {fileID: 5160477461994319683, guid: 4424498f014872246bac0d915d8bd73f, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 10
+  - prefabId: e2da85a3cd91e884c8f4366ad351d36e
+    prefabObject: {fileID: 6649549693237820885, guid: e2da85a3cd91e884c8f4366ad351d36e, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 10
+  - prefabId: 4752e74ad6a08044f800c0487bddb9f8
+    prefabObject: {fileID: 4526070314005805544, guid: 4752e74ad6a08044f800c0487bddb9f8, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 10
+  - prefabId: 61b85307518be2641a1e0b185f64a27f
+    prefabObject: {fileID: 2954941006377139167, guid: 61b85307518be2641a1e0b185f64a27f, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 10
+  - prefabId: 21786f4a2be32964e8f915fd8bbdf92d
+    prefabObject: {fileID: 5540959888616123260, guid: 21786f4a2be32964e8f915fd8bbdf92d, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 10
+  - prefabId: 94b7ab4b155edce49bb624a164f5e125
+    prefabObject: {fileID: 7422089135366650139, guid: 94b7ab4b155edce49bb624a164f5e125, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 10
+  - prefabId: 4e1bb9df8e6cece429ce016c976223ef
+    prefabObject: {fileID: 3765883858046447699, guid: 4e1bb9df8e6cece429ce016c976223ef, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 10
+  - prefabId: 6852f8c67e22dc84eb8ac0acc006df92
+    prefabObject: {fileID: 1266987282164794663, guid: 6852f8c67e22dc84eb8ac0acc006df92, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 10
+  - prefabId: e2b7e3ace203b62498b8d7f3e013822e
+    prefabObject: {fileID: 4261758310871982317, guid: e2b7e3ace203b62498b8d7f3e013822e, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 10
+  - prefabId: 776f32e2d33573740ad099781148018c
+    prefabObject: {fileID: 4999952472672475833, guid: 776f32e2d33573740ad099781148018c, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Perspex
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 10
+  - prefabId: 7d56cccf77e4bf648ab3473dfcc6d8ce
+    prefabObject: {fileID: 8221238804118015309, guid: 7d56cccf77e4bf648ab3473dfcc6d8ce, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 5
+  - prefabId: 1ef4faec938fa6d4c928283077e1ea3e
+    prefabObject: {fileID: 7388718295267828695, guid: 1ef4faec938fa6d4c928283077e1ea3e, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 5
+  - prefabId: d70c3b06833480a48a352f6549ab6637
+    prefabObject: {fileID: 1121266647161502434, guid: d70c3b06833480a48a352f6549ab6637, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 5
+  - prefabId: 7ac9c3c7ac5aa1643a4fcc0698311404
+    prefabObject: {fileID: 2916103732852129720, guid: 7ac9c3c7ac5aa1643a4fcc0698311404, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 5
+  - prefabId: f7d16e8f4fcb8ac42a7e9586ee19c2d9
+    prefabObject: {fileID: 5640356461076486811, guid: f7d16e8f4fcb8ac42a7e9586ee19c2d9, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 5
+  - prefabId: e7b779903b1420349bdf7175a9adac1f
+    prefabObject: {fileID: 7963455228472638536, guid: e7b779903b1420349bdf7175a9adac1f, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 5
+  - prefabId: a285560b3f6b26745b1f360fc414a487
+    prefabObject: {fileID: 4130985029685657596, guid: a285560b3f6b26745b1f360fc414a487, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 5
+  - prefabId: f7498bd2ee544aa4bae10e5bbd1c295f
+    prefabObject: {fileID: 6433298653265638309, guid: f7498bd2ee544aa4bae10e5bbd1c295f, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 5
+  - prefabId: 8a4e00b45e4e5a3448559a6bf92e160f
+    prefabObject: {fileID: 4499618966059150812, guid: 8a4e00b45e4e5a3448559a6bf92e160f, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 5
+  - prefabId: 8d3577eff4ec1db4c8317265d221ac25
+    prefabObject: {fileID: 4979163742376830378, guid: 8d3577eff4ec1db4c8317265d221ac25, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 5
+  - prefabId: 9f88e9d3aed9fdd49b38323bd8379069
+    prefabObject: {fileID: 5607824970699772625, guid: 9f88e9d3aed9fdd49b38323bd8379069, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 5
+  - prefabId: ef7181e654f2ae24ca13da02a0a4b2d3
+    prefabObject: {fileID: 1683517430860198609, guid: ef7181e654f2ae24ca13da02a0a4b2d3, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Plastic
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 5
+  - prefabId: dfb0b6e174043014e8cbee2db17e05f4
+    prefabObject: {fileID: 6158603809563214230, guid: dfb0b6e174043014e8cbee2db17e05f4, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 1
+  - prefabId: 6344b3353ef426f478c3c0566cece84c
+    prefabObject: {fileID: 7519038928959056808, guid: 6344b3353ef426f478c3c0566cece84c, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 1
+  - prefabId: 7842ad127c6863d47a921b41fef03920
+    prefabObject: {fileID: 4798299416693326073, guid: 7842ad127c6863d47a921b41fef03920, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 1
+  - prefabId: 0f912df226e94c447b89fc89e3fdcedc
+    prefabObject: {fileID: 4389738160636799720, guid: 0f912df226e94c447b89fc89e3fdcedc, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 1
+  - prefabId: 13b1c4851c704e045baf9ea0b36dd7b1
+    prefabObject: {fileID: 6092582843357561777, guid: 13b1c4851c704e045baf9ea0b36dd7b1, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 1
+  - prefabId: 857e56b038e183a4f9231dc435c2c434
+    prefabObject: {fileID: 7151975379469067881, guid: 857e56b038e183a4f9231dc435c2c434, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 1
+  - prefabId: 0fd477ec2cff10e49a3a5abb98ea6570
+    prefabObject: {fileID: 4523013556551906031, guid: 0fd477ec2cff10e49a3a5abb98ea6570, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 1
+  - prefabId: 656f6f6a254c9b849b9919cb3825f0b7
+    prefabObject: {fileID: 1248774370187420380, guid: 656f6f6a254c9b849b9919cb3825f0b7, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 1
+  - prefabId: 2490728b249347a4eadb0dcc0295013f
+    prefabObject: {fileID: 1196270692575658727, guid: 2490728b249347a4eadb0dcc0295013f, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 1
+  - prefabId: ee990773cca18b94a82d0cab2bf91244
+    prefabObject: {fileID: 6434667212713521932, guid: ee990773cca18b94a82d0cab2bf91244, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 1
+  - prefabId: 2de203cfd4caf674985fe7c838cff29f
+    prefabObject: {fileID: 6552033209561380293, guid: 2de203cfd4caf674985fe7c838cff29f, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 1
+  - prefabId: 03c518c2bc6effd459c0702f81a07fd1
+    prefabObject: {fileID: 6537230366485525859, guid: 03c518c2bc6effd459c0702f81a07fd1, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Sand
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 1
+  - prefabId: 01bcb1291feebdd4f9759f1519b9f3df
+    prefabObject: {fileID: 1591878334180333249, guid: 01bcb1291feebdd4f9759f1519b9f3df, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 2
+  - prefabId: 453172e5955b7f54f8b59fb886925928
+    prefabObject: {fileID: 8620443001534120863, guid: 453172e5955b7f54f8b59fb886925928, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 2
+  - prefabId: 39ddd915c972e474bb7173e881b8ca2c
+    prefabObject: {fileID: 1238072014669528575, guid: 39ddd915c972e474bb7173e881b8ca2c, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 2
+  - prefabId: 82bf236bf4f44984fa67927be9f3f5c4
+    prefabObject: {fileID: 2869731998003892078, guid: 82bf236bf4f44984fa67927be9f3f5c4, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 2
+  - prefabId: 6d6f23dfde90abb45b647bbe53fa81ae
+    prefabObject: {fileID: 4181300458652122169, guid: 6d6f23dfde90abb45b647bbe53fa81ae, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 2
+  - prefabId: 3b6002ff79da4414180ca88cfcbdddd9
+    prefabObject: {fileID: 8936391163775874733, guid: 3b6002ff79da4414180ca88cfcbdddd9, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 2
+  - prefabId: 242526e6d60615d4eb64bb1bb46d44ff
+    prefabObject: {fileID: 3404308724515149729, guid: 242526e6d60615d4eb64bb1bb46d44ff, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 2
+  - prefabId: 8e13236b07508254f804ed97806188c8
+    prefabObject: {fileID: 242360642950125495, guid: 8e13236b07508254f804ed97806188c8, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 2
+  - prefabId: d58ccd14031aea747b064299520b9465
+    prefabObject: {fileID: 8399591412479286255, guid: d58ccd14031aea747b064299520b9465, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 2
+  - prefabId: 6b4e99bd90e766344826da5910ab7564
+    prefabObject: {fileID: 8801073491658838631, guid: 6b4e99bd90e766344826da5910ab7564, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 2
+  - prefabId: beb18cea9849c4f4d9adca9c6e4164c6
+    prefabObject: {fileID: 784712119740767449, guid: beb18cea9849c4f4d9adca9c6e4164c6, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 2
+  - prefabId: 27e47afec51460d4ea69a332fa085e62
+    prefabObject: {fileID: 7052482546853299277, guid: 27e47afec51460d4ea69a332fa085e62, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Snow
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 2
+  - prefabId: a95a7f111763b4e4db74c242bee9bf4c
+    prefabObject: {fileID: 8821802345027890377, guid: a95a7f111763b4e4db74c242bee9bf4c, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 6
+  - prefabId: 8afa1bfea824a8243bc9e0fdc414311a
+    prefabObject: {fileID: 5542756177097409508, guid: 8afa1bfea824a8243bc9e0fdc414311a, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 6
+  - prefabId: 398dbb759e2a59f4d97a0bb32c778b51
+    prefabObject: {fileID: 4474377416088106786, guid: 398dbb759e2a59f4d97a0bb32c778b51, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 6
+  - prefabId: a21cff7d526732942bb8541de036c6c7
+    prefabObject: {fileID: 8151073305835803822, guid: a21cff7d526732942bb8541de036c6c7, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 6
+  - prefabId: d8a25f232d74c154db636405de39d2b1
+    prefabObject: {fileID: 5797439513513632508, guid: d8a25f232d74c154db636405de39d2b1, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 6
+  - prefabId: d2751449f69f31a46985028a0bb1056b
+    prefabObject: {fileID: 6966374845926458275, guid: d2751449f69f31a46985028a0bb1056b, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 6
+  - prefabId: f6b672c849f1713408fd5fe23b6ddc5e
+    prefabObject: {fileID: 1339895157568234303, guid: f6b672c849f1713408fd5fe23b6ddc5e, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 6
+  - prefabId: 38122c1ddeea0cf47b0ff9689c17540c
+    prefabObject: {fileID: 3028154151561745447, guid: 38122c1ddeea0cf47b0ff9689c17540c, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 6
+  - prefabId: dc099d281e154c74dbbaf34572f891ec
+    prefabObject: {fileID: 7800547723201195962, guid: dc099d281e154c74dbbaf34572f891ec, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 6
+  - prefabId: 71764bebb1a936246b5cbb73c746265c
+    prefabObject: {fileID: 7120383892566353303, guid: 71764bebb1a936246b5cbb73c746265c, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 6
+  - prefabId: 6dbd2932d4a7ee744b70fae0b947e1aa
+    prefabObject: {fileID: 8074404044881271592, guid: 6dbd2932d4a7ee744b70fae0b947e1aa, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 6
+  - prefabId: 530dd8754f90a0642911f018c3514157
+    prefabObject: {fileID: 7438125203930047746, guid: 530dd8754f90a0642911f018c3514157, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Stone
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 6
+  - prefabId: 6921a676ff565da42967cf063cc1f281
+    prefabObject: {fileID: 1421337191524669877, guid: 6921a676ff565da42967cf063cc1f281, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 12
+  - prefabId: 98f7eabec87d80b48b15ec61fdd9c655
+    prefabObject: {fileID: 3503239950213908305, guid: 98f7eabec87d80b48b15ec61fdd9c655, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 12
+  - prefabId: ed66176b7e9849a468b8daad4e9e4fb3
+    prefabObject: {fileID: 7237471118623243770, guid: ed66176b7e9849a468b8daad4e9e4fb3, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 12
+  - prefabId: 9058c03d2f47e564ba690dfe74ed46a4
+    prefabObject: {fileID: 2647355813109653876, guid: 9058c03d2f47e564ba690dfe74ed46a4, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 12
+  - prefabId: 6f1c8c574dd41d64ba4790bab19403ab
+    prefabObject: {fileID: 4697212065415308912, guid: 6f1c8c574dd41d64ba4790bab19403ab, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 12
+  - prefabId: 2bf4ce7c6e889c840877ab9a05011cb8
+    prefabObject: {fileID: 4547872873006823829, guid: 2bf4ce7c6e889c840877ab9a05011cb8, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 12
+  - prefabId: d2c1adab59f1eb14190ab88f6c1bd3f3
+    prefabObject: {fileID: 5864367834623397743, guid: d2c1adab59f1eb14190ab88f6c1bd3f3, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 12
+  - prefabId: f6db5d2ef717c9349a8e27ea41787035
+    prefabObject: {fileID: 5438922236977943374, guid: f6db5d2ef717c9349a8e27ea41787035, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 12
+  - prefabId: 87cbe402cb5f5cd498321b430829de25
+    prefabObject: {fileID: 2319307661203769337, guid: 87cbe402cb5f5cd498321b430829de25, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 12
+  - prefabId: df01f11a8ac800a4b9318bafb4dd2cf7
+    prefabObject: {fileID: 4946495994726996168, guid: df01f11a8ac800a4b9318bafb4dd2cf7, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 12
+  - prefabId: b5bcd2ef37e3e20429ddedd119eb734c
+    prefabObject: {fileID: 7490115489909345236, guid: b5bcd2ef37e3e20429ddedd119eb734c, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 12
+  - prefabId: 7ac2e6b38c5d43340ace74979b0dc31d
+    prefabObject: {fileID: 719614713558087497, guid: 7ac2e6b38c5d43340ace74979b0dc31d, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Water
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 12
+  - prefabId: 7eaff2f7550a0f5489dfd5c931346617
+    prefabObject: {fileID: 5166885498497642769, guid: 7eaff2f7550a0f5489dfd5c931346617, type: 3}
+    prefabDisplayName: Floor Half
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: ab08c3830d14c2143bc7db6c558f0ba1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 11
+    prefabWorldMaterial: 4
+  - prefabId: 79d6a8feb7a23834fb7f3471b38c24a5
+    prefabObject: {fileID: 8601249095466545162, guid: 79d6a8feb7a23834fb7f3471b38c24a5, type: 3}
+    prefabDisplayName: Floor Square
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 720a27e2c213bae4fa35a1e29d1544db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 10
+    prefabWorldMaterial: 4
+  - prefabId: ab6d51eae752c5b4c8f69f8066b1301f
+    prefabObject: {fileID: 878260927545858196, guid: ab6d51eae752c5b4c8f69f8066b1301f, type: 3}
+    prefabDisplayName: Wall Bollard
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: b572108348afe774395419d3363c8dcd, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 4
+    prefabWorldMaterial: 4
+  - prefabId: 307f5d9ae5252a349976b9ed8a16439b
+    prefabObject: {fileID: 5180704379312533962, guid: 307f5d9ae5252a349976b9ed8a16439b, type: 3}
+    prefabDisplayName: Wall Half
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: f0fab4720a5602f439cbc32cf1f44ecc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 1
+    prefabWorldMaterial: 4
+  - prefabId: 33d2c7c1a5281984abcb4354e377e41b
+    prefabObject: {fileID: 3114606138203319241, guid: 33d2c7c1a5281984abcb4354e377e41b, type: 3}
+    prefabDisplayName: Wall Ramp
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 1d4c5652d2c987a40be6eeee5c9e909d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 3
+    prefabWorldMaterial: 4
+  - prefabId: b5f070bd894baf044bfcff0915b4bdb9
+    prefabObject: {fileID: 5811636250684204800, guid: b5f070bd894baf044bfcff0915b4bdb9, type: 3}
+    prefabDisplayName: Wall Square
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: d16ff655ec86f5e47a90e8245ecce314, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 0
+    prefabWorldMaterial: 4
+  - prefabId: 2e259bcfd5e82054d8ad6d44d97dc9d1
+    prefabObject: {fileID: 7577362281765920887, guid: 2e259bcfd5e82054d8ad6d44d97dc9d1, type: 3}
+    prefabDisplayName: Wall Strip
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 62bae9ab688687144ac5acb773cc85c1, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 2
+    prefabWorldMaterial: 4
+  - prefabId: 14b4313d9115fe74ab2a9c735f3bbbbc
+    prefabObject: {fileID: 6170965911009882087, guid: 14b4313d9115fe74ab2a9c735f3bbbbc, type: 3}
+    prefabDisplayName: Wall Thin Corner
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: d6680e447f53f614194be73805f484e8, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 7
+    prefabWorldMaterial: 4
+  - prefabId: ce0ab2a921612354f846b3e1f2f635d5
+    prefabObject: {fileID: 8258647173444204908, guid: ce0ab2a921612354f846b3e1f2f635d5, type: 3}
+    prefabDisplayName: Wall Thin Square
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 713cca1ae7cb2494ca0ae6b3051fc12d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 5
+    prefabWorldMaterial: 4
+  - prefabId: e9e1211dc1b4674418b67098521bacc4
+    prefabObject: {fileID: 7988904626808968919, guid: e9e1211dc1b4674418b67098521bacc4, type: 3}
+    prefabDisplayName: Wall Thin Wall
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 66d274d02db37b642ad058a38cb6887c, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 6
+    prefabWorldMaterial: 4
+  - prefabId: eb1166953244a4741a64ff9dec86a51c
+    prefabObject: {fileID: 4902626680387930643, guid: eb1166953244a4741a64ff9dec86a51c, type: 3}
+    prefabDisplayName: Wall Thin Window Frame
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: e7773ee3835e65a499fa6c00b4f7724a, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 8
+    prefabWorldMaterial: 4
+  - prefabId: fc1770c2b928bc049a05efa56d4c00eb
+    prefabObject: {fileID: 3070527753723950653, guid: fc1770c2b928bc049a05efa56d4c00eb, type: 3}
+    prefabDisplayName: Wall Thin Window Pane
+    prefabCategoryPath: World/Wood
+    prefabIconSprite: {fileID: 21300000, guid: 8e2f9f5fa50719b4b83684e3b3e7b26f, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 1
+    prefabWorldShape: 9
+    prefabWorldMaterial: 4

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 655585005577271717}
   - component: {fileID: 8175982676517353981}
   m_Layer: 0
-  m_Name: OB_Item_Weapon_OneHanded_BaseBallBat
+  m_Name: OB_Item_Weapon_TwoHanded_BaseBallBat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 10
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: ca27fc1e919dd04429bf5ca16b914a81, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ff8120af70707744f86b81ec15325e9c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -139,14 +139,30 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 0.1875, y: 0.203125}
-      - {x: 0.15625, y: 0.203125}
-      - {x: -0.203125, y: -0.15625}
-      - {x: -0.203125, y: -0.1875}
-      - {x: -0.15625, y: -0.1875}
-      - {x: -0.015625, y: -0.09375}
+    - - {x: 0.125, y: 0.0625}
       - {x: 0.140625, y: 0.0625}
-      - {x: 0.1875, y: 0.15625}
+      - {x: 0.21875, y: 0.125}
+      - {x: 0.296875, y: 0.203125}
+      - {x: 0.3125, y: 0.203125}
+      - {x: 0.34375, y: 0.234375}
+      - {x: 0.34375, y: 0.296875}
+      - {x: 0.296875, y: 0.34375}
+      - {x: 0.234375, y: 0.34375}
+      - {x: 0.203125, y: 0.3125}
+      - {x: 0.203125, y: 0.296875}
+      - {x: 0.125, y: 0.21875}
+      - {x: 0.125, y: 0.203125}
+      - {x: -0.015625, y: 0.046875}
+      - {x: -0.015625, y: 0.03125}
+      - {x: -0.28125, y: -0.234375}
+      - {x: -0.3125, y: -0.234375}
+      - {x: -0.328125, y: -0.25}
+      - {x: -0.328125, y: -0.265625}
+      - {x: -0.265625, y: -0.328125}
+      - {x: -0.234375, y: -0.3125}
+      - {x: -0.234375, y: -0.28125}
+      - {x: 0.03125, y: -0.015625}
+      - {x: 0.046875, y: -0.015625}
   m_UseDelaunayMesh: 1
 --- !u!114 &8175982676517353981
 MonoBehaviour:

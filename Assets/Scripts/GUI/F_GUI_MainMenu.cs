@@ -18,12 +18,19 @@ public class F_GUI_MainMenu : MonoBehaviour
     [Header("Object Refs")]
     public GameObject menuMainPanel;
     public GameObject menuSettingsPanel;
+    // Optional; when missing, Play goes straight to the default gameplay scene
+    public F_GUI_LevelSelect menuLevelSelect;
 
     [Header("Menu Entries")]
     public MenuEntry[] menuEntries;
 
     private void Awake()
     {
+        if (menuLevelSelect == null)
+        {
+            menuLevelSelect = GetComponent<F_GUI_LevelSelect>();
+        }
+
         foreach (MenuEntry entry in menuEntries)
         {
             if (entry.menuButton == null)
@@ -35,7 +42,7 @@ public class F_GUI_MainMenu : MonoBehaviour
             entry.menuButton.onClick.AddListener(() => ExecuteAction(action));
         }
 
-        ShowSettings(false);
+        ShowPanel(menuMainPanel);
     }
 
     /// <summary>
@@ -46,13 +53,25 @@ public class F_GUI_MainMenu : MonoBehaviour
         switch (action)
         {
             case EnumMainMenuAction.Play:
-                SceneManager.LoadScene(F_Utility_Config_Scenes.loadingSceneName, LoadSceneMode.Single);
+                if (menuLevelSelect != null)
+                {
+                    menuLevelSelect.RefreshLevelList();
+                    ShowPanel(menuLevelSelect.LevelSelectPanel);
+                }
+                else
+                {
+                    F_Logic_LevelSession.SelectScene(F_Utility_Config_Scenes.initialGameplaySceneName);
+                    SceneManager.LoadScene(F_Utility_Config_Scenes.loadingSceneName, LoadSceneMode.Single);
+                }
+                break;
+            case EnumMainMenuAction.LevelEditor:
+                SceneManager.LoadScene(F_Utility_Config_Scenes.levelEditorSceneName, LoadSceneMode.Single);
                 break;
             case EnumMainMenuAction.Settings:
-                ShowSettings(true);
+                ShowPanel(menuSettingsPanel);
                 break;
             case EnumMainMenuAction.Back:
-                ShowSettings(false);
+                ShowPanel(menuMainPanel);
                 break;
             case EnumMainMenuAction.Quit:
 #if UNITY_EDITOR
@@ -64,16 +83,22 @@ public class F_GUI_MainMenu : MonoBehaviour
         }
     }
 
-    private void ShowSettings(bool showSettings)
+    // Shows one panel and hides the others
+    private void ShowPanel(GameObject shownPanel)
     {
-        if (menuMainPanel != null)
+        SetPanelActive(menuMainPanel, shownPanel);
+        SetPanelActive(menuSettingsPanel, shownPanel);
+        if (menuLevelSelect != null)
         {
-            menuMainPanel.SetActive(!showSettings);
+            SetPanelActive(menuLevelSelect.LevelSelectPanel, shownPanel);
         }
+    }
 
-        if (menuSettingsPanel != null)
+    private static void SetPanelActive(GameObject panel, GameObject shownPanel)
+    {
+        if (panel != null)
         {
-            menuSettingsPanel.SetActive(showSettings);
+            panel.SetActive(panel == shownPanel);
         }
     }
 }
