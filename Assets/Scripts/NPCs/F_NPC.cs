@@ -7,7 +7,7 @@ using UnityEngine.Serialization;
 /// Generic base for all NPCs. Wanders around its spawn point, targets the closest character its faction is hostile to
 /// when it can see it (see F_Utility_Config_Factions), then fights using
 /// its equipped weapons and combat personality. While idle it investigates hostile sounds it hears (see
-/// npcPersonalityCombatHearing and F_Logic_Audio.OnWorldSoundPlayed). Weapons work exactly like the player's (deploy, fire rate, reloads,
+/// npcPersonalityHearingRangeUnits and F_Logic_Audio.OnWorldSoundPlayed). Weapons work exactly like the player's (deploy, fire rate, reloads,
 /// stamina, durability) but firearms reload from the virtual ammo count instead of an inventory. Uses the NavMesh to plan
 /// paths while its Rigidbody2D stays in charge of movement and collisions.
 /// New NPC types are prefabs with tuned values; subclass only for genuinely new behaviour.
@@ -17,12 +17,15 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 {
     [Header("Constants Private")]
     private const float npcDefaultIdleWanderRange = 4f;
-    private const float npcDefaultWanderWaitTimeMin = 1f;
-    private const float npcDefaultWanderWaitTimeMax = 3f;
-    private const float npcDefaultWanderSpeedMultiplier = 0.5f;
-    private const float npcDefaultRepathInterval = 0.25f;
-    private const float npcDefaultStoppingDistance = 0.4f;
-    private const float npcDefaultRotationOffset = 0f;
+    private const float npcDefaultIdleWanderWaitTimeMin = 1f;
+    private const float npcDefaultIdleWanderWaitTimeMax = 3f;
+    private const float npcDefaultIdleWanderSpeedMultiplier = 0.5f;
+    // Seconds between chase destination updates and combat decisions: quick enough to track a strafing target, cheap enough for crowds
+    private const float npcRepathInterval = 0.2f;
+    // How close an NPC gets to its destination before stopping: just beyond its body radius so it arrives cleanly without jittering
+    private const float npcStoppingDistance = 0.4f;
+    // Sprite facing offset in degrees, added to the movement direction angle (NPC sprites are drawn facing +X)
+    private const float npcRotationOffset = 0f;
     private const int npcDefaultEquippedWeaponAmmoCount = 30;
     private const float npcIdleWanderRangeStandStill = 0f;
     // Below this speed the NPC counts as standing still and keeps its current facing
@@ -31,6 +34,29 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private const float npcSightConeSizeMin = 0f;
     private const float npcSightConeSizeMax = 360f;
     private const float npcDefaultSightConeSize = npcSightConeSizeMax;
+    // Sight range slider limits in world units, and the default
+    private const float npcSightRangeUnitsMin = 0f;
+    private const float npcSightRangeUnitsMax = 100f;
+    private const float npcDefaultSightRangeUnits = 15f;
+    // Memory duration slider limits in seconds, and the default
+    private const float npcMemoryDurationMin = 0f;
+    private const float npcMemoryDurationMax = 120f;
+    private const float npcDefaultMemoryDuration = 10f;
+    // Hearing range slider limits in world units, and the default
+    private const float npcHearingRangeUnitsMin = 0f;
+    private const float npcHearingRangeUnitsMax = 100f;
+    private const float npcDefaultHearingRangeUnits = 15f;
+    // Awareness delay slider limits in seconds, and the defaults at point blank and at sight range
+    private const float npcAwarenessDelayMin = 0f;
+    private const float npcAwarenessDelayMax = 5f;
+    private const float npcDefaultAwarenessDelayMin = 0f;
+    private const float npcDefaultAwarenessDelayMax = 0f;
+    // Aiming skill slider limits (0 = worst, 100 = perfect), and the default
+    private const float npcSkillAimingMin = 0f;
+    private const float npcSkillAimingMax = 100f;
+    private const float npcDefaultSkillAiming = 50f;
+    // Signed miss offset for a shot aimed on the target
+    private const float npcAimMissOffsetNone = 0f;
 
     [Header("NPC Equipped Weapons")]
     // Firearm prefab this NPC spawns holding; leave empty for none
@@ -47,49 +73,58 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     [Header("NPC Personality")]
     // How this NPC fights once it notices a target (see enumNpcPersonalityCombatApproach and F_Utility_Config_Npc)
     [FormerlySerializedAs("npcPersonalityCombat")]
-    public enumNpcPersonalityCombatApproach npcPersonalityCombatApproach = enumNpcPersonalityCombatApproach.Balanced;
-    // How well this NPC aims and fires firearms (see enumNpcPersonalityCombatSkillAiming and F_Utility_Config_Npc)
-    public enumNpcPersonalityCombatSkillAiming npcPersonalityCombatSkillAiming = enumNpcPersonalityCombatSkillAiming.Medium;
-    // How far this NPC can see in line of sight; it notices targets within this range and loses sight of them beyond it multiplied by cfgNpcSightLoseTargetRangeMultiplier
-    public enumNpcPersonalityCombatSightRange npcPersonalityCombatSightRange = enumNpcPersonalityCombatSightRange.VeryClose;
-    // How far this NPC can hear; idle, it investigates hostile sounds within both this range and the sound's own loudness radius (see F_Utility_Config_Npc)
-    public enumNpcPersonalityCombatHearing npcPersonalityCombatHearing = enumNpcPersonalityCombatHearing.Medium;
-    // How long a target must stay in this NPC's sight before it is noticed; breaking sight starts the wait again (see F_Utility_Config_Npc)
-    [FormerlySerializedAs("npcPersonalityCombatAwarenessLevel")]
-    public enumNpcPersonalityCombatAwareness npcPersonalityCombatAwareness = enumNpcPersonalityCombatAwareness.Instant;
-    // How long this NPC remembers its target after losing sight of it, searching where it was last seen before forgetting it (see F_Utility_Config_Npc)
-    public enumNpcPersonalityCombatMemory npcPersonalityCombatMemory = enumNpcPersonalityCombatMemory.Medium;
-    // Whether this NPC attacks walls and obstacles between it and its target or a heard sound, or only to escape when trapped (see enumNpcPersonalityCombatWallBehaviour)
-    public enumNpcPersonalityCombatWallBehaviour npcPersonalityCombatWallBehaviour = enumNpcPersonalityCombatWallBehaviour.NeverBreakAnything;
+    [FormerlySerializedAs("npcPersonalityCombatApproach")]
+    public enumNpcPersonalityCombatApproach npcPersonalityApproach = enumNpcPersonalityCombatApproach.Balanced;
+     // What this NPC does when walls stop it reaching its target or a heard sound: loses interest, or breaks the weakest part of the wall (see enumNpcPersonalityCombatWallBehaviour)
+    [FormerlySerializedAs("npcPersonalityCombatWallBehaviour")]
+    public enumNpcPersonalityCombatWallBehaviour npcPersonalityWallBehaviour = enumNpcPersonalityCombatWallBehaviour.NeverBreakWalls;
+    // How well this NPC aims and fires firearms, from 0 (aims off the target most of the time and never leads) to 100 (every shot aimed and led perfectly); blended from the key level profiles in F_Utility_Config_Npc
+   [FormerlySerializedAs("npcPersonalityCombatSkillAiming")]
+    [Range(npcSkillAimingMin, npcSkillAimingMax)]
+    public float npcPersonalitySkillAiming = npcDefaultSkillAiming;
+    // How far, in world units, this NPC can see in line of sight; it notices targets within this range and loses sight of them beyond it multiplied by cfgNpcSightLoseTargetRangeMultiplier (0 = blind)
+    [FormerlySerializedAs("npcPersonalityCombatSightRangeUnits")]
+    [Range(npcSightRangeUnitsMin, npcSightRangeUnitsMax)]
+    public float npcPersonalitySightRangeUnits = npcDefaultSightRangeUnits;
+    // How far, in world units, this NPC can hear; idle, it investigates hostile sounds within both this range and the sound's own loudness radius (0 = deaf)
+    [FormerlySerializedAs("npcPersonalityCombatHearingRangeUnits")]
+    [Range(npcHearingRangeUnitsMin, npcHearingRangeUnitsMax)]
+    public float npcPersonalityHearingRangeUnits = npcDefaultHearingRangeUnits;
+    // How long, in seconds, a target at point blank range (cfgNpcSightAwarenessPointBlankDistance) must stay in this NPC's sight before it is noticed; breaking sight starts the wait again (0 = instant)
+    [Range(npcAwarenessDelayMin, npcAwarenessDelayMax)]
+    public float npcPersonalityAwarenessDelayMin = npcDefaultAwarenessDelayMin;
+    // How long, in seconds, a target at this NPC's sight range must stay in sight before it is noticed; closer targets blend linearly towards the min delay
+    [FormerlySerializedAs("npcPersonalityCombatAwarenessDelay")]
+    [FormerlySerializedAs("npcPersonalityAwarenessDelay")]
+    [Range(npcAwarenessDelayMin, npcAwarenessDelayMax)]
+    public float npcPersonalityAwarenessDelayMax = npcDefaultAwarenessDelayMax;
+    // How long, in seconds, this NPC remembers its target after losing sight of it (or a heard sound it is investigating), searching where it was last seen before forgetting it (0 = forgets instantly)
+    [FormerlySerializedAs("npcPersonalityCombatMemoryDuration")]
+    [Range(npcMemoryDurationMin, npcMemoryDurationMax)]
+    public float npcPersonalityMemoryDuration = npcDefaultMemoryDuration;
     // How wide, in degrees centred on its facing, this NPC can spot targets: 360 sees all around (even behind), lower values only see what is in front
+    [FormerlySerializedAs("npcPersonalityCombatLOSConeSize")]
     [Range(npcSightConeSizeMin, npcSightConeSizeMax)]
-    public float npcPersonalityCombatLOSConeSize = npcDefaultSightConeSize;
+    public float npcPersonalityLOSConeSize = npcDefaultSightConeSize;
     
-    [Header("NPC Wander Stats")]
-    // How far from its spawn point this NPC randomly wanders when it has no target (0 = stands still)
+    [Header("NPC Idle")]
+    // How far from its spawn point this NPC randomly wanders when it has no target (0 = stands still and never moves)
     [FormerlySerializedAs("npcStatWanderRadius")]
     [Min(npcIdleWanderRangeStandStill)]
     public float npcIdleWanderRange = npcDefaultIdleWanderRange;
-    // Shortest pause in seconds between wander destinations
-    public float npcStatWanderWaitTimeMin = npcDefaultWanderWaitTimeMin;
-    // Longest pause in seconds between wander destinations
-    public float npcStatWanderWaitTimeMax = npcDefaultWanderWaitTimeMax;
+    // Shortest pause in seconds after reaching a wander point before heading to the next
+    [FormerlySerializedAs("npcStatWanderWaitTimeMin")]
+    public float npcIdleWanderWaitTimeMin = npcDefaultIdleWanderWaitTimeMin;
+    // Longest pause in seconds after reaching a wander point before heading to the next
+    [FormerlySerializedAs("npcStatWanderWaitTimeMax")]
+    public float npcIdleWanderWaitTimeMax = npcDefaultIdleWanderWaitTimeMax;
     // Fraction of the current move speed used while wandering
-    public float npcStatWanderSpeedMultiplier = npcDefaultWanderSpeedMultiplier;
-
-    [Header("NPC Movement Stats")]
-    // Seconds between chase destination updates and combat decisions
-    public float npcStatRepathInterval = npcDefaultRepathInterval;
-    // How close this NPC gets to its destination before stopping
-    public float npcStatStoppingDistance = npcDefaultStoppingDistance;
-    // Sprite facing offset in degrees, added to the movement direction angle
-    public float npcStatRotationOffset = npcDefaultRotationOffset;
-
-    [Header("NPC Status Flags")]
-    // What this NPC is currently doing (shown for debugging)
-    public enumNpcState npcStatusState = enumNpcState.Idle;
+    [FormerlySerializedAs("npcStatWanderSpeedMultiplier")]
+    public float npcIdleWanderSpeedMultiplier = npcDefaultIdleWanderSpeedMultiplier;
 
     [Header("Privates")]
+    // What this NPC is currently doing; every NPC spawns idle
+    private enumNpcState npcStatusState = enumNpcState.Idle;
     private NavMeshAgent npcAgent;
     private Rigidbody2D npcRigidbody;
     private Vector2 npcSpawnPosition;
@@ -123,7 +158,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // Firearm aiming
     private bool npcIsAimTracking;
     private bool npcIsAimLeading;
-    private float npcAimErrorDegrees;
+    // How far, in world units beyond the edge of the target's body, the current shot is aimed to miss; the sign picks the side (0 = on target)
+    private float npcAimMissOffset;
     private float npcAimLockedOnTime;
     private float npcNextFirearmShotTime;
     // Friendly fire
@@ -165,6 +201,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private bool npcHasLineOfFireToObstacle;
     // Reusable path for checking whether any route still reaches the target
     private NavMeshPath npcTrappedCheckPath;
+    // Targets this NPC lost interest in because walls stopped it reaching them, and when it may notice each again
+    private readonly Dictionary<F_Ent, float> npcIgnoredTargets = new Dictionary<F_Ent, float>();
 
     // Where and when a known hostile was last seen (or last revealed itself by attacking).
     private struct NpcKnownHostile
@@ -200,34 +238,43 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     public float VisionRange => npcIsEngaged ? LoseTargetRange : SightRange;
 
     /// <summary>How wide in degrees this NPC currently sees: its sight cone, widened to the combat alert cone while engaged.</summary>
-    public float VisionConeSize => npcIsEngaged ? CombatSightConeSize : npcPersonalityCombatLOSConeSize;
+    public float VisionConeSize => npcIsEngaged ? CombatSightConeSize : npcPersonalityLOSConeSize;
 
     // Whether the agent can be queried and given destinations.
     private bool IsAgentUsable => npcAgent != null && npcAgent.enabled && npcAgent.isOnNavMesh;
 
     // The behaviour profile for the current personality; read live so it can be changed at runtime.
-    private F_NpcCombatProfile CombatProfile => F_Utility_Config_Npc.GetCombatProfile(npcPersonalityCombatApproach);
+    private F_NpcCombatProfile CombatProfile => F_Utility_Config_Npc.GetCombatProfile(npcPersonalityApproach);
 
     // The firearm aiming profile for the current aiming skill; read live so it can be changed at runtime.
-    private F_NpcAimingProfile AimingProfile => F_Utility_Config_Npc.GetAimingProfile(npcPersonalityCombatSkillAiming);
+    private F_NpcAimingProfile AimingProfile => F_Utility_Config_Npc.GetAimingProfile(npcPersonalitySkillAiming);
 
-    // How far this NPC notices targets, from its sight range; read live so it can be changed at runtime.
-    private float SightRange => F_Utility_Config_Npc.GetSightRange(npcPersonalityCombatSightRange);
+    // How far this NPC notices targets; read live so it can be changed at runtime.
+    private float SightRange => npcPersonalitySightRangeUnits;
 
     // Beyond this distance an NPC loses sight of its target.
     private float LoseTargetRange => SightRange * F_Utility_Config_Npc.cfgNpcSightLoseTargetRangeMultiplier;
 
     // How wide the NPC sees while engaged: alert to all sides up to the combat alert cone.
-    private float CombatSightConeSize => Mathf.Max(npcPersonalityCombatLOSConeSize, F_Utility_Config_Npc.cfgNpcCombatAlertSightConeSize);
+    private float CombatSightConeSize => Mathf.Max(npcPersonalityLOSConeSize, F_Utility_Config_Npc.cfgNpcCombatAlertSightConeSize);
 
     // How far this NPC hears sounds, from its hearing level; read live so it can be changed at runtime.
-    private float HearingRange => F_Utility_Config_Npc.GetHearingRange(npcPersonalityCombatHearing);
+    private float HearingRange => npcPersonalityHearingRangeUnits;
 
-    // Seconds a target must stay in sight before this NPC notices it; read live so it can be changed at runtime.
-    private float AwarenessDelay => F_Utility_Config_Npc.GetAwarenessDelay(npcPersonalityCombatAwareness);
+    // Seconds the target must stay in sight before this NPC notices it: blends linearly from the min delay at point blank
+    // range to the max delay at sight range, from the current target distance; read live so it can be changed at runtime.
+    private float AwarenessDelay
+    {
+        get
+        {
+            float distanceFraction = Mathf.InverseLerp(F_Utility_Config_Npc.cfgNpcSightAwarenessPointBlankDistance, SightRange, npcTargetDistance);
+            float awarenessDelayMax = Mathf.Max(npcPersonalityAwarenessDelayMin, npcPersonalityAwarenessDelayMax);
+            return Mathf.Lerp(npcPersonalityAwarenessDelayMin, awarenessDelayMax, distanceFraction);
+        }
+    }
 
     // Seconds this NPC remembers its target after losing sight of it; read live so it can be changed at runtime.
-    private float CombatMemoryDuration => F_Utility_Config_Npc.GetCombatMemoryDuration(npcPersonalityCombatMemory);
+    private float CombatMemoryDuration => npcPersonalityMemoryDuration;
 
     // The melee weapon the NPC fights with: its melee weapon while usable, otherwise its unarmed attack when it has one.
     private F_Item_Weapon_Melee ActiveMeleeWeapon =>
@@ -237,7 +284,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private bool IsHoldingFirearm => npcHeldWeapon != null && npcHeldWeapon.SelectedWeaponItem is F_Item_Weapon_Firearm;
 
     // The direction the NPC faces in degrees, with the sprite's rotation offset removed.
-    private float FacingAngle => npcRigidbody.rotation - npcStatRotationOffset;
+    private float FacingAngle => npcRigidbody.rotation - npcRotationOffset;
 
     // Whether the NPC may fire at its target now: a clear line, or only friendlies in the way and its skill roll lets it shoot anyway.
     private bool CanShootTarget => npcHasLineOfFire || (npcIsFriendlyInLineOfFire && npcIsFriendlyFireShotAllowed);
@@ -247,6 +294,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
     // Whether the NPC is breaking a wall or obstacle instead of attacking its target directly.
     private bool IsBreakingObstacle => npcObstacleTarget != null;
+
+    // Whether the NPC is fighting a target it can shoot straight at with a firearm, so walls don't stop it attacking.
+    private bool CanShootTargetDirectly => npcIsEngaged && npcTarget != null && npcHasLineOfFire && HasFirearmAmmo();
 
     // Whether the NPC is using its weapons: fighting its target, or breaking an obstacle in its way (also while investigating).
     private bool IsUsingWeapons => npcIsEngaged || IsBreakingObstacle;
@@ -275,7 +325,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         npcAgent.updatePosition = false;
         npcAgent.updateRotation = false;
         npcAgent.updateUpAxis = false;
-        npcAgent.stoppingDistance = npcStatStoppingDistance;
+        npcAgent.stoppingDistance = npcStoppingDistance;
         npcAgent.enabled = false;
         npcSpawnPosition = npcRigidbody.position;
         npcTrappedCheckPath = new NavMeshPath();
@@ -445,7 +495,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
         if (!isAimingAtTarget && !isTrackingNoticedTarget && npcVelocity.sqrMagnitude > npcVelocityStopThreshold * npcVelocityStopThreshold)
         {
-            npcRigidbody.rotation = Mathf.Atan2(npcVelocity.y, npcVelocity.x) * Mathf.Rad2Deg + npcStatRotationOffset;
+            npcRigidbody.rotation = Mathf.Atan2(npcVelocity.y, npcVelocity.x) * Mathf.Rad2Deg + npcRotationOffset;
         }
     }
 
@@ -499,7 +549,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         // Counter-rotate the rig so its +X follows the aim even when the sprite has a facing offset
         GameObject heldWeaponRig = Instantiate(heldWeaponRigPrefab, transform);
         heldWeaponRig.transform.localPosition = Vector3.zero;
-        heldWeaponRig.transform.localRotation = Quaternion.Euler(0f, 0f, -npcStatRotationOffset);
+        heldWeaponRig.transform.localRotation = Quaternion.Euler(0f, 0f, -npcRotationOffset);
         npcHeldWeapon = heldWeaponRig.GetComponent<F_Character_HeldWeapon>();
         if (npcHeldWeapon == null)
         {
@@ -686,7 +736,11 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         F_Utility_Helper_Npc.FindVisibleHostiles(this, npcPosition, LoseTargetRange, FacingAngle, combatSightConeSize, npcVisibleHostiles);
         for (int visibleIndex = 0; visibleIndex < npcVisibleHostiles.Count; visibleIndex++)
         {
-            RememberHostile(npcVisibleHostiles[visibleIndex]);
+            F_Character visibleHostile = npcVisibleHostiles[visibleIndex];
+            if (!IsIgnoringTarget(visibleHostile))
+            {
+                RememberHostile(visibleHostile);
+            }
         }
 
         ForgetLostHostiles();
@@ -718,7 +772,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         return true;
     }
 
-    // The closest hostile seen in the latest combat scan, skipping the excluded target.
+    // The closest hostile seen in the latest combat scan, skipping the excluded target and any it lost interest in.
     private F_Character FindClosestVisibleHostile(Vector2 npcPosition, Transform excludedTarget, out float closestDistance)
     {
         F_Character closestHostile = null;
@@ -727,7 +781,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         {
             F_Character candidate = npcVisibleHostiles[visibleIndex];
             float distanceSqr = ((Vector2)candidate.transform.position - npcPosition).sqrMagnitude;
-            if (candidate.IsDead || candidate.transform == excludedTarget || distanceSqr >= closestDistanceSqr)
+            if (candidate.IsDead || candidate.transform == excludedTarget || distanceSqr >= closestDistanceSqr || IsIgnoringTarget(candidate))
             {
                 continue;
             }
@@ -771,12 +825,13 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Engages once the target has stayed in sight within sight range and inside the sight cone for the whole awareness
-    // delay; losing sight of it (or it leaving sight range or the cone) starts the wait again.
+    // Engages once the target has stayed in sight within sight range and inside the sight cone for the awareness delay
+    // (shorter the closer it is, re-evaluated as it moves); losing sight of it (or it leaving sight range or the cone)
+    // starts the wait again.
     private void UpdateNoticeTarget()
     {
         bool isTargetInSight = npcCanSeeTarget && npcTargetDistance <= SightRange &&
-                               F_Utility_Helper_Npc.IsInSightCone(npcRigidbody.position, FacingAngle, npcPersonalityCombatLOSConeSize, npcTarget.position);
+                               F_Utility_Helper_Npc.IsInSightCone(npcRigidbody.position, FacingAngle, npcPersonalityLOSConeSize, npcTarget.position);
         if (!isTargetInSight)
         {
             StopNoticingTarget();
@@ -806,7 +861,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Every scan interval: while engaged, re-picks the closest known hostile; while idle, switches to the closest visible hostile character.
+    // Every scan interval: while engaged, re-picks the closest known hostile; while idle, switches to the closest visible
+    // hostile character it hasn't lost interest in.
     private void UpdateTargetScan()
     {
         if (Time.time < npcNextTargetScanTime)
@@ -821,8 +877,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        F_Character closestHostile = F_Utility_Helper_Npc.FindClosestVisibleHostile(this, npcRigidbody.position, SightRange,
-            FacingAngle, npcPersonalityCombatLOSConeSize);
+        Vector2 npcPosition = npcRigidbody.position;
+        F_Utility_Helper_Npc.FindVisibleHostiles(this, npcPosition, SightRange, FacingAngle, npcPersonalityLOSConeSize, npcVisibleHostiles);
+        F_Character closestHostile = FindClosestVisibleHostile(npcPosition, null, out _);
         SetTarget(closestHostile != null ? closestHostile.transform : null);
     }
 
@@ -885,7 +942,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        if (soundOwner == null || soundOwner == this || soundOwner.IsDead || !F_Utility_Helper_Faction.IsHostile(this, soundOwner))
+        if (soundOwner == null || soundOwner == this || soundOwner.IsDead || !F_Utility_Helper_Faction.IsHostile(this, soundOwner) ||
+            IsIgnoringTarget(soundOwner))
         {
             return;
         }
@@ -1160,11 +1218,18 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         npcIsAimTracking = isTracking;
     }
 
-    // Rolls how the next shot is aimed: a random angle away from the target within the skill's maximum error, and
-    // whether to lead the target based on the skill's lead chance.
+    // Rolls how the next shot is aimed: whether it is on the target or aimed beside it to miss (and how far, on which
+    // side), and whether to lead the target, all from the aiming skill's profile.
     private void RollShotAim(F_NpcAimingProfile aimingProfile)
     {
-        npcAimErrorDegrees = Random.Range(-aimingProfile.profileAimErrorDegreesMax, aimingProfile.profileAimErrorDegreesMax);
+        npcAimMissOffset = npcAimMissOffsetNone;
+        if (!F_Utility_Helper_Random.RollChance(aimingProfile.profileAimOnTargetChance))
+        {
+            float missDistance = Random.Range(F_Utility_Config_Npc.cfgNpcAimMissOffsetMin,
+                Mathf.Max(F_Utility_Config_Npc.cfgNpcAimMissOffsetMin, aimingProfile.profileAimMissOffsetMax));
+            npcAimMissOffset = F_Utility_Helper_Random.RollChance(F_Utility_Config_Npc.cfgNpcAimMissLeftChance) ? missDistance : -missDistance;
+        }
+
         npcIsAimLeading = F_Utility_Helper_Random.RollChance(aimingProfile.profileAimLeadChance);
         RollFriendlyFireShot(aimingProfile);
     }
@@ -1176,13 +1241,29 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     }
 
     // World angle the NPC wants to face. With a firearm it aims at where the target will be when its projectile
-    // arrives (when leading this shot), offset by its aim error; otherwise straight at what it attacks. Obstacles don't move, so are never led.
+    // arrives (when leading this shot), turned aside by its miss for this shot; otherwise straight at what it attacks.
+    // Obstacles don't move and are too big to miss, so are never led or missed.
     private float GetDesiredAimAngle()
     {
-        Vector2 aimPoint = IsHoldingFirearm && npcIsAimLeading && !IsBreakingObstacle ? GetLeadAimPoint() : AttackPoint;
+        bool isAimingAtTarget = IsHoldingFirearm && !IsBreakingObstacle;
+        Vector2 aimPoint = isAimingAtTarget && npcIsAimLeading ? GetLeadAimPoint() : AttackPoint;
         Vector2 toAimPoint = aimPoint - npcRigidbody.position;
         float aimAngle = Mathf.Atan2(toAimPoint.y, toAimPoint.x) * Mathf.Rad2Deg;
-        return IsHoldingFirearm ? aimAngle + npcAimErrorDegrees : aimAngle;
+        return isAimingAtTarget ? aimAngle + GetAimMissAngle(toAimPoint.magnitude) : aimAngle;
+    }
+
+    // Degrees to turn aside from the aim point so the shot passes the current miss offset beyond the edge of the target's
+    // body, using the target's real size so misses look like near misses at any distance. 0 when the shot is on target.
+    private float GetAimMissAngle(float aimDistance)
+    {
+        if (npcAimMissOffset == npcAimMissOffsetNone)
+        {
+            return 0f;
+        }
+
+        float targetBodyRadius = Mathf.Max(0f, npcTargetDistance - npcTargetReachDistance);
+        float sideOffset = Mathf.Sign(npcAimMissOffset) * (targetBodyRadius + Mathf.Abs(npcAimMissOffset));
+        return Mathf.Atan2(sideOffset, aimDistance) * Mathf.Rad2Deg;
     }
 
     // Where the held firearm's projectile would meet the target, from the barrel's projectile speed and the target's
@@ -1225,7 +1306,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // Turns towards a world angle (sprite rotation offset applied) at the given degrees per second.
     private void TurnTowardsAngle(float worldAngle, float turnSpeed)
     {
-        float desiredRotation = worldAngle + npcStatRotationOffset;
+        float desiredRotation = worldAngle + npcRotationOffset;
         npcRigidbody.rotation = Mathf.MoveTowardsAngle(npcRigidbody.rotation, desiredRotation, turnSpeed * Time.fixedDeltaTime);
     }
 
@@ -1238,12 +1319,12 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // ---------- Obstacle breaking ----------
 
     // Drops the obstacle once it is gone or the NPC no longer needs to get past it: while engaged, once the target is lost
-    // or can be shot directly (targets in sight come first); otherwise once the investigation ends or a target is being
-    // noticed. Otherwise tracks the closest point on it and whether that point can be shot.
+    // or can be shot directly (a route reaching it again is caught on the next repath); otherwise once the investigation
+    // ends or a target is being noticed. Otherwise tracks the closest point on it and whether that point can be shot.
     private void UpdateObstacleTarget()
     {
         bool isGoalLost = npcIsEngaged
-            ? npcTarget == null || npcHasLineOfFire
+            ? npcTarget == null || CanShootTargetDirectly
             : !npcIsInvestigating || npcIsNoticingTarget;
         bool isObstacleInvalid = IsBreakingObstacle && (npcObstacleTarget.IsDead || isGoalLost);
         if (isObstacleInvalid)
@@ -1270,16 +1351,28 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         npcHasLineOfFireToObstacle = false;
     }
 
-    // Picks the obstacle standing between the NPC and its goal from the wall behaviour personality and moves to attack it.
-    // Returns false when there is nothing to break or no weapon that can damage it, so the NPC carries on as normal.
-    // goalTransform is ignored by the line checks (the target while fighting, null for a heard sound).
-    private bool TryBreakObstacle(F_NpcCombatProfile combatProfile, Vector2 goalPosition, Transform goalTransform, enumNpcState movingState)
+    // Applies the wall behaviour personality when walls stop the NPC attacking its goal: no route reaches the goal and,
+    // while fighting, the target can't be shot directly either. Break Walls To Reach Target breaks the weakest nearby
+    // wall part until a route or a clear shot opens up; Never Break Walls (or a breaker with nothing it can break or
+    // no weapon that can) loses interest instead. Returns false when nothing blocks the goal, so the NPC carries on as
+    // normal. goalTransform is ignored by the line checks (the target while fighting, null for a heard sound).
+    private bool TryHandleBlockedGoal(F_NpcCombatProfile combatProfile, Vector2 goalPosition, Transform goalTransform, enumNpcState movingState)
     {
-        F_Ent obstacle = GetChosenWeaponReach() > 0f ? FindObstacleToBreak(goalPosition, goalTransform) : null;
-        if (obstacle == null)
+        Vector2 npcPosition = npcRigidbody.position;
+        if (CanShootTargetDirectly ||
+            F_Utility_Helper_Navigation.HasCompletePath(npcPosition, goalPosition, npcAgent.areaMask, npcTrappedCheckPath, out Vector2 routeEnd))
         {
             ClearObstacleTarget();
             return false;
+        }
+
+        bool canBreakWalls = npcPersonalityWallBehaviour == enumNpcPersonalityCombatWallBehaviour.BreakWallsToReachTarget &&
+                             GetChosenWeaponReach() > 0f;
+        F_Ent obstacle = canBreakWalls ? FindWeakestBlockingObstacle(npcPosition, routeEnd, goalPosition, goalTransform) : null;
+        if (obstacle == null)
+        {
+            LoseInterest();
+            return true;
         }
 
         if (obstacle != npcObstacleTarget)
@@ -1293,27 +1386,18 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         return true;
     }
 
-    // Break All Obstacles breaks whatever blocks its line to the goal, then whatever traps it; Break Only If Trapped
-    // only breaks out when no route reaches the goal; Never Break Anything never breaks anything. Nothing is broken
-    // while engaged and the target can be shot directly.
-    private F_Ent FindObstacleToBreak(Vector2 goalPosition, Transform goalTransform)
+    // The weakest breakable wall part the NPC can get at around the end of its closest route to the goal, falling back
+    // to whatever blocks the line from there (then from the NPC itself) to the goal. Null when nothing breakable is found.
+    private F_Ent FindWeakestBlockingObstacle(Vector2 npcPosition, Vector2 routeEnd, Vector2 goalPosition, Transform goalTransform)
     {
-        if (npcIsEngaged && (npcTarget == null || npcHasLineOfFire))
+        if (F_Utility_Helper_Npc.TryFindWeakestBreakableObstacle(this, routeEnd, F_Utility_Config_Npc.cfgNpcObstacleWeakestSearchRadius,
+                goalTransform, out F_Ent weakestObstacle))
         {
-            return null;
+            return weakestObstacle;
         }
 
-        Vector2 npcPosition = npcRigidbody.position;
-        switch (npcPersonalityCombatWallBehaviour)
-        {
-            case enumNpcPersonalityCombatWallBehaviour.BreakAllObstacles:
-                F_Ent obstacleInLine = FindObstacleOnLine(npcPosition, goalPosition, goalTransform);
-                return obstacleInLine != null ? obstacleInLine : FindTrappingObstacle(npcPosition, goalPosition, goalTransform);
-            case enumNpcPersonalityCombatWallBehaviour.BreakOnlyIfTrapped:
-                return FindTrappingObstacle(npcPosition, goalPosition, goalTransform);
-            default:
-                return null;
-        }
+        F_Ent obstacleFromRouteEnd = FindObstacleOnLine(routeEnd, goalPosition, goalTransform);
+        return obstacleFromRouteEnd != null ? obstacleFromRouteEnd : FindObstacleOnLine(npcPosition, goalPosition, goalTransform);
     }
 
     // The closest breakable obstacle on the line between two points, ignoring the goal transform, or null.
@@ -1322,17 +1406,48 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         return F_Utility_Helper_Npc.TryFindBreakableObstacle(this, from, to, goalTransform, out F_Ent obstacle) ? obstacle : null;
     }
 
-    // When no route reaches the goal, the obstacle between the end of the closest route and the goal (falling back
-    // to the one between this NPC and the goal). Null when a route reaches the goal.
-    private F_Ent FindTrappingObstacle(Vector2 npcPosition, Vector2 goalPosition, Transform goalTransform)
+    // Gives up on a goal walls stop it reaching. While fighting, ignores the target for cfgNpcObstacleLoseInterestDuration
+    // and moves on to another known hostile, otherwise disengages; while investigating, abandons the sound.
+    private void LoseInterest()
     {
-        if (F_Utility_Helper_Navigation.HasCompletePath(npcPosition, goalPosition, npcAgent.areaMask, npcTrappedCheckPath, out Vector2 routeEnd))
+        ClearObstacleTarget();
+        if (!npcIsEngaged)
         {
-            return null;
+            StopInvestigating();
+            StopAndWait();
+            return;
         }
 
-        F_Ent obstacleFromRouteEnd = FindObstacleOnLine(routeEnd, goalPosition, goalTransform);
-        return obstacleFromRouteEnd != null ? obstacleFromRouteEnd : FindObstacleOnLine(npcPosition, goalPosition, goalTransform);
+        if (npcTargetEnt != null)
+        {
+            npcIgnoredTargets[npcTargetEnt] = Time.time + F_Utility_Config_Npc.cfgNpcObstacleLoseInterestDuration;
+            if (npcTargetEnt is F_Character targetCharacter)
+            {
+                npcKnownHostiles.Remove(targetCharacter);
+            }
+        }
+
+        if (!TrySelectCombatTarget(true))
+        {
+            SetTarget(null);
+        }
+    }
+
+    // Whether the NPC lost interest in this target recently and is still ignoring it.
+    private bool IsIgnoringTarget(F_Ent target)
+    {
+        if (target == null || !npcIgnoredTargets.TryGetValue(target, out float ignoreUntilTime))
+        {
+            return false;
+        }
+
+        if (Time.time < ignoreUntilTime)
+        {
+            return true;
+        }
+
+        npcIgnoredTargets.Remove(target);
+        return false;
     }
 
     // The weapon used against obstacles: the combat choice once made, otherwise (such as when an investigation first
@@ -1453,9 +1568,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
         if (Time.time >= npcNextRepathTime)
         {
-            npcNextRepathTime = Time.time + npcStatRepathInterval;
+            npcNextRepathTime = Time.time + npcRepathInterval;
             npcIsSprintRequested = false;
-            if (TryBreakObstacle(CombatProfile, npcInvestigatePosition, null, enumNpcState.Investigate))
+            if (TryHandleBlockedGoal(CombatProfile, npcInvestigatePosition, null, enumNpcState.Investigate))
             {
                 return;
             }
@@ -1488,7 +1603,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         F_NpcCombatProfile combatProfile = CombatProfile;
         if (Time.time >= npcNextRepathTime)
         {
-            npcNextRepathTime = Time.time + npcStatRepathInterval;
+            npcNextRepathTime = Time.time + npcRepathInterval;
             if (TryCatchUpToWard(combatProfile.profileGuardFollowDistance))
             {
                 return;
@@ -1568,9 +1683,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        npcNextRepathTime = Time.time + npcStatRepathInterval;
+        npcNextRepathTime = Time.time + npcRepathInterval;
         F_NpcCombatProfile combatProfile = CombatProfile;
-        if (npcTarget != null && TryBreakObstacle(combatProfile, npcTarget.position, npcTarget, enumNpcState.Chase))
+        if (npcTarget != null && TryHandleBlockedGoal(combatProfile, npcTarget.position, npcTarget, enumNpcState.Chase))
         {
             return;
         }
@@ -1691,7 +1806,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private void SearchMovement(F_NpcCombatProfile combatProfile)
     {
         Vector2 toLastSeenPosition = npcTargetLastSeenPosition - npcRigidbody.position;
-        if (toLastSeenPosition.sqrMagnitude <= npcStatStoppingDistance * npcStatStoppingDistance)
+        if (toLastSeenPosition.sqrMagnitude <= npcStoppingDistance * npcStoppingDistance)
         {
             HoldPosition(enumNpcState.Hold);
             return;
@@ -1796,9 +1911,10 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Waits at the current spot, then walks to a random NavMesh point within the wander range of the wander centre
-    // (the spawn point, or a body guard's ward). While noticing a target it stops to watch it (facing is tracked in
-    // FixedUpdate), then pauses before wandering again once it engages or loses sight.
+    // Walks to a random NavMesh point within the wander range of the wander centre (the spawn point, or a body guard's
+    // ward), and only once it arrives starts the random wait before picking the next point. A range of 0 stands still
+    // wherever it is. While noticing a target it stops to watch it (facing is tracked in FixedUpdate), then pauses
+    // before wandering again once it engages or loses sight.
     private void WanderUpdate(Vector2 wanderCentre, float wanderRange)
     {
         if (npcIsNoticingTarget)
@@ -1820,16 +1936,15 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
+        // Still walking to the wander point, or waiting after arriving (the wait only starts on arrival)
         if (npcStatusState != enumNpcState.Idle || Time.time < npcNextWanderTime)
         {
             return;
         }
 
-        // A range of 0 stands still, only walking back to the wander centre after being drawn away from it
-        bool isAtWanderCentre = (npcRigidbody.position - wanderCentre).sqrMagnitude <= npcStatStoppingDistance * npcStatStoppingDistance;
-        if (wanderRange <= npcIdleWanderRangeStandStill && isAtWanderCentre)
+        // A range of 0 stands still wherever it is and never wanders
+        if (wanderRange <= npcIdleWanderRangeStandStill)
         {
-            ScheduleNextWander();
             return;
         }
 
@@ -1863,7 +1978,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // Picks a random pause before the next wander destination.
     private void ScheduleNextWander()
     {
-        npcNextWanderTime = Time.time + Random.Range(npcStatWanderWaitTimeMin, npcStatWanderWaitTimeMax);
+        npcNextWanderTime = Time.time + Random.Range(npcIdleWanderWaitTimeMin, npcIdleWanderWaitTimeMax);
     }
 
     // Whether the agent has reached its destination or has nowhere to go.
@@ -1887,7 +2002,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             case enumNpcState.Investigate:
                 return GetCurrentMoveSpeed() * F_Utility_Config_Npc.cfgNpcHearingInvestigateSpeedMultiplier;
             case enumNpcState.Wander:
-                return GetCurrentMoveSpeed() * npcStatWanderSpeedMultiplier;
+                return GetCurrentMoveSpeed() * npcIdleWanderSpeedMultiplier;
             default:
                 return 0f;
         }

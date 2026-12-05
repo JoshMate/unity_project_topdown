@@ -55,101 +55,17 @@ public enum enumNpcPersonalityCombatApproach
     BodyGuardLoose
 }
 
-/// <summary>How well an NPC aims and fires firearms. Each value maps to an aiming profile in F_Utility_Config_Npc.</summary>
-/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
-public enum enumNpcPersonalityCombatSkillAiming
-{
-    // Aims well wide, tracks sluggishly, takes ages to lock on and fires far slower than the weapon allows
-    VeryLow,
-    Low,
-    Medium,
-    High,
-    VeryHigh,
-    // Aims dead on, tracks instantly, fires the moment it sees the target and at the weapon's maximum rate
-    Perfect
-}
-
-/// <summary>How far an NPC can see, in world units, using line of sight. Each value maps to a range in F_Utility_Config_Npc.</summary>
-/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
-public enum enumNpcPersonalityCombatSightRange
-{
-    // Sees nothing at all
-    Blind,
-    VeryClose,
-    Close,
-    Medium,
-    Far,
-    VeryFar,
-    ExtremelyFar,
-    // Sees anything in line of sight, however far away
-    InfinitelyFar
-}
-
 /// <summary>
-/// How far an NPC can hear, in world units. A spatial sound is heard when it is within both this range and the sound's
-/// own loudness radius (EnumSoundLoudness). Each value maps to a range in F_Utility_Config_Npc.
+/// What an NPC does when walls stop it reaching its goal (its target while engaged, or a heard sound while investigating):
+/// either it is trapped, or the goal is walled in. Walls only matter while it can neither shoot the target directly nor reach it.
 /// </summary>
-/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
-public enum enumNpcPersonalityCombatHearing
-{
-    // Hears nothing at all
-    Deaf,
-    VeryLow,
-    Low,
-    Medium,
-    High,
-    VeryHigh,
-    // Hears any sound that reaches it, however far away
-    Infinite
-}
-
-/// <summary>
-/// How quickly an NPC notices a target in sight. A target must stay in sight for the whole delay to be noticed.
-/// Each value maps to a delay in F_Utility_Config_Npc.
-/// </summary>
-/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
-public enum enumNpcPersonalityCombatAwareness
-{
-    Slowest,
-    VerySlow,
-    Slow,
-    Medium,
-    Fast,
-    VeryFast,
-    ExtremelyFast,
-    // Notices a target the moment it comes into sight
-    Instant
-}
-
-/// <summary>
-/// How long an engaged NPC remembers a target after losing sight of it. While it remembers, it heads to where it last
-/// saw the target to try and find it; once the memory runs out it forgets the target and moves on.
-/// Each value maps to a duration in F_Utility_Config_Npc.
-/// </summary>
-/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
-public enum enumNpcPersonalityCombatMemory
-{
-    // Forgets a target the moment sight of it is broken
-    None,
-    VeryShort,
-    Short,
-    Medium,
-    Long,
-    VeryLong,
-    // Never effectively forgets a target
-    Infinite
-}
-
-/// <summary>Whether an NPC attacks walls and obstacles that stand between it and its goal: its target while engaged, or a heard sound while investigating.</summary>
 /// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
 public enum enumNpcPersonalityCombatWallBehaviour
 {
-    // Attacks whatever blocks its line to the goal (targets it can shoot directly always come first), and breaks out when trapped
-    BreakAllObstacles,
-    // Only attacks obstacles when no route reaches its goal, such as being shut in a room with no exits
-    BreakOnlyIfTrapped,
-    // Never attacks walls or obstacles; when trapped it stays trapped
-    NeverBreakAnything
+    // Never attacks walls intentionally; when trapped or the goal is walled in, it loses interest in the goal
+    NeverBreakWalls,
+    // When blocked, breaks the weakest nearby part of the wall, only until it can shoot the target directly or has a route to it again
+    BreakWallsToReachTarget
 }
 
 /// <summary>How an NPC moves when it wants to close the distance to its target.</summary>

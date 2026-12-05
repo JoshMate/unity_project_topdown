@@ -20,6 +20,7 @@ public static class F_Utility_Helper_Npc
 
     [Header("Privates")]
     private static readonly List<RaycastHit2D> npcLineHits = new List<RaycastHit2D>();
+    private static readonly List<Collider2D> npcOverlapHits = new List<Collider2D>();
     private static int npcLineCheckLayerMask;
     private static bool npcLineCheckLayerMaskReady;
 
@@ -333,9 +334,7 @@ public static class F_Utility_Helper_Npc
                 return false;
             }
 
-            bool isBreakable = !hitEnt.IsDead && !(hitEnt is F_Character) && hitEnt.BlocksNavigation && !hitEnt.entFeatureCanShootOver &&
-                               !F_Utility_Helper_Faction.IsFriendly(breaker, hitEnt);
-            if (isBreakable)
+            if (IsBreakableObstacle(breaker, hitEnt))
             {
                 obstacle = hitEnt;
                 return true;
@@ -343,6 +342,82 @@ public static class F_Utility_Helper_Npc
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Finds the weakest (lowest health) breakable obstacle within a radius of a search centre that the centre can get
+    /// at directly, with nothing else blocking in between. Ties go to the obstacle closest to the centre.
+    /// </summary>
+    /// <param name="breaker">The character looking for something to break; its faction decides what counts as friendly.</param>
+    /// <param name="searchCentre">Where the search is centred, such as the end of the breaker's closest route to its goal.</param>
+    /// <param name="searchRadius">Furthest distance from the centre to search.</param>
+    /// <param name="target">The breaker's target, ignored by the checks; null when there is none.</param>
+    /// <param name="obstacle">The weakest obstacle found, or null.</param>
+    /// <returns>True when a breakable obstacle was found.</returns>
+    public static bool TryFindWeakestBreakableObstacle(F_Character breaker, Vector2 searchCentre, float searchRadius, Transform target, out F_Ent obstacle)
+    {
+        obstacle = null;
+        ContactFilter2D overlapFilter = new ContactFilter2D { useTriggers = false };
+        overlapFilter.SetLayerMask(GetLineCheckLayerMask());
+        npcOverlapHits.Clear();
+        Physics2D.OverlapCircle(searchCentre, searchRadius, overlapFilter, npcOverlapHits);
+
+        float weakestHealth = float.MaxValue;
+        float closestDistanceSqr = float.MaxValue;
+        for (int hitIndex = 0; hitIndex < npcOverlapHits.Count; hitIndex++)
+        {
+            Collider2D hitCollider = npcOverlapHits[hitIndex];
+            F_Ent hitEnt = hitCollider.GetComponentInParent<F_Ent>();
+            if (hitEnt == null || IsPartOf(hitCollider.transform, target) || !IsBreakableObstacle(breaker, hitEnt))
+            {
+                continue;
+            }
+
+            Vector2 closestPoint = hitCollider.ClosestPoint(searchCentre);
+            float distanceSqr = (closestPoint - searchCentre).sqrMagnitude;
+            bool isWeaker = hitEnt.entStatHealth < weakestHealth ||
+                            (Mathf.Approximately(hitEnt.entStatHealth, weakestHealth) && distanceSqr < closestDistanceSqr);
+            if (!isWeaker || !IsFirstHitOnLine(searchCentre, closestPoint, hitEnt, breaker.transform, target))
+            {
+                continue;
+            }
+
+            weakestHealth = hitEnt.entStatHealth;
+            closestDistanceSqr = distanceSqr;
+            obstacle = hitEnt;
+        }
+
+        return obstacle != null;
+    }
+
+    // Whether an ent can be broken by a breaker to get past it: a living, non-character ent that blocks movement, can be
+    // hit by weapons (not shoot-over) and isn't friendly to the breaker.
+    private static bool IsBreakableObstacle(F_Character breaker, F_Ent ent)
+    {
+        return !ent.IsDead && !(ent is F_Character) && ent.BlocksNavigation && !ent.entFeatureCanShootOver &&
+               !F_Utility_Helper_Faction.IsFriendly(breaker, ent);
+    }
+
+    // Whether nothing but the given ent (and the ignored transforms) blocks the line between two points.
+    private static bool IsFirstHitOnLine(Vector2 from, Vector2 to, F_Ent ent, Transform ignoreA, Transform ignoreB)
+    {
+        ContactFilter2D lineFilter = new ContactFilter2D { useTriggers = false };
+        lineFilter.SetLayerMask(GetLineCheckLayerMask());
+        npcLineHits.Clear();
+        Physics2D.Linecast(from, to, lineFilter, npcLineHits);
+
+        for (int hitIndex = 0; hitIndex < npcLineHits.Count; hitIndex++)
+        {
+            Transform hitTransform = npcLineHits[hitIndex].collider.transform;
+            if (IsPartOf(hitTransform, ignoreA) || IsPartOf(hitTransform, ignoreB))
+            {
+                continue;
+            }
+
+            return IsPartOf(hitTransform, ent.transform);
+        }
+
+        return true;
     }
 
     /// <summary>Finds the closest NavMesh point to a search origin that the target can't shoot.</summary>

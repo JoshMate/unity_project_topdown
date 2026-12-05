@@ -84,22 +84,19 @@ MonoBehaviour:
   npcEquippedWeaponAmmoCount: 0
   npcEquippedWeaponMelee: {fileID: 0}
   npcEquippedWeaponUnarmed: {fileID: 8175982676517353981, guid: 7377f3a45f3bfe34092067c197c66708, type: 3}
-  npcPersonalityCombatApproach: 1
-  npcPersonalityCombatSkillAiming: 1
-  npcPersonalityCombatSightRange: 3
-  npcPersonalityCombatHearing: 2
-  npcPersonalityCombatAwareness: 1
-  npcPersonalityCombatMemory: 2
-  npcPersonalityCombatWallBehaviour: 0
-  npcPersonalityCombatLOSConeSize: 120
-  npcIdleWanderRange: 4
+  npcPersonalityApproach: 1
+  npcPersonalityWallBehaviour: 1
+  npcPersonalitySkillAiming: 0
+  npcPersonalitySightRangeUnits: 15
+  npcPersonalityHearingRangeUnits: 30
+  npcPersonalityAwarenessDelayMin: 0
+  npcPersonalityAwarenessDelayMax: 3
+  npcPersonalityMemoryDuration: 20
+  npcPersonalityLOSConeSize: 120
+  npcIdleWanderRange: 6
   npcStatWanderWaitTimeMin: 1
-  npcStatWanderWaitTimeMax: 3
+  npcStatWanderWaitTimeMax: 6
   npcStatWanderSpeedMultiplier: 0.5
-  npcStatRepathInterval: 0.25
-  npcStatStoppingDistance: 0.4
-  npcStatRotationOffset: 0
-  npcStatusState: 0
 --- !u!212 &1638702732451332049
 SpriteRenderer:
   serializedVersion: 2

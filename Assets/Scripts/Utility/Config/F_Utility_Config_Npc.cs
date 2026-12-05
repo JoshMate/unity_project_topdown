@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>
 /// How one combat personality behaves. Every NPC decision reads from its profile, so a new personality is a new
 /// enumNpcPersonalityCombatApproach value plus a profile in F_Utility_Config_Npc.GetCombatProfile, with no new AI code.
@@ -63,15 +65,18 @@ public readonly struct F_NpcCombatProfile
 }
 
 /// <summary>
-/// How well one aiming skill level uses firearms. F_NPC reads every firearm aiming decision from its profile, so
-/// retuning a skill level is a value change here with no new AI code.
+/// How well an NPC with a given aiming skill uses firearms. F_NPC reads every firearm aiming decision from its profile,
+/// which F_Utility_Config_Npc.GetAimingProfile blends from the key skill level profiles, so retuning aiming is a value
+/// change in the config with no new AI code.
 /// </summary>
 public readonly struct F_NpcAimingProfile
 {
     // Degrees per second the NPC turns to track its target while holding a firearm
     public readonly float profileAimTurnSpeed;
-    // Largest random angle in degrees the NPC aims away from its target; re-rolled when it locks on and after every shot
-    public readonly float profileAimErrorDegreesMax;
+    // Chance from 0 to 1 that a shot is aimed on the target; otherwise it is aimed beside the target's body to miss; rolled when it locks on and after every shot
+    public readonly float profileAimOnTargetChance;
+    // Furthest, in world units beyond the edge of the target's body, a missed shot is aimed (never closer than cfgNpcAimMissOffsetMin)
+    public readonly float profileAimMissOffsetMax;
     // Seconds the NPC must keep its target in sight before it pulls the trigger for the first time
     public readonly float profileAimLockOnTime;
     // Multiplies the firearm's fire rate delay between the NPC's shots (1 = as fast as the weapon allows)
@@ -81,22 +86,39 @@ public readonly struct F_NpcAimingProfile
     // Chance from 0 to 1 that the NPC fires anyway when a friendly is in its line of fire; rolled when a friendly steps into the line and after every shot
     public readonly float profileAimFriendlyFireChance;
 
-    public F_NpcAimingProfile(float aimTurnSpeed, float aimErrorDegreesMax, float aimLockOnTime, float aimFireDelayMultiplier, float aimLeadChance,
-        float aimFriendlyFireChance)
+    public F_NpcAimingProfile(float aimTurnSpeed, float aimOnTargetChance, float aimMissOffsetMax, float aimLockOnTime,
+        float aimFireDelayMultiplier, float aimLeadChance, float aimFriendlyFireChance)
     {
         profileAimTurnSpeed = aimTurnSpeed;
-        profileAimErrorDegreesMax = aimErrorDegreesMax;
+        profileAimOnTargetChance = aimOnTargetChance;
+        profileAimMissOffsetMax = aimMissOffsetMax;
         profileAimLockOnTime = aimLockOnTime;
         profileAimFireDelayMultiplier = aimFireDelayMultiplier;
         profileAimLeadChance = aimLeadChance;
         profileAimFriendlyFireChance = aimFriendlyFireChance;
     }
+
+    /// <summary>Blends every value of two aiming profiles, so skills between two key levels sit smoothly between them.</summary>
+    /// <param name="fromProfile">The profile returned at a blend of 0.</param>
+    /// <param name="toProfile">The profile returned at a blend of 1.</param>
+    /// <param name="blend">How far from fromProfile to toProfile, from 0 to 1.</param>
+    public static F_NpcAimingProfile Lerp(F_NpcAimingProfile fromProfile, F_NpcAimingProfile toProfile, float blend)
+    {
+        return new F_NpcAimingProfile(
+            Mathf.Lerp(fromProfile.profileAimTurnSpeed, toProfile.profileAimTurnSpeed, blend),
+            Mathf.Lerp(fromProfile.profileAimOnTargetChance, toProfile.profileAimOnTargetChance, blend),
+            Mathf.Lerp(fromProfile.profileAimMissOffsetMax, toProfile.profileAimMissOffsetMax, blend),
+            Mathf.Lerp(fromProfile.profileAimLockOnTime, toProfile.profileAimLockOnTime, blend),
+            Mathf.Lerp(fromProfile.profileAimFireDelayMultiplier, toProfile.profileAimFireDelayMultiplier, blend),
+            Mathf.Lerp(fromProfile.profileAimLeadChance, toProfile.profileAimLeadChance, blend),
+            Mathf.Lerp(fromProfile.profileAimFriendlyFireChance, toProfile.profileAimFriendlyFireChance, blend));
+    }
 }
 
-/// <summary>Global NPC AI tuning, the behaviour profile for each combat personality, the aiming profile for each aiming skill, the range for each sight range, the range for each hearing level, the delay for each awareness level and the duration for each combat memory.</summary>
+/// <summary>Global NPC AI tuning, the behaviour profile for each combat personality, and the aiming profile for any aiming skill.</summary>
 public static class F_Utility_Config_Npc
 {
-    // Constants Public: Decisions (combat decisions run every NPC's npcStatRepathInterval)
+    // Constants Public: Decisions (combat decisions run every F_NPC repath interval)
     // Seconds an NPC keeps its current weapon before it may switch again
     public const float cfgNpcWeaponSwitchCooldown = 1f;
     // Seconds between an NPC's searches for the closest visible hostile character; while engaged this also re-picks the closest known hostile
@@ -110,51 +132,17 @@ public static class F_Utility_Config_Npc
 
     // Constants Public: Sight
     // An NPC loses sight of its target beyond its sight range multiplied by this, which starts its combat memory running out
-    public const float cfgNpcSightLoseTargetRangeMultiplier = 1.5f;
+    // Distance in world units at or within which an NPC notices a target after its minimum awareness delay; the delay
+    // blends linearly from there up to its maximum awareness delay at its sight range
+    public const float cfgNpcSightAwarenessPointBlankDistance = 1f;
 
-    // Constants Private: Sight range values in world units
-    private const float cfgNpcSightRangeBlind = 0f;
-    private const float cfgNpcSightRangeVeryClose = 5f;
-    private const float cfgNpcSightRangeClose = 10f;
-    private const float cfgNpcSightRangeMedium = 15f;
-    private const float cfgNpcSightRangeFar = 20f;
-    private const float cfgNpcSightRangeVeryFar = 25f;
-    private const float cfgNpcSightRangeExtremelyFar = 30f;
-    private const float cfgNpcSightRangeInfinitelyFar = 999f;
+    public const float cfgNpcSightLoseTargetRangeMultiplier = 1.5f;
 
     // Constants Public: Hearing
     // Seconds an NPC stays at a heard sound's position, looking around, before giving up its investigation
     public const float cfgNpcHearingInvestigateWaitTime = 3f;
     // Fraction of the current move speed used while heading to a heard sound
     public const float cfgNpcHearingInvestigateSpeedMultiplier = 0.75f;
-
-    // Constants Private: Hearing range values in world units
-    private const float cfgNpcHearingRangeDeaf = 0f;
-    private const float cfgNpcHearingRangeVeryLow = 3f;
-    private const float cfgNpcHearingRangeLow = 8f;
-    private const float cfgNpcHearingRangeMedium = 15f;
-    private const float cfgNpcHearingRangeHigh = 25f;
-    private const float cfgNpcHearingRangeVeryHigh = 50f;
-    private const float cfgNpcHearingRangeInfinite = 9999f;
-
-    // Constants Private: Awareness delays in seconds a target must stay in sight before it is noticed
-    private const float cfgNpcAwarenessDelaySlowest = 3f;
-    private const float cfgNpcAwarenessDelayVerySlow = 2.5f;
-    private const float cfgNpcAwarenessDelaySlow = 2f;
-    private const float cfgNpcAwarenessDelayMedium = 1.5f;
-    private const float cfgNpcAwarenessDelayFast = 1f;
-    private const float cfgNpcAwarenessDelayVeryFast = 0.5f;
-    private const float cfgNpcAwarenessDelayExtremelyFast = 0.25f;
-    private const float cfgNpcAwarenessDelayInstant = 0f;
-
-    // Constants Private: Combat memory durations in seconds an NPC remembers a target after losing sight of it, or a heard sound it is investigating
-    private const float cfgNpcCombatMemoryDurationNone = 0f;
-    private const float cfgNpcCombatMemoryDurationVeryShort = 2f;
-    private const float cfgNpcCombatMemoryDurationShort = 5f;
-    private const float cfgNpcCombatMemoryDurationMedium = 10f;
-    private const float cfgNpcCombatMemoryDurationLong = 20f;
-    private const float cfgNpcCombatMemoryDurationVeryLong = 30f;
-    private const float cfgNpcCombatMemoryDurationInfinite = 9999f;
 
     // Constants Public: Aiming
     // Degrees per second an engaged NPC turns to face its target with a melee weapon (firearms use the aiming skill profile)
@@ -196,6 +184,10 @@ public static class F_Utility_Config_Npc
     // Constants Public: Obstacle breaking (see enumNpcPersonalityCombatWallBehaviour)
     // How far in front of the obstacle's surface, towards itself, an NPC heads when moving up to break it
     public const float cfgNpcObstacleApproachOffset = 0.5f;
+    // Radius around the end of its closest route to the goal in which an NPC looks for the weakest wall part to break
+    public const float cfgNpcObstacleWeakestSearchRadius = 2f;
+    // Seconds an NPC ignores a target it lost interest in because walls stopped it reaching it, before it can notice it again
+    public const float cfgNpcObstacleLoseInterestDuration = 10f;
 
     // Constants Public: Cover
     // Furthest distance from itself an NPC looks for cover
@@ -256,172 +248,125 @@ public static class F_Utility_Config_Npc
     private const float cfgNpcProfileCoverHoldTimeDefensive = 3f;
     private const float cfgNpcProfileCoverHoldTimeNone = 0f;
 
-    // Constants Private: Aiming skill profile values (turn speed deg/s, max aim error deg, lock-on seconds, fire delay multiplier, lead chance 0-1, friendly fire chance 0-1)
-    private const float cfgNpcAimSkillTurnSpeedVeryLow = 120f;
-    private const float cfgNpcAimSkillTurnSpeedLow = 200f;
-    private const float cfgNpcAimSkillTurnSpeedMedium = 320f;
-    private const float cfgNpcAimSkillTurnSpeedHigh = 450f;
-    private const float cfgNpcAimSkillTurnSpeedVeryHigh = 720f;
+    // Constants Public: Aiming skill misses
+    // A missed shot is aimed at least this far, in world units, beyond the edge of the target's body, so it passes beside them
+    public const float cfgNpcAimMissOffsetMin = 0.15f;
+    // Chance from 0 to 1 that a missed shot is aimed to the left of the target rather than the right
+    public const float cfgNpcAimMissLeftChance = 0.5f;
+
+    // Constants Private: Aiming skill key levels (0-100). An NPC's aiming profile blends between the two key levels either
+    // side of its skill; add a key level by adding its constants here and an entry to both key arrays below
+    private const float cfgNpcAimSkillKeyLevel0 = 0f;
+    private const float cfgNpcAimSkillKeyLevel25 = 25f;
+    private const float cfgNpcAimSkillKeyLevel50 = 50f;
+    private const float cfgNpcAimSkillKeyLevel75 = 75f;
+    private const float cfgNpcAimSkillKeyLevel90 = 90f;
+    private const float cfgNpcAimSkillKeyLevel100 = 100f;
+
+    // Constants Private: Aiming skill turn speed in degrees per second at each key level
+    private const float cfgNpcAimSkillTurnSpeedAt0 = 120f;
+    private const float cfgNpcAimSkillTurnSpeedAt25 = 200f;
+    private const float cfgNpcAimSkillTurnSpeedAt50 = 320f;
+    private const float cfgNpcAimSkillTurnSpeedAt75 = 450f;
+    private const float cfgNpcAimSkillTurnSpeedAt90 = 720f;
     // Large enough to snap onto the target every physics step
-    private const float cfgNpcAimSkillTurnSpeedPerfect = 100000f;
-    private const float cfgNpcAimSkillErrorDegreesVeryLow = 20f;
-    private const float cfgNpcAimSkillErrorDegreesLow = 12f;
-    private const float cfgNpcAimSkillErrorDegreesMedium = 7f;
-    private const float cfgNpcAimSkillErrorDegreesHigh = 3.5f;
-    private const float cfgNpcAimSkillErrorDegreesVeryHigh = 1.5f;
-    private const float cfgNpcAimSkillErrorDegreesPerfect = 0f;
-    private const float cfgNpcAimSkillLockOnTimeVeryLow = 1f;
-    private const float cfgNpcAimSkillLockOnTimeLow = 0.7f;
-    private const float cfgNpcAimSkillLockOnTimeMedium = 0.45f;
-    private const float cfgNpcAimSkillLockOnTimeHigh = 0.25f;
-    private const float cfgNpcAimSkillLockOnTimeVeryHigh = 0.12f;
-    private const float cfgNpcAimSkillLockOnTimePerfect = 0f;
-    private const float cfgNpcAimSkillFireDelayMultiplierVeryLow = 2f;
-    private const float cfgNpcAimSkillFireDelayMultiplierLow = 1.6f;
-    private const float cfgNpcAimSkillFireDelayMultiplierMedium = 1.3f;
-    private const float cfgNpcAimSkillFireDelayMultiplierHigh = 1.15f;
-    private const float cfgNpcAimSkillFireDelayMultiplierVeryHigh = 1.05f;
-    private const float cfgNpcAimSkillFireDelayMultiplierPerfect = 1f;
-    private const float cfgNpcAimSkillLeadChanceVeryLow = 0f;
-    private const float cfgNpcAimSkillLeadChanceLow = 0.25f;
-    private const float cfgNpcAimSkillLeadChanceMedium = 0.5f;
-    private const float cfgNpcAimSkillLeadChanceHigh = 0.67f;
-    private const float cfgNpcAimSkillLeadChanceVeryHigh = 0.83f;
-    private const float cfgNpcAimSkillLeadChancePerfect = 1f;
-    private const float cfgNpcAimSkillFriendlyFireChanceVeryLow = 0.5f;
-    private const float cfgNpcAimSkillFriendlyFireChanceLow = 0.25f;
-    private const float cfgNpcAimSkillFriendlyFireChanceMedium = 0.05f;
-    private const float cfgNpcAimSkillFriendlyFireChanceHigh = 0f;
-    private const float cfgNpcAimSkillFriendlyFireChanceVeryHigh = 0f;
-    private const float cfgNpcAimSkillFriendlyFireChancePerfect = 0f;
+    private const float cfgNpcAimSkillTurnSpeedAt100 = 100000f;
 
-    /// <summary>Returns the firearm aiming profile for an aiming skill level.</summary>
-    /// <param name="aimingSkill">The NPC's aiming skill.</param>
-    public static F_NpcAimingProfile GetAimingProfile(enumNpcPersonalityCombatSkillAiming aimingSkill)
-    {
-        switch (aimingSkill)
-        {
-            case enumNpcPersonalityCombatSkillAiming.VeryLow:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedVeryLow, cfgNpcAimSkillErrorDegreesVeryLow,
-                    cfgNpcAimSkillLockOnTimeVeryLow, cfgNpcAimSkillFireDelayMultiplierVeryLow, cfgNpcAimSkillLeadChanceVeryLow,
-                    cfgNpcAimSkillFriendlyFireChanceVeryLow);
-            case enumNpcPersonalityCombatSkillAiming.Low:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedLow, cfgNpcAimSkillErrorDegreesLow,
-                    cfgNpcAimSkillLockOnTimeLow, cfgNpcAimSkillFireDelayMultiplierLow, cfgNpcAimSkillLeadChanceLow,
-                    cfgNpcAimSkillFriendlyFireChanceLow);
-            case enumNpcPersonalityCombatSkillAiming.High:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedHigh, cfgNpcAimSkillErrorDegreesHigh,
-                    cfgNpcAimSkillLockOnTimeHigh, cfgNpcAimSkillFireDelayMultiplierHigh, cfgNpcAimSkillLeadChanceHigh,
-                    cfgNpcAimSkillFriendlyFireChanceHigh);
-            case enumNpcPersonalityCombatSkillAiming.VeryHigh:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedVeryHigh, cfgNpcAimSkillErrorDegreesVeryHigh,
-                    cfgNpcAimSkillLockOnTimeVeryHigh, cfgNpcAimSkillFireDelayMultiplierVeryHigh, cfgNpcAimSkillLeadChanceVeryHigh,
-                    cfgNpcAimSkillFriendlyFireChanceVeryHigh);
-            case enumNpcPersonalityCombatSkillAiming.Perfect:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedPerfect, cfgNpcAimSkillErrorDegreesPerfect,
-                    cfgNpcAimSkillLockOnTimePerfect, cfgNpcAimSkillFireDelayMultiplierPerfect, cfgNpcAimSkillLeadChancePerfect,
-                    cfgNpcAimSkillFriendlyFireChancePerfect);
-            default:
-                return new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedMedium, cfgNpcAimSkillErrorDegreesMedium,
-                    cfgNpcAimSkillLockOnTimeMedium, cfgNpcAimSkillFireDelayMultiplierMedium, cfgNpcAimSkillLeadChanceMedium,
-                    cfgNpcAimSkillFriendlyFireChanceMedium);
-        }
-    }
+    // Constants Private: Aiming skill chance from 0 to 1 that a shot is aimed on the target at each key level
+    private const float cfgNpcAimSkillOnTargetChanceAt0 = 0.2f;
+    private const float cfgNpcAimSkillOnTargetChanceAt25 = 0.5f;
+    private const float cfgNpcAimSkillOnTargetChanceAt50 = 0.8f;
+    private const float cfgNpcAimSkillOnTargetChanceAt75 = 0.85f;
+    private const float cfgNpcAimSkillOnTargetChanceAt90 = 0.95f;
+    private const float cfgNpcAimSkillOnTargetChanceAt100 = 1f;
 
-    /// <summary>Returns how far, in world units, an NPC with a sight range can see.</summary>
-    /// <param name="sightRange">The NPC's sight range.</param>
-    public static float GetSightRange(enumNpcPersonalityCombatSightRange sightRange)
-    {
-        switch (sightRange)
-        {
-            case enumNpcPersonalityCombatSightRange.Blind:
-                return cfgNpcSightRangeBlind;
-            case enumNpcPersonalityCombatSightRange.VeryClose:
-                return cfgNpcSightRangeVeryClose;
-            case enumNpcPersonalityCombatSightRange.Close:
-                return cfgNpcSightRangeClose;
-            case enumNpcPersonalityCombatSightRange.Far:
-                return cfgNpcSightRangeFar;
-            case enumNpcPersonalityCombatSightRange.VeryFar:
-                return cfgNpcSightRangeVeryFar;
-            case enumNpcPersonalityCombatSightRange.ExtremelyFar:
-                return cfgNpcSightRangeExtremelyFar;
-            case enumNpcPersonalityCombatSightRange.InfinitelyFar:
-                return cfgNpcSightRangeInfinitelyFar;
-            default:
-                return cfgNpcSightRangeMedium;
-        }
-    }
+    // Constants Private: Aiming skill furthest miss in world units beyond the target's body at each key level
+    private const float cfgNpcAimSkillMissOffsetMaxAt0 = 1.5f;
+    private const float cfgNpcAimSkillMissOffsetMaxAt25 = 1.2f;
+    private const float cfgNpcAimSkillMissOffsetMaxAt50 = 0.8f;
+    private const float cfgNpcAimSkillMissOffsetMaxAt75 = 0.5f;
+    private const float cfgNpcAimSkillMissOffsetMaxAt90 = 0.3f;
+    private const float cfgNpcAimSkillMissOffsetMaxAt100 = 0f;
 
-    /// <summary>Returns how far, in world units, an NPC with a hearing level can hear.</summary>
-    /// <param name="hearing">The NPC's hearing.</param>
-    public static float GetHearingRange(enumNpcPersonalityCombatHearing hearing)
-    {
-        switch (hearing)
-        {
-            case enumNpcPersonalityCombatHearing.Deaf:
-                return cfgNpcHearingRangeDeaf;
-            case enumNpcPersonalityCombatHearing.VeryLow:
-                return cfgNpcHearingRangeVeryLow;
-            case enumNpcPersonalityCombatHearing.Low:
-                return cfgNpcHearingRangeLow;
-            case enumNpcPersonalityCombatHearing.High:
-                return cfgNpcHearingRangeHigh;
-            case enumNpcPersonalityCombatHearing.VeryHigh:
-                return cfgNpcHearingRangeVeryHigh;
-            case enumNpcPersonalityCombatHearing.Infinite:
-                return cfgNpcHearingRangeInfinite;
-            default:
-                return cfgNpcHearingRangeMedium;
-        }
-    }
+    // Constants Private: Aiming skill lock-on time in seconds at each key level
+    private const float cfgNpcAimSkillLockOnTimeAt0 = 1f;
+    private const float cfgNpcAimSkillLockOnTimeAt25 = 0.7f;
+    private const float cfgNpcAimSkillLockOnTimeAt50 = 0.45f;
+    private const float cfgNpcAimSkillLockOnTimeAt75 = 0.25f;
+    private const float cfgNpcAimSkillLockOnTimeAt90 = 0.12f;
+    private const float cfgNpcAimSkillLockOnTimeAt100 = 0f;
 
-    /// <summary>Returns how many seconds a target must stay in sight before an NPC with an awareness level notices it.</summary>
-    /// <param name="awareness">The NPC's awareness.</param>
-    public static float GetAwarenessDelay(enumNpcPersonalityCombatAwareness awareness)
-    {
-        switch (awareness)
-        {
-            case enumNpcPersonalityCombatAwareness.Slowest:
-                return cfgNpcAwarenessDelaySlowest;
-            case enumNpcPersonalityCombatAwareness.VerySlow:
-                return cfgNpcAwarenessDelayVerySlow;
-            case enumNpcPersonalityCombatAwareness.Slow:
-                return cfgNpcAwarenessDelaySlow;
-            case enumNpcPersonalityCombatAwareness.Fast:
-                return cfgNpcAwarenessDelayFast;
-            case enumNpcPersonalityCombatAwareness.VeryFast:
-                return cfgNpcAwarenessDelayVeryFast;
-            case enumNpcPersonalityCombatAwareness.ExtremelyFast:
-                return cfgNpcAwarenessDelayExtremelyFast;
-            case enumNpcPersonalityCombatAwareness.Instant:
-                return cfgNpcAwarenessDelayInstant;
-            default:
-                return cfgNpcAwarenessDelayMedium;
-        }
-    }
+    // Constants Private: Aiming skill fire delay multiplier at each key level
+    private const float cfgNpcAimSkillFireDelayMultiplierAt0 = 2f;
+    private const float cfgNpcAimSkillFireDelayMultiplierAt25 = 1.6f;
+    private const float cfgNpcAimSkillFireDelayMultiplierAt50 = 1.3f;
+    private const float cfgNpcAimSkillFireDelayMultiplierAt75 = 1.15f;
+    private const float cfgNpcAimSkillFireDelayMultiplierAt90 = 1.05f;
+    private const float cfgNpcAimSkillFireDelayMultiplierAt100 = 1f;
 
-    /// <summary>Returns how many seconds an engaged NPC with a combat memory remembers a target after losing sight of it.</summary>
-    /// <param name="combatMemory">The NPC's combat memory.</param>
-    public static float GetCombatMemoryDuration(enumNpcPersonalityCombatMemory combatMemory)
+    // Constants Private: Aiming skill chance from 0 to 1 to lead the target at each key level (none until past 50)
+    private const float cfgNpcAimSkillLeadChanceAt0 = 0f;
+    private const float cfgNpcAimSkillLeadChanceAt25 = 0f;
+    private const float cfgNpcAimSkillLeadChanceAt50 = 0f;
+    private const float cfgNpcAimSkillLeadChanceAt75 = 0.35f;
+    private const float cfgNpcAimSkillLeadChanceAt90 = 0.75f;
+    private const float cfgNpcAimSkillLeadChanceAt100 = 1f;
+
+    // Constants Private: Aiming skill chance from 0 to 1 to fire through a friendly at each key level
+    private const float cfgNpcAimSkillFriendlyFireChanceAt0 = 0.5f;
+    private const float cfgNpcAimSkillFriendlyFireChanceAt25 = 0.25f;
+    private const float cfgNpcAimSkillFriendlyFireChanceAt50 = 0.05f;
+    private const float cfgNpcAimSkillFriendlyFireChanceAt75 = 0f;
+    private const float cfgNpcAimSkillFriendlyFireChanceAt90 = 0f;
+    private const float cfgNpcAimSkillFriendlyFireChanceAt100 = 0f;
+
+    // Aiming skill key levels in ascending order, matching cfgNpcAimSkillKeyProfiles entry for entry
+    private static readonly float[] cfgNpcAimSkillKeyLevels =
     {
-        switch (combatMemory)
+        cfgNpcAimSkillKeyLevel0, cfgNpcAimSkillKeyLevel25, cfgNpcAimSkillKeyLevel50,
+        cfgNpcAimSkillKeyLevel75, cfgNpcAimSkillKeyLevel90, cfgNpcAimSkillKeyLevel100
+    };
+
+    // The aiming profile at each key level in cfgNpcAimSkillKeyLevels
+    private static readonly F_NpcAimingProfile[] cfgNpcAimSkillKeyProfiles =
+    {
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt0, cfgNpcAimSkillOnTargetChanceAt0, cfgNpcAimSkillMissOffsetMaxAt0,
+            cfgNpcAimSkillLockOnTimeAt0, cfgNpcAimSkillFireDelayMultiplierAt0, cfgNpcAimSkillLeadChanceAt0, cfgNpcAimSkillFriendlyFireChanceAt0),
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt25, cfgNpcAimSkillOnTargetChanceAt25, cfgNpcAimSkillMissOffsetMaxAt25,
+            cfgNpcAimSkillLockOnTimeAt25, cfgNpcAimSkillFireDelayMultiplierAt25, cfgNpcAimSkillLeadChanceAt25, cfgNpcAimSkillFriendlyFireChanceAt25),
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt50, cfgNpcAimSkillOnTargetChanceAt50, cfgNpcAimSkillMissOffsetMaxAt50,
+            cfgNpcAimSkillLockOnTimeAt50, cfgNpcAimSkillFireDelayMultiplierAt50, cfgNpcAimSkillLeadChanceAt50, cfgNpcAimSkillFriendlyFireChanceAt50),
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt75, cfgNpcAimSkillOnTargetChanceAt75, cfgNpcAimSkillMissOffsetMaxAt75,
+            cfgNpcAimSkillLockOnTimeAt75, cfgNpcAimSkillFireDelayMultiplierAt75, cfgNpcAimSkillLeadChanceAt75, cfgNpcAimSkillFriendlyFireChanceAt75),
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt90, cfgNpcAimSkillOnTargetChanceAt90, cfgNpcAimSkillMissOffsetMaxAt90,
+            cfgNpcAimSkillLockOnTimeAt90, cfgNpcAimSkillFireDelayMultiplierAt90, cfgNpcAimSkillLeadChanceAt90, cfgNpcAimSkillFriendlyFireChanceAt90),
+        new F_NpcAimingProfile(cfgNpcAimSkillTurnSpeedAt100, cfgNpcAimSkillOnTargetChanceAt100, cfgNpcAimSkillMissOffsetMaxAt100,
+            cfgNpcAimSkillLockOnTimeAt100, cfgNpcAimSkillFireDelayMultiplierAt100, cfgNpcAimSkillLeadChanceAt100, cfgNpcAimSkillFriendlyFireChanceAt100)
+    };
+
+    /// <summary>
+    /// Returns the firearm aiming profile for an aiming skill, blended between the key level profiles either side of it.
+    /// Skills outside the key levels use the nearest end profile.
+    /// </summary>
+    /// <param name="aimingSkill">The NPC's aiming skill, from 0 (worst) to 100 (perfect).</param>
+    public static F_NpcAimingProfile GetAimingProfile(float aimingSkill)
+    {
+        if (aimingSkill <= cfgNpcAimSkillKeyLevels[0])
         {
-            case enumNpcPersonalityCombatMemory.None:
-                return cfgNpcCombatMemoryDurationNone;
-            case enumNpcPersonalityCombatMemory.VeryShort:
-                return cfgNpcCombatMemoryDurationVeryShort;
-            case enumNpcPersonalityCombatMemory.Short:
-                return cfgNpcCombatMemoryDurationShort;
-            case enumNpcPersonalityCombatMemory.Long:
-                return cfgNpcCombatMemoryDurationLong;
-            case enumNpcPersonalityCombatMemory.VeryLong:
-                return cfgNpcCombatMemoryDurationVeryLong;
-            case enumNpcPersonalityCombatMemory.Infinite:
-                return cfgNpcCombatMemoryDurationInfinite;
-            default:
-                return cfgNpcCombatMemoryDurationMedium;
+            return cfgNpcAimSkillKeyProfiles[0];
         }
+
+        for (int keyIndex = 1; keyIndex < cfgNpcAimSkillKeyLevels.Length; keyIndex++)
+        {
+            float upperKeyLevel = cfgNpcAimSkillKeyLevels[keyIndex];
+            if (aimingSkill <= upperKeyLevel)
+            {
+                float blend = Mathf.InverseLerp(cfgNpcAimSkillKeyLevels[keyIndex - 1], upperKeyLevel, aimingSkill);
+                return F_NpcAimingProfile.Lerp(cfgNpcAimSkillKeyProfiles[keyIndex - 1], cfgNpcAimSkillKeyProfiles[keyIndex], blend);
+            }
+        }
+
+        return cfgNpcAimSkillKeyProfiles[cfgNpcAimSkillKeyProfiles.Length - 1];
     }
 
     /// <summary>Returns the behaviour profile for a combat personality.</summary>
