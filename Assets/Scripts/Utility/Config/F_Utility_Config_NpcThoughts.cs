@@ -19,6 +19,8 @@ public class F_Utility_Config_NpcThoughts : ScriptableObject
         // Seconds the thought stays shown before hiding itself; 0 keeps it shown until the NPC clears or replaces it
         [Min(cfgNpcThoughtDisplayDurationUntilCleared)]
         public float thoughtDisplayDuration;
+        // Colour matching the icon, used by visuals that follow the thought such as the stealth vision cone
+        public Color thoughtColour = Color.white;
     }
 
     [Header("Constants Public")]
@@ -87,5 +89,15 @@ public class F_Utility_Config_NpcThoughts : ScriptableObject
     {
         F_Utility_Config_NpcThoughts config = Get();
         return config == null ? null : config.cfgNpcThoughtSettings.Find(entry => entry != null && entry.thought == thought);
+    }
+
+    /// <summary>Returns the colour configured for a thought.</summary>
+    /// <param name="thought">The thought to look up.</param>
+    /// <param name="fallbackColour">Colour returned for None or when the asset or entry is missing.</param>
+    /// <returns>The thought's colour, or the fallback colour.</returns>
+    public static Color GetThoughtColour(enumNpcThought thought, Color fallbackColour)
+    {
+        NpcThoughtSettings settings = thought != enumNpcThought.None ? GetThoughtSettings(thought) : null;
+        return settings != null ? settings.thoughtColour : fallbackColour;
     }
 }

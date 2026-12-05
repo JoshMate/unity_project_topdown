@@ -477,31 +477,63 @@ public static class F_Utility_Helper_Npc
 
         for (int hitIndex = 0; hitIndex < npcLineHits.Count; hitIndex++)
         {
-            Collider2D hitCollider = npcLineHits[hitIndex].collider;
-            if (hitCollider == null || IsPartOf(hitCollider.transform, ignoreA) || IsPartOf(hitCollider.transform, ignoreB))
-            {
-                continue;
-            }
-
-            F_Ent hitEnt = hitCollider.GetComponentInParent<F_Ent>();
-            if (hitEnt == null)
-            {
-                return true;
-            }
-
-            if (hitEnt.IsDead || (ignoreFriendliesOf != null && F_Utility_Helper_Faction.IsFriendly(ignoreFriendliesOf, hitEnt)))
-            {
-                continue;
-            }
-
-            bool letsLineThrough = isLineOfFire ? hitEnt.entFeatureCanShootOver : hitEnt.entFeatureCanSeeThrough;
-            if (!letsLineThrough)
+            if (IsLineBlocker(npcLineHits[hitIndex].collider, ignoreA, ignoreB, isLineOfFire, ignoreFriendliesOf))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>How far a looker can see along a direction before something that blocks vision stops its sight.</summary>
+    /// <param name="from">Where the looker sees from.</param>
+    /// <param name="direction">Normalised direction to look along.</param>
+    /// <param name="maxDistance">Furthest the looker can see.</param>
+    /// <param name="ignore">A transform (and its children) sight passes through, such as the looker.</param>
+    /// <returns>Distance to the closest sight blocker, or maxDistance when nothing blocks the way.</returns>
+    public static float GetSightDistance(Vector2 from, Vector2 direction, float maxDistance, Transform ignore)
+    {
+        ContactFilter2D sightFilter = new ContactFilter2D { useTriggers = false };
+        sightFilter.SetLayerMask(GetLineCheckLayerMask());
+        npcLineHits.Clear();
+        Physics2D.Raycast(from, direction, sightFilter, npcLineHits, maxDistance);
+
+        float sightDistance = maxDistance;
+        for (int hitIndex = 0; hitIndex < npcLineHits.Count; hitIndex++)
+        {
+            RaycastHit2D hit = npcLineHits[hitIndex];
+            if (hit.distance < sightDistance && IsLineBlocker(hit.collider, ignore, null, false))
+            {
+                sightDistance = hit.distance;
+            }
+        }
+
+        return sightDistance;
+    }
+
+    // Non-ent colliders always block; ents block unless dead, letting sight or shots through, or friendly to
+    // ignoreFriendliesOf when one is given.
+    private static bool IsLineBlocker(Collider2D hitCollider, Transform ignoreA, Transform ignoreB, bool isLineOfFire, F_Character ignoreFriendliesOf = null)
+    {
+        if (hitCollider == null || IsPartOf(hitCollider.transform, ignoreA) || IsPartOf(hitCollider.transform, ignoreB))
+        {
+            return false;
+        }
+
+        F_Ent hitEnt = hitCollider.GetComponentInParent<F_Ent>();
+        if (hitEnt == null)
+        {
+            return true;
+        }
+
+        if (hitEnt.IsDead || (ignoreFriendliesOf != null && F_Utility_Helper_Faction.IsFriendly(ignoreFriendliesOf, hitEnt)))
+        {
+            return false;
+        }
+
+        bool letsLineThrough = isLineOfFire ? hitEnt.entFeatureCanShootOver : hitEnt.entFeatureCanSeeThrough;
+        return !letsLineThrough;
     }
 
     // Sweeps a circle of cfgNpcFriendlyFireClearanceRadius along the line and reports whether it touches a living

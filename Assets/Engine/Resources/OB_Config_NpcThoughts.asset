@@ -16,6 +16,8 @@ MonoBehaviour:
   - thought: 1
     thoughtSprite: {fileID: 21300000, guid: 3141b7d0a63eb6a4c918fbed695d02c8, type: 3}
     thoughtDisplayDuration: 0
+    thoughtColour: {r: 1, g: 1, b: 0, a: 1}
   - thought: 2
     thoughtSprite: {fileID: 21300000, guid: f60859ac817fb1c41be92653c523b0f0, type: 3}
     thoughtDisplayDuration: 1.5
+    thoughtColour: {r: 1, g: 0, b: 0, a: 1}

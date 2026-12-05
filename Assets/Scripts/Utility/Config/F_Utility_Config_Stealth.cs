@@ -1,5 +1,5 @@
 /// <summary>
-/// Global stealth configuration: sneak movement, the sneak screen vignette and the sound rings shown while sneaking.
+/// Global stealth configuration: sneak movement, the sneak screen vignette, and the sound rings and NPC vision cones shown while sneaking.
 /// Colours live in F_Utility_Config_Colours.
 /// </summary>
 public static class F_Utility_Config_Stealth
@@ -37,4 +37,18 @@ public static class F_Utility_Config_Stealth
     public const float cfgStealthSoundRingGrowthEasePower = 3f;
     public const string cfgStealthSoundRingSortingLayerName = "Layer_Effect";
     public const int cfgStealthSoundRingSortingOrder = 0;
+
+    // Constants Public: NPC vision cones
+    // Angular gap in degrees between the sight rays that shape a cone; lower is smoother around walls but costs more raycasts
+    public const float cfgStealthVisionConeDegreesPerRay = 3f;
+    // Opacity at the NPC's eye, fading towards the edge opacity at the end of each sight ray
+    public const float cfgStealthVisionConeAlphaCentre = 0.3f;
+    public const float cfgStealthVisionConeAlphaEdge = 0.08f;
+    // Seconds taken to fade the cones in or out when sneak is toggled
+    public const float cfgStealthVisionConeFadeDuration = 0.25f;
+    // Seconds taken to blend between awareness colours
+    public const float cfgStealthVisionConeColourBlendDuration = 0.2f;
+    // Drawn over floor decals and under walls, so walls cover the cone's clipped edge
+    public const string cfgStealthVisionConeSortingLayerName = "Layer_FloorDecal";
+    public const int cfgStealthVisionConeSortingOrder = 100;
 }

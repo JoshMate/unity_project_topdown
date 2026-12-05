@@ -3,7 +3,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Player-only sneak presentation: fades a dim vignette behind the HUD while sneaking and shows a sound ring for every
-/// spatial sound made while sneaking. It only reads the sneak state on F_PlayerStats and never affects the world.
+/// spatial sound made while sneaking, and publishes IsStealthModeActive for other stealth visuals (e.g. NPC vision cones).
+/// It only reads the sneak state on F_PlayerStats and never affects the world.
 /// </summary>
 [RequireComponent(typeof(F_PlayerStats))]
 public class F_PlayerStealth : MonoBehaviour
@@ -18,6 +19,9 @@ public class F_PlayerStealth : MonoBehaviour
     private Texture2D playerStealthVignetteTexture;
     private float playerStealthVignetteStrength;
 
+    /// <summary>Whether the player is sneaking, which shows stealth-only visuals such as NPC vision cones.</summary>
+    public static bool IsStealthModeActive { get; private set; }
+
     private void Awake()
     {
         playerStealthStats = GetComponent<F_PlayerStats>();
@@ -31,6 +35,7 @@ public class F_PlayerStealth : MonoBehaviour
     private void OnDisable()
     {
         F_Logic_Audio.OnSpatialSoundPlayed -= HandleSpatialSoundPlayed;
+        IsStealthModeActive = false;
     }
 
     private void OnDestroy()
@@ -48,6 +53,7 @@ public class F_PlayerStealth : MonoBehaviour
 
     private void Update()
     {
+        IsStealthModeActive = playerStealthStats != null && playerStealthStats.IsSneaking;
         UpdateVignette();
     }
 

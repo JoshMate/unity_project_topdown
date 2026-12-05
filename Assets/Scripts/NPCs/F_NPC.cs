@@ -185,6 +185,23 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     /// <summary>Whether this NPC has noticed its target and is fighting it.</summary>
     public bool IsEngaged => npcIsEngaged;
 
+    /// <summary>
+    /// The thought matching how aware this NPC is right now: Alerted while engaged, Suspicious while noticing a target or
+    /// investigating a sound, otherwise None. Unlike the thought icon it never times out, so it lasts the whole state.
+    /// </summary>
+    public enumNpcThought AwarenessThought => npcIsEngaged
+        ? enumNpcThought.Alerted
+        : npcIsNoticingTarget || npcIsInvestigating ? enumNpcThought.Suspicious : enumNpcThought.None;
+
+    /// <summary>The direction this NPC looks in degrees.</summary>
+    public float VisionFacingAngle => FacingAngle;
+
+    /// <summary>How far this NPC currently sees: its sight range, or its lose-target range while engaged.</summary>
+    public float VisionRange => npcIsEngaged ? LoseTargetRange : SightRange;
+
+    /// <summary>How wide in degrees this NPC currently sees: its sight cone, widened to the combat alert cone while engaged.</summary>
+    public float VisionConeSize => npcIsEngaged ? CombatSightConeSize : npcPersonalityCombatLOSConeSize;
+
     // Whether the agent can be queried and given destinations.
     private bool IsAgentUsable => npcAgent != null && npcAgent.enabled && npcAgent.isOnNavMesh;
 
@@ -199,6 +216,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
     // Beyond this distance an NPC loses sight of its target.
     private float LoseTargetRange => SightRange * F_Utility_Config_Npc.cfgNpcSightLoseTargetRangeMultiplier;
+
+    // How wide the NPC sees while engaged: alert to all sides up to the combat alert cone.
+    private float CombatSightConeSize => Mathf.Max(npcPersonalityCombatLOSConeSize, F_Utility_Config_Npc.cfgNpcCombatAlertSightConeSize);
 
     // How far this NPC hears sounds, from its hearing level; read live so it can be changed at runtime.
     private float HearingRange => F_Utility_Config_Npc.GetHearingRange(npcPersonalityCombatHearing);
@@ -263,6 +283,11 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         if (npcThought == null)
         {
             npcThought = gameObject.AddComponent<F_NPC_Thought>();
+        }
+
+        if (GetComponent<F_NPC_VisionCone>() == null)
+        {
+            gameObject.AddComponent<F_NPC_VisionCone>();
         }
     }
 
@@ -657,7 +682,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private bool TrySelectCombatTarget(bool isCurrentTargetLost)
     {
         Vector2 npcPosition = npcRigidbody.position;
-        float combatSightConeSize = Mathf.Max(npcPersonalityCombatLOSConeSize, F_Utility_Config_Npc.cfgNpcCombatAlertSightConeSize);
+        float combatSightConeSize = CombatSightConeSize;
         F_Utility_Helper_Npc.FindVisibleHostiles(this, npcPosition, LoseTargetRange, FacingAngle, combatSightConeSize, npcVisibleHostiles);
         for (int visibleIndex = 0; visibleIndex < npcVisibleHostiles.Count; visibleIndex++)
         {

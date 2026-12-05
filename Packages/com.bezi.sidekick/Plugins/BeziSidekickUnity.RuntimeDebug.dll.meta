@@ -7,6 +7,7 @@ PluginImporter:
   executionOrder: {}
   defineConstraints:
   - DEBUG || UNITY_EDITOR
+  - BEZI_RUNTIME_HOST || UNITY_EDITOR
   isPreloaded: 0
   isOverridable: 1
   isExplicitlyReferenced: 0
