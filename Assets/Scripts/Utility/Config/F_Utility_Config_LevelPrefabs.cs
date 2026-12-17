@@ -27,6 +27,46 @@ public class F_Utility_Config_LevelPrefabEntry
     public bool prefabIsWorld;
     public enumWorldShape prefabWorldShape;
     public enumMaterialType prefabWorldMaterial;
+
+    [Header("Points")]
+    // Prefabs with an F_Point component are listed under the Points picker tab
+    public bool prefabIsPoint;
+
+    /// <summary>The picker tab this entry is listed under: world shapes, points, or everything else.</summary>
+    public enumLevelEditorPickerTab GetPickerTab()
+    {
+        if (prefabIsWorld)
+        {
+            return enumLevelEditorPickerTab.World;
+        }
+        return prefabIsPoint ? enumLevelEditorPickerTab.Points : enumLevelEditorPickerTab.Stuff;
+    }
+
+    /// <summary>Whether this is a world object on the given cell layer (e.g. a wall that bounds structures).</summary>
+    public bool IsWorldLayer(enumWorldShapeLayer worldLayer)
+    {
+        return prefabIsWorld && F_Utility_Config_WorldShapes.GetShapeLayer(prefabWorldShape) == worldLayer;
+    }
+
+    /// <summary>
+    /// Whether two entries are the same type, which may never share a cell: world objects on the same shape layer
+    /// (any wall with any wall), or other prefabs from the same picker folder (any NPC with any NPC).
+    /// </summary>
+    public bool IsSamePlacementGroup(F_Utility_Config_LevelPrefabEntry otherEntry)
+    {
+        if (otherEntry == null)
+        {
+            return false;
+        }
+
+        if (prefabIsWorld || otherEntry.prefabIsWorld)
+        {
+            return prefabIsWorld && otherEntry.prefabIsWorld &&
+                   F_Utility_Config_WorldShapes.GetShapeLayer(prefabWorldShape) == F_Utility_Config_WorldShapes.GetShapeLayer(otherEntry.prefabWorldShape);
+        }
+
+        return string.Equals(prefabCategoryPath, otherEntry.prefabCategoryPath, StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 /// <summary>

@@ -31,10 +31,21 @@ public static class F_Utility_Config_LevelEditor
     public const int cfgLevelPrefabsDisplayNameMinWords = 1;
 
     // Constants Public: Placement
-    // When false, the same prefab with the same rotation cannot be stacked twice in one cell
-    public const bool cfgLevelEditorAllowDuplicateInCell = false;
+    // A cell never holds two objects of the same placement group (see F_Utility_Config_LevelPrefabEntry.IsSamePlacementGroup)
+    public const enumLevelEditorTool cfgLevelEditorToolDefault = enumLevelEditorTool.Single;
     public const float cfgLevelEditorGhostAlpha = 0.5f;
     public const int cfgLevelEditorUndoMax = 200;
+    // Most cells previewed at once (placement ghosts or erase outlines); larger actions still apply in full
+    public const int cfgLevelEditorPreviewCellMax = 2048;
+    // Fill: largest area filled; anything bigger is treated as not enclosed and nothing is placed
+    public const int cfgLevelEditorFillCellMax = 4096;
+    // Floor: how far to look for a structure's walls from the clicked cell, the widest wall opening treated as a doorway,
+    // and the largest structure footprint searched
+    public const int cfgLevelEditorFloorSearchDistance = 64;
+    public const int cfgLevelEditorFloorDoorwayWidthMax = 2;
+    public const int cfgLevelEditorFloorCellMax = 16384;
+    // Picker tab shown when the editor opens
+    public const enumLevelEditorPickerTab cfgLevelEditorPickerTabDefault = enumLevelEditorPickerTab.World;
 
     // Constants Public: Camera
     public const float cfgLevelEditorCameraZ = -5f;
@@ -48,6 +59,8 @@ public static class F_Utility_Config_LevelEditor
 
     // Constants Public: Input
     public const int cfgLevelEditorMousePrimary = 0;
+    // Right click erases with the placement tools
+    public const int cfgLevelEditorMouseErase = 1;
     public const int cfgLevelEditorMousePan = 2;
     public const KeyCode cfgLevelEditorKeyModifier = KeyCode.LeftControl;
     public const KeyCode cfgLevelEditorKeyModifierAlt = KeyCode.RightControl;
@@ -83,7 +96,9 @@ public static class F_Utility_Config_LevelEditor
     public const float cfgLevelEditorGuiTopBarHeight = 44f;
     public const float cfgLevelEditorGuiTopBarButtonWidth = 140f;
     public const float cfgLevelEditorGuiTopBarSectionGap = 24f;
-    public const float cfgLevelEditorGuiTopBarCaptionWidth = 60f;
+    public const float cfgLevelEditorGuiTopBarCaptionWidth = 100f;
+    // Inset of a tool icon inside its square button
+    public const float cfgLevelEditorGuiToolIconPadding = 4f;
     public const float cfgLevelEditorGuiLevelNameWidth = 420f;
     public const float cfgLevelEditorGuiFileMenuWidth = 200f;
     public const float cfgLevelEditorGuiOptionHeight = 30f;
@@ -97,8 +112,11 @@ public static class F_Utility_Config_LevelEditor
     public const float cfgLevelEditorGuiPickerIconLabelFontSizeMin = 6f;
     public const float cfgLevelEditorGuiPickerIconLabelFontSizeMax = 14f;
     public const float cfgLevelEditorGuiPickerIconLabelPaddingFraction = 0.1f;
-    public const int cfgLevelEditorGuiPickerMaterialColumns = 3;
-    public const float cfgLevelEditorGuiPickerMaterialCellWidth = 104f;
+    // Picker main tab bar (one button per enumLevelEditorPickerTab value, sharing the picker width)
+    public const float cfgLevelEditorGuiPickerTabHeight = 36f;
+    // Dropdowns (e.g. the World tab material): closed height uses cfgLevelEditorGuiOptionHeight; the open list scrolls beyond this height
+    public const float cfgLevelEditorGuiDropdownListMaxHeight = 300f;
+    public const float cfgLevelEditorGuiDropdownArrowWidth = 24f;
     public const float cfgLevelEditorGuiPickerSpacing = 6f;
     public const float cfgLevelEditorGuiPickerHeaderHeight = 26f;
     public const float cfgLevelEditorGuiScrollSensitivity = 30f;
@@ -115,10 +133,20 @@ public static class F_Utility_Config_LevelEditor
     public const float cfgLevelEditorGuiCursorTextOffsetX = 22f;
     public const float cfgLevelEditorGuiCursorTextOffsetY = -22f;
     public const float cfgLevelEditorGuiCursorTextWidth = 400f;
+    // Screen gap between a shape's edge and its X / Y size labels
+    public const float cfgLevelEditorGuiAreaLabelGap = 6f;
+    public const float cfgLevelEditorGuiAreaLabelWidth = 120f;
 
     // Constants Public: GUI text
     public const string cfgLevelEditorTextFileMenu = "File";
-    public const string cfgLevelEditorTextToolsCaption = "Tools:";
+    public const string cfgLevelEditorTextPlacementCaption = "Placement:";
+    // Added to the cursor label when Fill or Floor finds no enclosed area under the cursor
+    public const string cfgLevelEditorTextNotEnclosed = "Not enclosed";
+    // Cursor label when several objects are selected; {0} is the count
+    public const string cfgLevelEditorTextSelectionCountFormat = "{0} selected";
+    // Size labels at the middle of a shape or selection rectangle's width and height while it is drawn; {0} is the size in cells
+    public const string cfgLevelEditorTextAreaWidthFormat = "X: {0}";
+    public const string cfgLevelEditorTextAreaHeightFormat = "Y: {0}";
     public const string cfgLevelEditorTextLevelPrefix = "Level: ";
     public const string cfgLevelEditorTextUntitled = "Untitled";
     public const string cfgLevelEditorTextUnsavedMarker = " *";
@@ -131,8 +159,8 @@ public static class F_Utility_Config_LevelEditor
     public const string cfgLevelEditorTextErrorNameTaken = "A level with this name already exists.";
     public const string cfgLevelEditorTextErrorSaveFailed = "The level could not be saved. See the console for details.";
     public const string cfgLevelEditorTextNoLevels = "No levels have been saved yet.";
-    public const string cfgLevelEditorTextWorldHeader = "World";
     public const string cfgLevelEditorTextShapeCaption = "Shape";
+    public const string cfgLevelEditorTextDropdownArrow = "v";
     public const string cfgLevelEditorTextMaterialCaption = "Material";
     public const string cfgLevelEditorTextCategorySeparator = " / ";
     public const int cfgLevelEditorNameCharacterLimit = 64;

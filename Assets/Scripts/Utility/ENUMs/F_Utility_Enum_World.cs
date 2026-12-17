@@ -41,4 +41,11 @@ public enum enumWorldShape
     FloorHalf
 }
 
+// Layer a world shape occupies in a cell; a cell holds at most one world object per layer, and Wall shapes bound structures
+public enum enumWorldShapeLayer
+{
+    Wall,
+    Floor
+}
+
 

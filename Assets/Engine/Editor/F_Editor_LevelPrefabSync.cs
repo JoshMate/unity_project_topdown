@@ -122,7 +122,8 @@ public class F_Editor_LevelPrefabSync : AssetPostprocessor
                 prefabIconLabel = prefabPoint != null ? prefabPoint.pointName : string.Empty,
                 prefabIsWorld = prefabWorld != null,
                 prefabWorldShape = prefabWorld != null ? prefabWorld.worldShape : default,
-                prefabWorldMaterial = prefabWorld != null ? prefabWorld.entFeatureMaterial : default
+                prefabWorldMaterial = prefabWorld != null ? prefabWorld.entFeatureMaterial : default,
+                prefabIsPoint = prefabPoint != null
             });
         }
 
@@ -229,7 +230,7 @@ public class F_Editor_LevelPrefabSync : AssetPostprocessor
             if (currentEntry == null || currentEntry.prefabId != newEntry.prefabId || currentEntry.prefabObject != newEntry.prefabObject ||
                 currentEntry.prefabDisplayName != newEntry.prefabDisplayName || currentEntry.prefabCategoryPath != newEntry.prefabCategoryPath ||
                 currentEntry.prefabIconSprite != newEntry.prefabIconSprite || currentEntry.prefabIconLabel != newEntry.prefabIconLabel ||
-                currentEntry.prefabIsWorld != newEntry.prefabIsWorld ||
+                currentEntry.prefabIsWorld != newEntry.prefabIsWorld || currentEntry.prefabIsPoint != newEntry.prefabIsPoint ||
                 currentEntry.prefabWorldShape != newEntry.prefabWorldShape || currentEntry.prefabWorldMaterial != newEntry.prefabWorldMaterial)
             {
                 return false;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -18,6 +19,9 @@ public static class F_Utility_Helper_Gui
     private const string guiTextAreaSuffix = "_TextArea";
     private const string guiPlaceholderSuffix = "_Placeholder";
     private const string guiTextSuffix = "_Text";
+    private const string guiArrowSuffix = "_Arrow";
+    private const string guiTemplateSuffix = "_Template";
+    private const string guiItemSuffix = "_Item";
     private const float guiButtonFadeDuration = 0.05f;
     private const float guiLabelHorizontalPadding = 6f;
 
@@ -139,15 +143,18 @@ public static class F_Utility_Helper_Gui
     }
 
     /// <summary>Applies the shared option tints (highlight and pressed multipliers over the base colour) to a button, scrollbar or other selectable.</summary>
-    public static void ApplyOptionColours(Selectable button)
+    /// <param name="isHighlightedWhenSelected">Tints the selected state like the hover state. Use for selectables that are selected on hover,
+    /// such as dropdown list options, since Unity shows the selected state over the hover state.</param>
+    public static void ApplyOptionColours(Selectable button, bool isHighlightedWhenSelected = false)
     {
         float highlight = F_Utility_Config_Colours.cfgColourGuiOptionHighlightMultiplier;
         float pressed = F_Utility_Config_Colours.cfgColourGuiOptionPressedMultiplier;
+        Color highlightColour = new Color(highlight, highlight, highlight, 1f);
         ColorBlock optionColours = button.colors;
         optionColours.normalColor = F_Utility_Config_Colours.cfgColourWhite;
-        optionColours.highlightedColor = new Color(highlight, highlight, highlight, 1f);
+        optionColours.highlightedColor = highlightColour;
         optionColours.pressedColor = new Color(pressed, pressed, pressed, 1f);
-        optionColours.selectedColor = F_Utility_Config_Colours.cfgColourWhite;
+        optionColours.selectedColor = isHighlightedWhenSelected ? highlightColour : F_Utility_Config_Colours.cfgColourWhite;
         optionColours.fadeDuration = guiButtonFadeDuration;
         button.colors = optionColours;
     }
@@ -293,6 +300,97 @@ public static class F_Utility_Helper_Gui
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = columnCount;
         return grid;
+    }
+
+    /// <summary>Creates a dropdown in the shared option style; its list opens below and scrolls when taller than the maximum height.</summary>
+    /// <param name="optionLabels">Display text for each option, in order.</param>
+    /// <param name="arrowText">Text drawn at the right edge to show it opens a list.</param>
+    /// <param name="arrowWidth">Width reserved for the arrow text.</param>
+    /// <param name="optionHeight">Height of each option in the open list.</param>
+    /// <param name="listMaxHeight">Tallest the open list may grow before scrolling.</param>
+    /// <param name="scrollSensitivity">Pixels scrolled per mouse wheel notch in the open list.</param>
+    /// <param name="onValueChanged">Called with the chosen option index; may be null.</param>
+    /// <returns>The dropdown; size and position its RectTransform.</returns>
+    /// <param name="borderThickness">Border around the open list.</param>
+    public static TMP_Dropdown CreateDropdown(string name, Transform parent, List<string> optionLabels, float fontSize, string arrowText,
+        float arrowWidth, float optionHeight, float listMaxHeight, float scrollSensitivity, float borderThickness, UnityAction<int> onValueChanged)
+    {
+        RectTransform dropdownRect = CreateRect(name, parent);
+        // Built inactive so the dropdown initialises only once its parts are assigned
+        dropdownRect.gameObject.SetActive(false);
+        Image background = AddImage(dropdownRect, F_Utility_Config_Colours.cfgColourGuiOptionBackground, true);
+
+        TextMeshProUGUI captionText = CreateText(name + guiLabelSuffix, dropdownRect, string.Empty, fontSize, TextAlignmentOptions.MidlineLeft);
+        StretchRect(captionText.rectTransform);
+        captionText.rectTransform.offsetMin = new Vector2(guiLabelHorizontalPadding, 0f);
+        captionText.rectTransform.offsetMax = new Vector2(-arrowWidth, 0f);
+
+        TextMeshProUGUI arrow = CreateText(name + guiArrowSuffix, dropdownRect, arrowText, fontSize, TextAlignmentOptions.Center);
+        arrow.rectTransform.anchorMin = new Vector2(1f, 0f);
+        arrow.rectTransform.anchorMax = Vector2.one;
+        arrow.rectTransform.pivot = new Vector2(1f, 0.5f);
+        arrow.rectTransform.anchoredPosition = Vector2.zero;
+        arrow.rectTransform.sizeDelta = new Vector2(arrowWidth, 0f);
+
+        // The list template hangs below the dropdown; TMP_Dropdown clones it when opened and shrinks it to fit fewer options
+        RectTransform templateRect = CreateBorderedPanel(name + guiTemplateSuffix, dropdownRect, borderThickness, out RectTransform templateFill);
+        templateRect.anchorMin = Vector2.zero;
+        templateRect.anchorMax = new Vector2(1f, 0f);
+        templateRect.pivot = new Vector2(0.5f, 1f);
+        templateRect.anchoredPosition = Vector2.zero;
+        templateRect.sizeDelta = new Vector2(0f, listMaxHeight);
+
+        F_GUI_SmoothScrollRect listScroll = templateRect.gameObject.AddComponent<F_GUI_SmoothScrollRect>();
+        listScroll.horizontal = false;
+        listScroll.movementType = ScrollRect.MovementType.Clamped;
+        listScroll.scrollSensitivity = scrollSensitivity;
+
+        RectTransform viewportRect = CreateRect(name + guiViewportSuffix, templateFill);
+        StretchRect(viewportRect);
+        AddImage(viewportRect, F_Utility_Config_Colours.cfgColourLevelEditorInvisible, true);
+        viewportRect.gameObject.AddComponent<RectMask2D>();
+
+        RectTransform contentRect = CreateRect(name + guiContentSuffix, viewportRect);
+        contentRect.anchorMin = new Vector2(0f, 1f);
+        contentRect.anchorMax = Vector2.one;
+        contentRect.pivot = new Vector2(0.5f, 1f);
+        contentRect.anchoredPosition = Vector2.zero;
+        contentRect.sizeDelta = new Vector2(0f, optionHeight);
+        listScroll.viewport = viewportRect;
+        listScroll.content = contentRect;
+
+        RectTransform itemRect = CreateRect(name + guiItemSuffix, contentRect);
+        itemRect.anchorMin = new Vector2(0f, 0.5f);
+        itemRect.anchorMax = new Vector2(1f, 0.5f);
+        itemRect.sizeDelta = new Vector2(0f, optionHeight);
+        Image itemBackground = AddImage(itemRect, F_Utility_Config_Colours.cfgColourGuiOptionBackground, true);
+        Toggle itemToggle = itemRect.gameObject.AddComponent<Toggle>();
+        itemToggle.targetGraphic = itemBackground;
+        itemToggle.navigation = new Navigation { mode = Navigation.Mode.None };
+        // Options are selected as the pointer enters them, so the selected tint doubles as the hover highlight
+        ApplyOptionColours(itemToggle, true);
+
+        TextMeshProUGUI itemText = CreateText(name + guiItemSuffix + guiLabelSuffix, itemRect, string.Empty, fontSize, TextAlignmentOptions.MidlineLeft);
+        StretchRect(itemText.rectTransform);
+        itemText.rectTransform.offsetMin = new Vector2(guiLabelHorizontalPadding, 0f);
+        itemText.rectTransform.offsetMax = new Vector2(-guiLabelHorizontalPadding, 0f);
+        templateRect.gameObject.SetActive(false);
+
+        TMP_Dropdown dropdown = dropdownRect.gameObject.AddComponent<TMP_Dropdown>();
+        dropdown.targetGraphic = background;
+        dropdown.navigation = new Navigation { mode = Navigation.Mode.None };
+        ApplyOptionColours(dropdown);
+        dropdown.template = templateRect;
+        dropdown.captionText = captionText;
+        dropdown.itemText = itemText;
+        dropdown.AddOptions(optionLabels);
+        if (onValueChanged != null)
+        {
+            dropdown.onValueChanged.AddListener(onValueChanged);
+        }
+
+        dropdownRect.gameObject.SetActive(true);
+        return dropdown;
     }
 
     /// <summary>Creates a single-line text input in the shared style.</summary>

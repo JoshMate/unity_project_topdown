@@ -82,6 +82,12 @@ public static class F_Utility_Config_Colours
     // Constants Public: Level editor
     public static readonly Color32 cfgColourLevelEditorHoverBox = new Color32(240, 240, 240, 110);
     public static readonly Color32 cfgColourLevelEditorSelectionBox = cfgColourWhite;
+    // Rectangle drawn while dragging a selection area with the Select tool
+    public static readonly Color32 cfgColourLevelEditorMarqueeBox = new Color32(90, 170, 255, 230);
+    // Outline on the middle cell of a shape or selection rectangle being drawn, when it has one
+    public static readonly Color32 cfgColourLevelEditorCentreBox = new Color32(255, 210, 40, 255);
+    // Outline drawn on each cell a right-click erase will clear
+    public static readonly Color32 cfgColourLevelEditorEraseBox = new Color32(230, 40, 40, 230);
     public static readonly Color32 cfgColourLevelEditorModalBackdrop = new Color32(0, 0, 0, 160);
     public static readonly Color32 cfgColourLevelEditorBorderSelected = cfgColourGuiPanelBorder;
     public static readonly Color32 cfgColourLevelEditorBorderDefault = cfgColourGuiOptionBackground;

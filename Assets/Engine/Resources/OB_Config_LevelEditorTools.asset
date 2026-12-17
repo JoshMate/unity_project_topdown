@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3126922ebdca92458645bc4635c187b, type: 3}
+  m_Name: OB_Config_LevelEditorTools
+  m_EditorClassIdentifier: Assembly-CSharp::F_Utility_Config_LevelEditorTools
+  cfgLevelEditorToolEntries:
+  - toolType: 0
+    toolIcon: {fileID: 21300000, guid: d4f352f031dcef84988e57f5caabf4ba, type: 3}
+  - toolType: 1
+    toolIcon: {fileID: 21300000, guid: 8dccc5869899fbe47b34d519ec49ee2a, type: 3}
+  - toolType: 2
+    toolIcon: {fileID: 21300000, guid: 8ba165f87bd065b4fadbeb5aabfe7c30, type: 3}
+  - toolType: 3
+    toolIcon: {fileID: 21300000, guid: 388111e1c40ff7a419ebe78f8ebf40a7, type: 3}
+  - toolType: 4
+    toolIcon: {fileID: 21300000, guid: 4d39054f9eacb1c4a8820fb22957aec5, type: 3}
+  - toolType: 5
+    toolIcon: {fileID: 21300000, guid: c539f299c7eb88840b64eba79f595d0a, type: 3}
+  - toolType: 6
+    toolIcon: {fileID: 21300000, guid: 9122cbaefae3c6046bca2da284de773d, type: 3}
+  - toolType: 7
+    toolIcon: {fileID: 21300000, guid: d3e1022c519e6954d880cc54929373c0, type: 3}
+  - toolType: 8
+    toolIcon: {fileID: 21300000, guid: a49bdc84feb68974488e6fea0f04ada9, type: 3}

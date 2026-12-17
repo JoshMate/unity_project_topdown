@@ -9,6 +9,7 @@ using UnityEngine.Rendering;
 public static class F_Utility_Helper_Level
 {
     [Header("Constants Private")]
+    private const float levelHalf = 0.5f;
     // Components kept on level editor previews; everything else (scripts, physics, audio) is removed so nothing runs
     private static readonly Type[] levelPreviewKeptComponentTypes =
     {
@@ -122,6 +123,14 @@ public static class F_Utility_Helper_Level
         float cellSize = F_Utility_Config_LevelEditor.cfgLevelEditorCellSize;
         float cellOffset = F_Utility_Config_LevelEditor.cfgLevelEditorCellOffset;
         return new Vector3(cell.x * cellSize + cellOffset, cell.y * cellSize + cellOffset, positionZ);
+    }
+
+    /// <summary>World rectangle covering the outer edges of every cell in an area.</summary>
+    public static Rect CellAreaToWorldRect(RectInt cellArea)
+    {
+        float cellSize = F_Utility_Config_LevelEditor.cfgLevelEditorCellSize;
+        Vector3 minCellCentre = CellToWorld(cellArea.min, 0f);
+        return new Rect(minCellCentre.x - cellSize * levelHalf, minCellCentre.y - cellSize * levelHalf, cellArea.width * cellSize, cellArea.height * cellSize);
     }
 
     /// <summary>The grid cell containing a world position.</summary>

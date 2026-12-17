@@ -18,6 +18,7 @@ public class F_Utility_Config_WorldShapes : ScriptableObject
 
     [Header("Privates")]
     private static F_Utility_Config_WorldShapes instance;
+    private Dictionary<enumWorldShape, F_World_ShapeSettings> worldShapeLookup;
 
     /// <summary>Raised in the editor when the asset is edited so visuals can refresh.</summary>
     public static event Action OnConfigChanged;
@@ -30,6 +31,7 @@ public class F_Utility_Config_WorldShapes : ScriptableObject
     private void OnValidate()
     {
         EnsureShapeEntries();
+        worldShapeLookup = null;
         OnConfigChanged?.Invoke();
     }
 
@@ -62,8 +64,32 @@ public class F_Utility_Config_WorldShapes : ScriptableObject
     public static F_World_ShapeSettings GetSettings(enumWorldShape shape)
     {
         F_Utility_Config_WorldShapes config = Get();
-        return config == null
-            ? null
-            : config.cfgWorldShapeSettings.Find(settings => settings != null && settings.shapeType == shape);
+        if (config == null)
+        {
+            return null;
+        }
+
+        // Cached lookup, since the level editor queries shapes for every cell it scans
+        if (config.worldShapeLookup == null)
+        {
+            config.worldShapeLookup = new Dictionary<enumWorldShape, F_World_ShapeSettings>();
+            foreach (F_World_ShapeSettings settings in config.cfgWorldShapeSettings)
+            {
+                if (settings != null && !config.worldShapeLookup.ContainsKey(settings.shapeType))
+                {
+                    config.worldShapeLookup.Add(settings.shapeType, settings);
+                }
+            }
+        }
+
+        config.worldShapeLookup.TryGetValue(shape, out F_World_ShapeSettings shapeSettings);
+        return shapeSettings;
+    }
+
+    /// <summary>The cell layer a shape occupies, defaulting to Wall when it has no settings.</summary>
+    public static enumWorldShapeLayer GetShapeLayer(enumWorldShape shape)
+    {
+        F_World_ShapeSettings settings = GetSettings(shape);
+        return settings != null ? settings.shapeLayer : enumWorldShapeLayer.Wall;
     }
 }

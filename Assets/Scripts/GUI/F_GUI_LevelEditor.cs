@@ -18,19 +18,28 @@ public class F_GUI_LevelEditor : MonoBehaviour
     private static readonly Vector2 guiAnchorTopLeft = new Vector2(0f, 1f);
     private static readonly Vector2 guiAnchorTopRight = new Vector2(1f, 1f);
     private static readonly Vector2 guiAnchorCentre = new Vector2(0.5f, 0.5f);
+    private static readonly Vector2 guiAnchorTopCentre = new Vector2(0.5f, 1f);
+    private static readonly Vector2 guiAnchorMiddleRight = new Vector2(1f, 0.5f);
+    private const float guiOverlayLabelOutlineWidth = 0.2f;
 
     [Header("Privates")]
     private F_Logic_LevelEditor guiLevelEditor;
     private RectTransform guiCanvasRect;
     private TMP_Text guiLevelNameText;
     private TMP_Text guiCursorText;
+    private TMP_Text guiAreaWidthText;
+    private TMP_Text guiAreaHeightText;
     private GameObject guiFileMenuObject;
     private GameObject guiModalObject;
     private readonly Dictionary<enumLevelEditorTool, Image> guiToolBorders = new Dictionary<enumLevelEditorTool, Image>();
     private readonly Dictionary<F_Utility_Config_LevelPrefabEntry, Image> guiPickerBorders = new Dictionary<F_Utility_Config_LevelPrefabEntry, Image>();
     private readonly Dictionary<enumWorldShape, Image> guiWorldShapeBorders = new Dictionary<enumWorldShape, Image>();
-    private readonly Dictionary<enumMaterialType, Image> guiWorldMaterialBorders = new Dictionary<enumMaterialType, Image>();
-    private readonly Dictionary<enumMaterialType, Button> guiWorldMaterialButtons = new Dictionary<enumMaterialType, Button>();
+    private readonly Dictionary<enumWorldShape, Button> guiWorldShapeButtons = new Dictionary<enumWorldShape, Button>();
+    private readonly List<enumMaterialType> guiWorldMaterialOptions = new List<enumMaterialType>();
+    private readonly Dictionary<enumLevelEditorPickerTab, Image> guiPickerTabBorders = new Dictionary<enumLevelEditorPickerTab, Image>();
+    private readonly Dictionary<enumLevelEditorPickerTab, GameObject> guiPickerTabPages = new Dictionary<enumLevelEditorPickerTab, GameObject>();
+    private TMP_Dropdown guiWorldMaterialDropdown;
+    private enumLevelEditorPickerTab guiPickerTab;
     private enumWorldShape guiWorldShape;
     private enumMaterialType guiWorldMaterial;
 
@@ -123,24 +132,44 @@ public class F_GUI_LevelEditor : MonoBehaviour
         F_Utility_Helper_Gui.PlaceRect((RectTransform)fileButton.transform, new Vector2(0f, 0.5f), new Vector2(cursorX, 0f), new Vector2(buttonWidth, buttonHeight));
         cursorX += buttonWidth + F_Utility_Config_LevelEditor.cfgLevelEditorGuiTopBarSectionGap;
 
-        TMP_Text toolsCaption = F_Utility_Helper_Gui.CreateText("TopBar_ToolsCaption", barFill, F_Utility_Config_LevelEditor.cfgLevelEditorTextToolsCaption, fontSize, TextAlignmentOptions.MidlineLeft);
-        F_Utility_Helper_Gui.PlaceRect(toolsCaption.rectTransform, new Vector2(0f, 0.5f), new Vector2(cursorX, 0f), new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiTopBarCaptionWidth, buttonHeight));
+        TMP_Text placementCaption = F_Utility_Helper_Gui.CreateText("TopBar_PlacementCaption", barFill, F_Utility_Config_LevelEditor.cfgLevelEditorTextPlacementCaption, fontSize, TextAlignmentOptions.MidlineLeft);
+        F_Utility_Helper_Gui.PlaceRect(placementCaption.rectTransform, new Vector2(0f, 0.5f), new Vector2(cursorX, 0f), new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiTopBarCaptionWidth, buttonHeight));
         cursorX += F_Utility_Config_LevelEditor.cfgLevelEditorGuiTopBarCaptionWidth;
 
+        // Square icon buttons, one per tool; a tool without a configured icon shows its name instead
         foreach (enumLevelEditorTool tool in Enum.GetValues(typeof(enumLevelEditorTool)))
         {
             enumLevelEditorTool buttonTool = tool;
+            Sprite toolIcon = F_Utility_Config_LevelEditorTools.GetIcon(tool);
+            string toolLabel = toolIcon == null ? F_Utility_Helper_Gui.FormatDisplayName(tool.ToString()) : string.Empty;
+            float toolButtonWidth = toolIcon == null ? buttonWidth : buttonHeight;
             Button toolButton = F_Utility_Helper_Gui.CreateBorderedOptionButton($"TopBar_Tool_{tool}", barFill, border,
-                F_Utility_Helper_Gui.FormatDisplayName(tool.ToString()), fontSize, () => guiLevelEditor.SetTool(buttonTool), out Image toolBorder);
-            F_Utility_Helper_Gui.PlaceRect((RectTransform)toolButton.transform.parent, new Vector2(0f, 0.5f), new Vector2(cursorX, 0f), new Vector2(buttonWidth, buttonHeight));
+                toolLabel, fontSize, () => guiLevelEditor.SetTool(buttonTool), out Image toolBorder);
+            F_Utility_Helper_Gui.PlaceRect((RectTransform)toolButton.transform.parent, new Vector2(0f, 0.5f), new Vector2(cursorX, 0f), new Vector2(toolButtonWidth, buttonHeight));
+            if (toolIcon != null)
+            {
+                CreateToolIcon((RectTransform)toolButton.transform, toolIcon);
+            }
+
             guiToolBorders[tool] = toolBorder;
-            cursorX += buttonWidth + padding;
+            cursorX += toolButtonWidth + padding;
         }
 
         guiLevelNameText = F_Utility_Helper_Gui.CreateText("TopBar_LevelName", barFill, string.Empty, fontSize, TextAlignmentOptions.MidlineRight);
         F_Utility_Helper_Gui.PlaceRect(guiLevelNameText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-padding, 0f), new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiLevelNameWidth, buttonHeight));
 
         BuildFileMenu(padding, barHeight, buttonWidth);
+    }
+
+    // Fits a tool icon inside its button, keeping the sprite's aspect ratio
+    private static void CreateToolIcon(RectTransform buttonFill, Sprite toolIcon)
+    {
+        RectTransform iconRect = F_Utility_Helper_Gui.CreateRect("TopBar_Tool_Icon", buttonFill);
+        F_Utility_Helper_Gui.StretchRect(iconRect, F_Utility_Config_LevelEditor.cfgLevelEditorGuiToolIconPadding);
+        Image iconImage = iconRect.gameObject.AddComponent<Image>();
+        iconImage.sprite = toolIcon;
+        iconImage.preserveAspect = true;
+        iconImage.raycastTarget = false;
     }
 
     private void BuildFileMenu(float menuLeft, float menuTop, float anchorButtonWidth)
@@ -189,26 +218,82 @@ public class F_GUI_LevelEditor : MonoBehaviour
         pickerRect.offsetMin = Vector2.zero;
         pickerRect.offsetMax = new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerWidth, -(barHeight - border));
 
-        RectTransform scrollRect = F_Utility_Helper_Gui.CreateVerticalScrollView("Picker_Scroll", pickerFill, padding,
-            F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerSpacing, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerScrollSensitivity, out RectTransform pickerContent,
-            F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerScrollbarWidth, F_Utility_Config_LevelEditor.cfgLevelEditorGuiScrollSmoothSpeed);
-        F_Utility_Helper_Gui.StretchRect(scrollRect);
+        // Each entry belongs to one main tab; tabs are generated from the enum so new tabs need no layout changes
+        Array pickerTabs = Enum.GetValues(typeof(enumLevelEditorPickerTab));
+        Dictionary<enumLevelEditorPickerTab, List<F_Utility_Config_LevelPrefabEntry>> tabEntries = new Dictionary<enumLevelEditorPickerTab, List<F_Utility_Config_LevelPrefabEntry>>();
+        foreach (enumLevelEditorPickerTab pickerTab in pickerTabs)
+        {
+            tabEntries[pickerTab] = new List<F_Utility_Config_LevelPrefabEntry>();
+        }
 
-        List<F_Utility_Config_LevelPrefabEntry> worldEntries = new List<F_Utility_Config_LevelPrefabEntry>();
-        SortedDictionary<string, List<F_Utility_Config_LevelPrefabEntry>> categoryEntries = new SortedDictionary<string, List<F_Utility_Config_LevelPrefabEntry>>(StringComparer.OrdinalIgnoreCase);
         foreach (F_Utility_Config_LevelPrefabEntry entry in F_Utility_Config_LevelPrefabs.GetEntries())
         {
-            if (entry == null || entry.prefabObject == null)
+            if (entry != null && entry.prefabObject != null)
             {
-                continue;
+                tabEntries[entry.GetPickerTab()].Add(entry);
             }
+        }
 
-            if (entry.prefabIsWorld)
+        float tabHeight = F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerTabHeight;
+        BuildPickerTabBar(pickerFill, pickerTabs, tabHeight);
+        foreach (enumLevelEditorPickerTab pickerTab in pickerTabs)
+        {
+            RectTransform pageContent = CreatePickerTabPage(pickerTab, pickerFill, padding + tabHeight);
+            if (pickerTab == enumLevelEditorPickerTab.World)
             {
-                worldEntries.Add(entry);
-                continue;
+                BuildWorldPage(pageContent, tabEntries[pickerTab]);
             }
+            else
+            {
+                BuildCategoryPage(pageContent, tabEntries[pickerTab]);
+            }
+        }
 
+        SelectPickerTab(F_Utility_Config_LevelEditor.cfgLevelEditorPickerTabDefault);
+    }
+
+    // A row of equal-width tab buttons across the top of the picker
+    private void BuildPickerTabBar(RectTransform pickerFill, Array pickerTabs, float tabHeight)
+    {
+        float border = F_Utility_Config_LevelEditor.cfgLevelEditorGuiBorderThickness;
+        float padding = F_Utility_Config_LevelEditor.cfgLevelEditorGuiPadding;
+
+        RectTransform tabBarRect = F_Utility_Helper_Gui.CreateRect("Picker_TabBar", pickerFill);
+        F_Utility_Helper_Gui.PlaceRectTopStretch(tabBarRect, padding, tabHeight, padding);
+        HorizontalLayoutGroup tabLayout = tabBarRect.gameObject.AddComponent<HorizontalLayoutGroup>();
+        tabLayout.spacing = padding;
+        tabLayout.childControlWidth = true;
+        tabLayout.childControlHeight = true;
+        tabLayout.childForceExpandWidth = true;
+        tabLayout.childForceExpandHeight = true;
+
+        foreach (enumLevelEditorPickerTab pickerTab in pickerTabs)
+        {
+            enumLevelEditorPickerTab buttonTab = pickerTab;
+            F_Utility_Helper_Gui.CreateBorderedOptionButton($"Picker_Tab_{pickerTab}", tabBarRect, border, F_Utility_Helper_Gui.FormatDisplayName(pickerTab.ToString()),
+                F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize, () => SelectPickerTab(buttonTab), out Image tabBorder);
+            guiPickerTabBorders[pickerTab] = tabBorder;
+        }
+    }
+
+    // Each tab has its own scroll view below the tab bar, so switching tabs keeps each tab's scroll position
+    private RectTransform CreatePickerTabPage(enumLevelEditorPickerTab pickerTab, RectTransform pickerFill, float pageTop)
+    {
+        RectTransform pageRect = F_Utility_Helper_Gui.CreateVerticalScrollView($"Picker_Page_{pickerTab}", pickerFill, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPadding,
+            F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerSpacing, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerScrollSensitivity, out RectTransform pageContent,
+            F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerScrollbarWidth, F_Utility_Config_LevelEditor.cfgLevelEditorGuiScrollSmoothSpeed);
+        F_Utility_Helper_Gui.StretchRect(pageRect);
+        pageRect.offsetMax = new Vector2(0f, -pageTop);
+        guiPickerTabPages[pickerTab] = pageRect.gameObject;
+        return pageContent;
+    }
+
+    // Lists entries grouped under a header per registry folder category
+    private void BuildCategoryPage(Transform pageContent, List<F_Utility_Config_LevelPrefabEntry> pageEntries)
+    {
+        SortedDictionary<string, List<F_Utility_Config_LevelPrefabEntry>> categoryEntries = new SortedDictionary<string, List<F_Utility_Config_LevelPrefabEntry>>(StringComparer.OrdinalIgnoreCase);
+        foreach (F_Utility_Config_LevelPrefabEntry entry in pageEntries)
+        {
             string categoryPath = entry.prefabCategoryPath ?? string.Empty;
             if (!categoryEntries.TryGetValue(categoryPath, out List<F_Utility_Config_LevelPrefabEntry> entries))
             {
@@ -218,34 +303,55 @@ public class F_GUI_LevelEditor : MonoBehaviour
             entries.Add(entry);
         }
 
-        if (worldEntries.Count > 0)
-        {
-            BuildWorldSection(pickerContent, worldEntries);
-        }
-
         foreach (KeyValuePair<string, List<F_Utility_Config_LevelPrefabEntry>> category in categoryEntries)
         {
-            CreatePickerHeader(pickerContent, category.Key.Replace("/", F_Utility_Config_LevelEditor.cfgLevelEditorTextCategorySeparator), F_Utility_Config_LevelEditor.cfgLevelEditorGuiHeaderFontSize);
-            GridLayoutGroup categoryGrid = CreatePickerGrid(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellWidth,
+            CreatePickerHeader(pageContent, category.Key.Replace("/", F_Utility_Config_LevelEditor.cfgLevelEditorTextCategorySeparator), F_Utility_Config_LevelEditor.cfgLevelEditorGuiHeaderFontSize);
+            GridLayoutGroup categoryGrid = CreatePickerGrid(pageContent, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellWidth,
                 F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellHeight, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerColumns);
             foreach (F_Utility_Config_LevelPrefabEntry entry in category.Value)
             {
                 F_Utility_Config_LevelPrefabEntry buttonEntry = entry;
-                guiPickerBorders[entry] = CreatePickerCell(categoryGrid.transform, entry.prefabDisplayName, entry.prefabIconSprite,
-                    () => guiLevelEditor.SetPlacementEntry(buttonEntry), entry.prefabIconLabel);
+                CreatePickerCell(categoryGrid.transform, entry.prefabDisplayName, entry.prefabIconSprite,
+                    () => guiLevelEditor.SetPlacementEntry(buttonEntry), out Image cellBorder, entry.prefabIconLabel);
+                guiPickerBorders[entry] = cellBorder;
             }
         }
     }
 
-    // World objects are chosen by shape and material, so 60+ combinations need only two short rows of buttons
-    private void BuildWorldSection(Transform pickerContent, List<F_Utility_Config_LevelPrefabEntry> worldEntries)
+    // World objects are chosen by shape with the material taken from the dropdown, so every combination needs only one grid of shapes
+    private void BuildWorldPage(Transform pageContent, List<F_Utility_Config_LevelPrefabEntry> worldEntries)
     {
+        if (worldEntries.Count == 0)
+        {
+            return;
+        }
+
+        float border = F_Utility_Config_LevelEditor.cfgLevelEditorGuiBorderThickness;
+        float fontSize = F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize;
+        float optionHeight = F_Utility_Config_LevelEditor.cfgLevelEditorGuiOptionHeight;
         guiWorldShape = worldEntries[0].prefabWorldShape;
         guiWorldMaterial = worldEntries[0].prefabWorldMaterial;
 
-        CreatePickerHeader(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorTextWorldHeader, F_Utility_Config_LevelEditor.cfgLevelEditorGuiHeaderFontSize);
-        CreatePickerHeader(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorTextShapeCaption, F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize);
-        GridLayoutGroup shapeGrid = CreatePickerGrid(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellWidth,
+        List<string> materialLabels = new List<string>();
+        foreach (enumMaterialType worldMaterial in Enum.GetValues(typeof(enumMaterialType)))
+        {
+            if (worldEntries.Exists(entry => entry.prefabWorldMaterial == worldMaterial))
+            {
+                guiWorldMaterialOptions.Add(worldMaterial);
+                materialLabels.Add(F_Utility_Helper_Gui.FormatDisplayName(worldMaterial.ToString()));
+            }
+        }
+
+        CreatePickerHeader(pageContent, F_Utility_Config_LevelEditor.cfgLevelEditorTextMaterialCaption, F_Utility_Config_LevelEditor.cfgLevelEditorGuiHeaderFontSize);
+        guiWorldMaterialDropdown = F_Utility_Helper_Gui.CreateDropdown("Picker_MaterialDropdown", pageContent, materialLabels, fontSize,
+            F_Utility_Config_LevelEditor.cfgLevelEditorTextDropdownArrow, F_Utility_Config_LevelEditor.cfgLevelEditorGuiDropdownArrowWidth, optionHeight,
+            F_Utility_Config_LevelEditor.cfgLevelEditorGuiDropdownListMaxHeight, F_Utility_Config_LevelEditor.cfgLevelEditorGuiScrollSensitivity, border,
+            optionIndex => SelectWorldMaterial(guiWorldMaterialOptions[optionIndex]));
+        F_Utility_Helper_Gui.SetPreferredHeight(guiWorldMaterialDropdown, optionHeight);
+        guiWorldMaterialDropdown.SetValueWithoutNotify(guiWorldMaterialOptions.IndexOf(guiWorldMaterial));
+
+        CreatePickerHeader(pageContent, F_Utility_Config_LevelEditor.cfgLevelEditorTextShapeCaption, F_Utility_Config_LevelEditor.cfgLevelEditorGuiHeaderFontSize);
+        GridLayoutGroup shapeGrid = CreatePickerGrid(pageContent, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellWidth,
             F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerCellHeight, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerColumns);
         foreach (enumWorldShape worldShape in Enum.GetValues(typeof(enumWorldShape)))
         {
@@ -256,26 +362,9 @@ public class F_GUI_LevelEditor : MonoBehaviour
 
             enumWorldShape buttonShape = worldShape;
             F_World_ShapeSettings shapeSettings = F_Utility_Config_WorldShapes.GetSettings(worldShape);
-            guiWorldShapeBorders[worldShape] = CreatePickerCell(shapeGrid.transform, F_Utility_Helper_Gui.FormatDisplayName(worldShape.ToString()),
-                shapeSettings != null ? shapeSettings.shapeSprite : null, () => SelectWorldShape(buttonShape));
-        }
-
-        CreatePickerHeader(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorTextMaterialCaption, F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize);
-        GridLayoutGroup materialGrid = CreatePickerGrid(pickerContent, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerMaterialCellWidth,
-            F_Utility_Config_LevelEditor.cfgLevelEditorGuiOptionHeight, F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerMaterialColumns);
-        foreach (enumMaterialType worldMaterial in Enum.GetValues(typeof(enumMaterialType)))
-        {
-            if (!worldEntries.Exists(entry => entry.prefabWorldMaterial == worldMaterial))
-            {
-                continue;
-            }
-
-            enumMaterialType buttonMaterial = worldMaterial;
-            Button materialButton = F_Utility_Helper_Gui.CreateBorderedOptionButton($"Picker_Material_{worldMaterial}", materialGrid.transform,
-                F_Utility_Config_LevelEditor.cfgLevelEditorGuiBorderThickness, F_Utility_Helper_Gui.FormatDisplayName(worldMaterial.ToString()),
-                F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize, () => SelectWorldMaterial(buttonMaterial), out Image materialBorder);
-            guiWorldMaterialBorders[worldMaterial] = materialBorder;
-            guiWorldMaterialButtons[worldMaterial] = materialButton;
+            guiWorldShapeButtons[worldShape] = CreatePickerCell(shapeGrid.transform, F_Utility_Helper_Gui.FormatDisplayName(worldShape.ToString()),
+                shapeSettings != null ? shapeSettings.shapeSprite : null, () => SelectWorldShape(buttonShape), out Image shapeBorder);
+            guiWorldShapeBorders[worldShape] = shapeBorder;
         }
     }
 
@@ -292,15 +381,15 @@ public class F_GUI_LevelEditor : MonoBehaviour
             F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerSpacing, columnCount);
     }
 
-    // Creates an icon-and-name picker button; returns its border so selection can be shown.
+    // Creates an icon-and-name picker button; outputs its border so selection can be shown.
     // iconLabel is drawn over the icon, mirroring the label the prefab shows in the world.
-    private static Image CreatePickerCell(Transform grid, string cellLabel, Sprite cellIcon, UnityEngine.Events.UnityAction onClick, string iconLabel = null)
+    private static Button CreatePickerCell(Transform grid, string cellLabel, Sprite cellIcon, UnityEngine.Events.UnityAction onClick, out Image cellBorder, string iconLabel = null)
     {
         float border = F_Utility_Config_LevelEditor.cfgLevelEditorGuiBorderThickness;
         float padding = F_Utility_Config_LevelEditor.cfgLevelEditorGuiPadding * 0.5f;
         float labelHeight = F_Utility_Config_LevelEditor.cfgLevelEditorGuiPickerLabelHeight;
 
-        Button cellButton = F_Utility_Helper_Gui.CreateBorderedOptionButton("Picker_Cell", grid, border, string.Empty, 0f, onClick, out Image cellBorder);
+        Button cellButton = F_Utility_Helper_Gui.CreateBorderedOptionButton("Picker_Cell", grid, border, string.Empty, 0f, onClick, out cellBorder);
         RectTransform cellFill = (RectTransform)cellButton.transform;
 
         if (cellIcon != null)
@@ -331,7 +420,7 @@ public class F_GUI_LevelEditor : MonoBehaviour
         labelText.rectTransform.pivot = new Vector2(0.5f, 0f);
         labelText.rectTransform.offsetMin = new Vector2(padding, 0f);
         labelText.rectTransform.offsetMax = new Vector2(-padding, labelHeight);
-        return cellBorder;
+        return cellButton;
     }
 
     // Auto-sized text inside the icon, styled like the in-world point label
@@ -357,15 +446,25 @@ public class F_GUI_LevelEditor : MonoBehaviour
 
     private void BuildCursorText()
     {
-        guiCursorText = F_Utility_Helper_Gui.CreateText("CursorLabel", guiCanvasRect, string.Empty, F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize, TextAlignmentOptions.TopLeft);
-        RectTransform cursorRect = guiCursorText.rectTransform;
-        cursorRect.anchorMin = guiAnchorCentre;
-        cursorRect.anchorMax = guiAnchorCentre;
-        cursorRect.pivot = guiAnchorTopLeft;
-        cursorRect.sizeDelta = new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiCursorTextWidth, F_Utility_Config_LevelEditor.cfgLevelEditorGuiOptionHeight);
-        guiCursorText.fontStyle = FontStyles.Bold;
-        guiCursorText.outlineWidth = 0.2f;
-        guiCursorText.outlineColor = F_Utility_Config_Colours.cfgColourGuiPanelFill;
+        guiCursorText = CreateOverlayLabel("CursorLabel", TextAlignmentOptions.TopLeft, guiAnchorTopLeft, F_Utility_Config_LevelEditor.cfgLevelEditorGuiCursorTextWidth);
+        guiAreaWidthText = CreateOverlayLabel("AreaWidthLabel", TextAlignmentOptions.Top, guiAnchorTopCentre, F_Utility_Config_LevelEditor.cfgLevelEditorGuiAreaLabelWidth);
+        guiAreaHeightText = CreateOverlayLabel("AreaHeightLabel", TextAlignmentOptions.Right, guiAnchorMiddleRight, F_Utility_Config_LevelEditor.cfgLevelEditorGuiAreaLabelWidth);
+    }
+
+    // Outlined text floating over the world, positioned each frame; lines past its box overflow instead of being cut off
+    private TMP_Text CreateOverlayLabel(string labelName, TextAlignmentOptions alignment, Vector2 pivot, float labelWidth)
+    {
+        TMP_Text label = F_Utility_Helper_Gui.CreateText(labelName, guiCanvasRect, string.Empty, F_Utility_Config_LevelEditor.cfgLevelEditorGuiFontSize, alignment);
+        RectTransform labelRect = label.rectTransform;
+        labelRect.anchorMin = guiAnchorCentre;
+        labelRect.anchorMax = guiAnchorCentre;
+        labelRect.pivot = pivot;
+        labelRect.sizeDelta = new Vector2(labelWidth, F_Utility_Config_LevelEditor.cfgLevelEditorGuiOptionHeight);
+        label.fontStyle = FontStyles.Bold;
+        label.outlineWidth = guiOverlayLabelOutlineWidth;
+        label.outlineColor = F_Utility_Config_Colours.cfgColourGuiPanelFill;
+        label.overflowMode = TextOverflowModes.Overflow;
+        return label;
     }
 
     // ---------- State ----------
@@ -384,15 +483,22 @@ public class F_GUI_LevelEditor : MonoBehaviour
         }
 
         bool isPlacingWorld = placementEntry != null && placementEntry.prefabIsWorld;
+        if (isPlacingWorld)
+        {
+            // Keeps the shape and material controls in step however the world entry was chosen
+            guiWorldShape = placementEntry.prefabWorldShape;
+            guiWorldMaterial = placementEntry.prefabWorldMaterial;
+        }
+
+        if (guiWorldMaterialDropdown != null)
+        {
+            guiWorldMaterialDropdown.SetValueWithoutNotify(Mathf.Max(0, guiWorldMaterialOptions.IndexOf(guiWorldMaterial)));
+        }
+
         foreach (KeyValuePair<enumWorldShape, Image> shapeBorder in guiWorldShapeBorders)
         {
             SetBorderSelected(shapeBorder.Value, isPlacingWorld && shapeBorder.Key == guiWorldShape);
-        }
-
-        foreach (KeyValuePair<enumMaterialType, Image> materialBorder in guiWorldMaterialBorders)
-        {
-            SetBorderSelected(materialBorder.Value, isPlacingWorld && materialBorder.Key == guiWorldMaterial);
-            guiWorldMaterialButtons[materialBorder.Key].interactable = F_Utility_Config_LevelPrefabs.FindWorldEntry(guiWorldShape, materialBorder.Key) != null;
+            guiWorldShapeButtons[shapeBorder.Key].interactable = F_Utility_Config_LevelPrefabs.FindWorldEntry(shapeBorder.Key, guiWorldMaterial) != null;
         }
 
         string levelName = guiLevelEditor.HasLevelName ? guiLevelEditor.LevelName : F_Utility_Config_LevelEditor.cfgLevelEditorTextUntitled;
@@ -405,27 +511,42 @@ public class F_GUI_LevelEditor : MonoBehaviour
         border.color = isSelected ? F_Utility_Config_Colours.cfgColourLevelEditorBorderSelected : F_Utility_Config_Colours.cfgColourLevelEditorBorderDefault;
     }
 
+    private void SelectPickerTab(enumLevelEditorPickerTab pickerTab)
+    {
+        guiPickerTab = pickerTab;
+        foreach (KeyValuePair<enumLevelEditorPickerTab, GameObject> tabPage in guiPickerTabPages)
+        {
+            tabPage.Value.SetActive(tabPage.Key == guiPickerTab);
+        }
+
+        foreach (KeyValuePair<enumLevelEditorPickerTab, Image> tabBorder in guiPickerTabBorders)
+        {
+            SetBorderSelected(tabBorder.Value, tabBorder.Key == guiPickerTab);
+        }
+    }
+
+    // Shapes not made in the chosen material are disabled, so a shape click always has a matching prefab
     private void SelectWorldShape(enumWorldShape worldShape)
     {
         guiWorldShape = worldShape;
-        if (F_Utility_Config_LevelPrefabs.FindWorldEntry(guiWorldShape, guiWorldMaterial) == null)
-        {
-            // Falls back to the first material that has this shape
-            foreach (enumMaterialType worldMaterial in guiWorldMaterialButtons.Keys)
-            {
-                if (F_Utility_Config_LevelPrefabs.FindWorldEntry(guiWorldShape, worldMaterial) != null)
-                {
-                    guiWorldMaterial = worldMaterial;
-                    break;
-                }
-            }
-        }
         ApplyWorldSelection();
     }
 
     private void SelectWorldMaterial(enumMaterialType worldMaterial)
     {
         guiWorldMaterial = worldMaterial;
+        if (F_Utility_Config_LevelPrefabs.FindWorldEntry(guiWorldShape, guiWorldMaterial) == null)
+        {
+            // Falls back to the first shape made in this material
+            foreach (enumWorldShape worldShape in guiWorldShapeButtons.Keys)
+            {
+                if (F_Utility_Config_LevelPrefabs.FindWorldEntry(worldShape, guiWorldMaterial) != null)
+                {
+                    guiWorldShape = worldShape;
+                    break;
+                }
+            }
+        }
         ApplyWorldSelection();
     }
 
@@ -442,6 +563,7 @@ public class F_GUI_LevelEditor : MonoBehaviour
     private void UpdateCursorText()
     {
         bool isShown = guiLevelEditor.IsPointerInWorld && !guiFileMenuObject.activeSelf;
+        UpdateAreaLabels(isShown);
         string cursorLabel = isShown ? guiLevelEditor.GetCursorLabel() : string.Empty;
         if (guiCursorText.text != cursorLabel)
         {
@@ -453,6 +575,40 @@ public class F_GUI_LevelEditor : MonoBehaviour
         {
             guiCursorText.rectTransform.anchoredPosition = pointerLocalPosition +
                 new Vector2(F_Utility_Config_LevelEditor.cfgLevelEditorGuiCursorTextOffsetX, F_Utility_Config_LevelEditor.cfgLevelEditorGuiCursorTextOffsetY);
+        }
+    }
+
+    // Shows the width under the middle of the drawn area's bottom edge and the height beside the middle of its left edge
+    private void UpdateAreaLabels(bool isShown)
+    {
+        RectInt measuredArea = default;
+        bool hasArea = isShown && guiLevelEditor.levelEditorCamera != null && guiLevelEditor.TryGetMeasuredArea(out measuredArea);
+        guiAreaWidthText.gameObject.SetActive(hasArea);
+        guiAreaHeightText.gameObject.SetActive(hasArea);
+        if (!hasArea)
+        {
+            return;
+        }
+
+        Rect worldRect = F_Utility_Helper_Level.CellAreaToWorldRect(measuredArea);
+        float labelGap = F_Utility_Config_LevelEditor.cfgLevelEditorGuiAreaLabelGap;
+        SetAreaLabel(guiAreaWidthText, string.Format(F_Utility_Config_LevelEditor.cfgLevelEditorTextAreaWidthFormat, measuredArea.width),
+            new Vector3(worldRect.center.x, worldRect.yMin, 0f), new Vector2(0f, -labelGap));
+        SetAreaLabel(guiAreaHeightText, string.Format(F_Utility_Config_LevelEditor.cfgLevelEditorTextAreaHeightFormat, measuredArea.height),
+            new Vector3(worldRect.xMin, worldRect.center.y, 0f), new Vector2(-labelGap, 0f));
+    }
+
+    private void SetAreaLabel(TMP_Text label, string labelText, Vector3 worldPoint, Vector2 labelGap)
+    {
+        if (label.text != labelText)
+        {
+            label.text = labelText;
+        }
+
+        Vector2 screenPoint = guiLevelEditor.levelEditorCamera.WorldToScreenPoint(worldPoint);
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(guiCanvasRect, screenPoint, null, out Vector2 labelLocalPosition))
+        {
+            label.rectTransform.anchoredPosition = labelLocalPosition + labelGap;
         }
     }
 
