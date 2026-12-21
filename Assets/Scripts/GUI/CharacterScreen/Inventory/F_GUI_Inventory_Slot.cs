@@ -372,6 +372,34 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
         slotDrawItemObj.rectTransform.localScale = Vector3.one;
     }
 
+    // Hover takes priority so the slot under the pointer stays readable while compatible slots are highlighted
+    private Color GetSlotBorderColour()
+    {
+        if (isSlotHovered)
+        {
+            return F_Utility_Config_Colours.cfgColourInventorySlotBorderHovered;
+        }
+
+        return CanAcceptCursorHeldItem()
+            ? F_Utility_Config_Colours.cfgColourInventorySlotBorderCompatible
+            : F_Utility_Config_Colours.cfgColourInventorySlotBorderDefault;
+    }
+
+    /// <summary>Returns true when this is an equipment slot that accepts the item currently held on the cursor.</summary>
+    public bool CanAcceptCursorHeldItem()
+    {
+        return IsEquipmentSlot() &&
+               cursorObj != null &&
+               cursorObj.cursorHeldItemObj != null &&
+               F_Utility_Helper_Inventory.CheckIfItemTypeMatchesSlotType(this, cursorObj.cursorHeldItemObj);
+    }
+
+    /// <summary>Returns true for typed equipment slots; general inventory and container slots accept any item.</summary>
+    public bool IsEquipmentSlot()
+    {
+        return slotType != enumSlotType.MiscAny;
+    }
+
     private void UpdateSlotHotkeyHint()
     {
         if (slotHotkeyText == null)
@@ -457,7 +485,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
         ApplySlotLockState();
         if (slotDrawBorderObj != null && !isSlotLocked)
         {
-            slotDrawBorderObj.color = isSlotHovered ? F_Utility_Config_Colours.cfgColourInventorySlotBorderHovered : F_Utility_Config_Colours.cfgColourInventorySlotBorderDefault;
+            slotDrawBorderObj.color = GetSlotBorderColour();
         }
 
         DrawSlotIcon();

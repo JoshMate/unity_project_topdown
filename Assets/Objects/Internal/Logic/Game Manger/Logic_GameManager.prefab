@@ -8151,8 +8151,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 923030669377139830, guid: 46f3fc8dc1c73db4c8be76e93f5bd44d, type: 3}
       propertyPath: m_Name
-      value: Inventory_Slot_Weapon_Melee_01
+      value: Inventory_Slot_Weapon_Secondary_02
       objectReference: {fileID: 0}
+    - target: {fileID: 1759880860150990732, guid: 46f3fc8dc1c73db4c8be76e93f5bd44d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: fa690d10a33254944a3efed5448d4b09, type: 3}
     - target: {fileID: 3281728087406851122, guid: 46f3fc8dc1c73db4c8be76e93f5bd44d, type: 3}
       propertyPath: slotType
       value: 3
@@ -8172,7 +8176,7 @@ PrefabInstance:
     - target: {fileID: 3281728087406851122, guid: 46f3fc8dc1c73db4c8be76e93f5bd44d, type: 3}
       propertyPath: slotIconPlaceHolder
       value: 
-      objectReference: {fileID: 21300000, guid: ce011763504b7bb428a41fd9140918de, type: 3}
+      objectReference: {fileID: 21300000, guid: fa690d10a33254944a3efed5448d4b09, type: 3}
     - target: {fileID: 3568831661182381382, guid: 46f3fc8dc1c73db4c8be76e93f5bd44d, type: 3}
       propertyPath: m_sharedMaterial
       value: 

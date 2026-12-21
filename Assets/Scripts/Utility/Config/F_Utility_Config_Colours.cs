@@ -11,6 +11,7 @@ public static class F_Utility_Config_Colours
     // Constants Public: General
     public static readonly Color32 cfgColourWhite = new Color32(255, 255, 255, opaqueAlpha);
     public static readonly Color32 cfgColourGrey = new Color32(128, 128, 128, opaqueAlpha);
+    public static readonly Color32 cfgColourYellow = new Color32(255, 235, 51, opaqueAlpha);
 
     // Constants Public: GUI panels and menus
     public static readonly Color32 cfgColourGuiPanelBorder = new Color32(240, 240, 240, opaqueAlpha);
@@ -25,6 +26,8 @@ public static class F_Utility_Config_Colours
     // Constants Public: Inventory slots
     public static readonly Color32 cfgColourInventorySlotBorderHovered = cfgColourWhite;
     public static readonly Color32 cfgColourInventorySlotBorderDefault = cfgColourGrey;
+    // Border on equipment slots that can accept the item currently held on the cursor
+    public static readonly Color32 cfgColourInventorySlotBorderCompatible = cfgColourYellow;
 
     // Constants Public: Interaction
     // Outline drawn around a usable object (e.g. a container) when the cursor hovers it within interact range
