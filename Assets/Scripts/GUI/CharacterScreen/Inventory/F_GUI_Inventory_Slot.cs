@@ -13,6 +13,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     private const float minimumHotkeyFontSize = 8f;
     private const float durabilityBarHeight = 6f;
     private const float durabilityBarPadding = 4f;
+    private const float mirrorHotkeyLabelGap = 2f;
 
     [Header("Object Refs")]
     public F_Item slotItemObj;
@@ -38,8 +39,12 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     public bool isSlotLocked;
     public bool isSlotHovered;
 
+    [Header("Mirror")]
+    // When set, this slot is a non-interactive display copy of the source slot (e.g. the HUD hotbar)
+    public F_GUI_Inventory_Slot slotMirrorSource;
+
     [Header("Privates")]
-    private TMP_Text slotHotkeyText;
+    [SerializeField] private TMP_Text slotHotkeyText;
     private CanvasGroup slotCanvasGroup;
     [SerializeField] private enumInventorySlotHotkeyGroup slotHotkeyGroup;
     [SerializeField] private int slotHotkeyIndex = -1;
@@ -49,7 +54,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     /// <summary>Handles cursor item movement, Alt-click quick transfers, stack merging, compatible slot swaps, and the right-click context menu.</summary>
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (isSlotLocked || cursorObj == null)
+        if (isSlotLocked || cursorObj == null || IsMirrorSlot())
         {
             return;
         }
@@ -240,10 +245,59 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     /// <summary>Marks this slot as hovered by the pointer.</summary>
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!isSlotLocked)
+        if (!isSlotLocked && !IsMirrorSlot())
         {
             isSlotHovered = true;
         }
+    }
+
+    /// <summary>Turns this slot into a non-interactive display that mirrors the source slot's item, lock state and hotkey, with the key hint centred above it.</summary>
+    /// <param name="sourceSlot">The real inventory slot to mirror.</param>
+    public void ConfigureAsMirror(F_GUI_Inventory_Slot sourceSlot)
+    {
+        slotMirrorSource = sourceSlot;
+        isSlotHovered = false;
+
+        foreach (Collider slotCollider in GetComponentsInChildren<Collider>(true))
+        {
+            slotCollider.enabled = false;
+        }
+
+        if (HasHotkeyBinding() && slotHotkeyText == null)
+        {
+            CreateSlotHotkeyHint();
+        }
+
+        if (slotHotkeyText != null)
+        {
+            RectTransform keyHintRect = slotHotkeyText.rectTransform;
+            keyHintRect.anchorMin = new Vector2(0f, 1f);
+            keyHintRect.anchorMax = Vector2.one;
+            keyHintRect.pivot = new Vector2(0.5f, 0f);
+            keyHintRect.offsetMin = new Vector2(0f, mirrorHotkeyLabelGap);
+            keyHintRect.offsetMax = new Vector2(0f, mirrorHotkeyLabelGap + hotkeyLabelHeight);
+            slotHotkeyText.alignment = TextAlignmentOptions.Bottom;
+        }
+
+        SyncFromMirrorSource();
+        ApplySlotLockState();
+    }
+
+    /// <summary>Returns true when this slot is a display-only mirror of another slot.</summary>
+    public bool IsMirrorSlot()
+    {
+        return slotMirrorSource != null;
+    }
+
+    private void SyncFromMirrorSource()
+    {
+        if (!IsMirrorSlot())
+        {
+            return;
+        }
+
+        slotItemObj = slotMirrorSource.slotItemObj;
+        isSlotLocked = slotMirrorSource.isSlotLocked;
     }
 
     /// <summary>Clears the hover state when the pointer leaves this slot.</summary>
@@ -283,8 +337,9 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
 
         if (slotCanvasGroup != null)
         {
-            slotCanvasGroup.interactable = !isSlotLocked;
-            slotCanvasGroup.blocksRaycasts = !isSlotLocked;
+            bool canInteract = !isSlotLocked && !IsMirrorSlot();
+            slotCanvasGroup.interactable = canInteract;
+            slotCanvasGroup.blocksRaycasts = canInteract;
         }
 
         if (slotDrawBorderObj != null)
@@ -310,7 +365,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
 
         CreateDurabilityGui();
 
-        if (HasHotkeyBinding())
+        if (HasHotkeyBinding() && slotHotkeyText == null)
         {
             CreateSlotHotkeyHint();
         }
@@ -482,6 +537,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
 
     private void Update()
     {
+        SyncFromMirrorSource();
         ApplySlotLockState();
         if (slotDrawBorderObj != null && !isSlotLocked)
         {

@@ -11,6 +11,9 @@ public static class JMSpriteColliderMigrationActions
     private const string cfgSpriteArtFolder = "Assets/Art";
     private const float cfgSpritePhysicsTessellationDetail = 1f;
     private const byte cfgSpritePhysicsAlphaTolerance = 200;
+    // Outline points closer than this many pixels count as unchanged, so a reimport with identical art does not loop
+    private const float cfgSpritePhysicsOutlineMatchTolerancePixels = 0.01f;
+    private const string objectPrefabFolder = "Assets/Objects";
 
     /// <summary>Regenerates alpha-derived Sprite Physics Shapes for Art assets, then refreshes existing object prefab polygon colliders.</summary>
     [BeziAction("Generate precise alpha-derived Physics Shapes for every Sprite under Assets/Art, then refresh existing PolygonCollider2D paths in Assets/Objects prefabs from those shapes.")]
@@ -44,6 +47,10 @@ public static class JMSpriteColliderMigrationActions
         return $"Reimported {reimportedTextureCount} Art textures; generated alpha-based Physics outlines on {generatedPhysicsOutlineCount} textures; {configuredSpriteCount} sprites use physics tessellation detail 1.0; {unconfiguredSpriteCount} sprites do not; refreshed {refreshedColliderCount} prefab polygon colliders.";
     }
 
+    /// <summary>Generates alpha-derived physics outlines for a sprite texture's sprites.</summary>
+    /// <param name="texturePath">Project-relative texture path.</param>
+    /// <param name="overwriteExisting">When true, existing outlines are replaced if the sprite's alpha no longer matches them.</param>
+    /// <returns>True when at least one sprite's outline was written.</returns>
     internal static bool EnsureAlphaPhysicsShapesForTexture(string texturePath, bool overwriteExisting = false)
     {
         if (AssetImporter.GetAtPath(texturePath) is not TextureImporter textureImporter ||
@@ -131,6 +138,11 @@ public static class JMSpriteColliderMigrationActions
                     pixelSpaceOutlines.Add(pixelPath);
                 }
 
+                if (OutlinesMatch(physicsOutlineDataProvider.GetOutlines(spriteRect.spriteID), pixelSpaceOutlines))
+                {
+                    continue;
+                }
+
                 physicsOutlineDataProvider.SetOutlines(spriteRect.spriteID, pixelSpaceOutlines);
                 physicsOutlineDataProvider.SetTessellationDetail(
                     spriteRect.spriteID, cfgSpritePhysicsTessellationDetail);
@@ -149,6 +161,35 @@ public static class JMSpriteColliderMigrationActions
 
         spriteEditorDataProvider.Apply();
         textureImporter.SaveAndReimport();
+        return true;
+    }
+
+    // True when both outline sets have the same paths and points within the match tolerance
+    private static bool OutlinesMatch(List<Vector2[]> existingOutlines, List<Vector2[]> generatedOutlines)
+    {
+        if (existingOutlines == null || existingOutlines.Count != generatedOutlines.Count)
+        {
+            return false;
+        }
+
+        for (int pathIndex = 0; pathIndex < existingOutlines.Count; pathIndex++)
+        {
+            Vector2[] existingPath = existingOutlines[pathIndex];
+            Vector2[] generatedPath = generatedOutlines[pathIndex];
+            if (existingPath == null || existingPath.Length != generatedPath.Length)
+            {
+                return false;
+            }
+
+            for (int pointIndex = 0; pointIndex < existingPath.Length; pointIndex++)
+            {
+                if (Vector2.Distance(existingPath[pointIndex], generatedPath[pointIndex]) > cfgSpritePhysicsOutlineMatchTolerancePixels)
+                {
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 
@@ -194,12 +235,26 @@ public static class JMSpriteColliderMigrationActions
     [BeziAction("Refresh existing PolygonCollider2D paths in Assets/Objects prefabs from each attached SpriteRenderer sprite's imported physics shape. Preserves non-polygon colliders and does not add missing colliders.")]
     public static int RefreshExistingSpritePolygonColliders()
     {
-        string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Objects" });
+        return RefreshExistingSpritePolygonColliders(null);
+    }
+
+    /// <summary>Refreshes sprite polygon colliders in object prefabs, optionally only prefabs that depend on the given asset.</summary>
+    /// <param name="requiredDependencyPath">Project-relative asset path a prefab must depend on, or null for every prefab.</param>
+    /// <returns>The number of colliders refreshed.</returns>
+    internal static int RefreshExistingSpritePolygonColliders(string requiredDependencyPath)
+    {
+        string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { objectPrefabFolder });
         int refreshedColliderCount = 0;
 
         foreach (string prefabGuid in prefabGuids)
         {
             string prefabPath = AssetDatabase.GUIDToAssetPath(prefabGuid);
+            if (requiredDependencyPath != null &&
+                System.Array.IndexOf(AssetDatabase.GetDependencies(prefabPath, true), requiredDependencyPath) < 0)
+            {
+                continue;
+            }
+
             GameObject prefabRoot = PrefabUtility.LoadPrefabContents(prefabPath);
 
             try
@@ -208,29 +263,10 @@ public static class JMSpriteColliderMigrationActions
                 foreach (SpriteRenderer spriteRenderer in spriteRenderers)
                 {
                     PolygonCollider2D polygonCollider = spriteRenderer.GetComponent<PolygonCollider2D>();
-                    Sprite sprite = spriteRenderer.sprite;
-                    if (polygonCollider == null || sprite == null)
+                    if (F_Utility_Helper_Sprite.ApplyPhysicsShape(polygonCollider, spriteRenderer.sprite))
                     {
-                        continue;
+                        refreshedColliderCount++;
                     }
-
-                    int physicsShapeCount = sprite.GetPhysicsShapeCount();
-                    if (physicsShapeCount == 0)
-                    {
-                        continue;
-                    }
-
-                    polygonCollider.pathCount = physicsShapeCount;
-                    List<Vector2> physicsShape = new List<Vector2>();
-                    for (int shapeIndex = 0; shapeIndex < physicsShapeCount; shapeIndex++)
-                    {
-                        physicsShape.Clear();
-                        sprite.GetPhysicsShape(shapeIndex, physicsShape);
-                        polygonCollider.SetPath(shapeIndex, physicsShape);
-                    }
-
-                    polygonCollider.useDelaunayMesh = true;
-                    refreshedColliderCount++;
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(prefabRoot, prefabPath);

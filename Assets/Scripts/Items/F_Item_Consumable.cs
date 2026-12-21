@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// An item used up when activated from the inventory context menu or a quick slot hotkey. After its use delay it changes
@@ -40,7 +41,10 @@ public class F_Item_Consumable : F_Item
 
     [Header("Consumable Art")]
     // Played at the user when they start using the consumable
-    public AudioClip consumableSoundUse;
+    [FormerlySerializedAs("consumableSoundUse")]
+    public AudioClip consumableSoundUseStart;
+    // Played at the user when the use delay is over and the effects are applied
+    public AudioClip consumableSoundUseFinish;
 
     /// <summary>Consumables can always be used.</summary>
     public override bool IsUsable => true;
@@ -56,16 +60,22 @@ public class F_Item_Consumable : F_Item
         consumableUseTimeDelay = Mathf.Max(consumableUseTimeDelayMin, consumableUseTimeDelay);
     }
 
-    /// <summary>Plays the use sound at the user, credited to them, when one is assigned.</summary>
+    /// <summary>Plays the use start sound at the user, credited to them, when one is assigned.</summary>
     /// <param name="itemUser">The character starting to use the consumable.</param>
     public override void OnItemUseStarted(F_Character itemUser)
     {
-        if (consumableSoundUse == null || itemUser == null)
+        PlayConsumableSound(consumableSoundUseStart, itemUser);
+    }
+
+    // Plays a consumable sound at the user, credited to them, when both are present
+    private void PlayConsumableSound(AudioClip consumableSound, F_Character itemUser)
+    {
+        if (consumableSound == null || itemUser == null)
         {
             return;
         }
 
-        F_Logic_Audio.PlaySound(consumableSoundUse, consumableSoundType, consumableSoundUseLoudness,
+        F_Logic_Audio.PlaySound(consumableSound, consumableSoundType, consumableSoundUseLoudness,
             consumableSoundVolume, itemUser.transform.position, itemUser.gameObject);
     }
 
@@ -79,6 +89,7 @@ public class F_Item_Consumable : F_Item
             return false;
         }
 
+        PlayConsumableSound(consumableSoundUseFinish, itemUser);
         itemUser.ChangeStamina(consumableStaminaChange);
         itemUser.ChangeToxic(consumableToxicChange);
         if (itemUser is F_PlayerStats playerStats)

@@ -26,9 +26,15 @@ public sealed class JMSpriteImportPostprocessor : AssetPostprocessor
             return;
         }
 
+        // Regenerates the outline when the art's alpha changed (e.g. the PNG was overwritten), then refreshes colliders using it
         string importedAssetPath = assetPath;
         EditorApplication.delayCall += () =>
-            JMSpriteColliderMigrationActions.EnsureAlphaPhysicsShapesForTexture(importedAssetPath);
+        {
+            if (JMSpriteColliderMigrationActions.EnsureAlphaPhysicsShapesForTexture(importedAssetPath, true))
+            {
+                F_Editor_SpriteColliderSync.RefreshCollidersUsingTexture(importedAssetPath);
+            }
+        };
     }
 
 
