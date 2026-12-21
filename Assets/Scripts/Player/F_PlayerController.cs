@@ -18,6 +18,26 @@ public class F_PlayerController : MonoBehaviour
     [Header("Privates")]
     private Vector2 moveDirection;
     private Vector2 mousePosition;
+    private F_PlayerItemUse playerItemUse;
+
+    /// <summary>The player's timed item use (consumables), added automatically when the player doesn't have one.</summary>
+    public F_PlayerItemUse PlayerItemUse
+    {
+        get
+        {
+            if (playerItemUse == null)
+            {
+                playerItemUse = GetComponent<F_PlayerItemUse>();
+            }
+
+            if (playerItemUse == null)
+            {
+                playerItemUse = gameObject.AddComponent<F_PlayerItemUse>();
+            }
+
+            return playerItemUse;
+        }
+    }
 
     private void Awake()
     {
@@ -64,6 +84,8 @@ public class F_PlayerController : MonoBehaviour
             playerStats.SprintEnd();
         }
 
+        bool wasItemUseCancelled = TryCancelItemUseFromInput();
+
         if (characterScreenManager.isMenuOpen)
         {
             return;
@@ -74,7 +96,18 @@ public class F_PlayerController : MonoBehaviour
             playerStats.SneakToggle();
         }
 
+        // Hands are busy while using an item, and the input that cancelled a use is not performed
+        if (wasItemUseCancelled || PlayerItemUse.IsUsingItem)
+        {
+            return;
+        }
+
         ProcessWeaponSlotSelectionInputs();
+        if (ProcessQuickSlotUseInputs())
+        {
+            return;
+        }
+
         bool primaryActionRequested = playerHeldWeapon.IsCurrentWeaponContinuous
             ? controls.IsPrimaryActionHeld()
             : controls.IsPrimaryActionPressed();
@@ -91,6 +124,51 @@ public class F_PlayerController : MonoBehaviour
         {
             playerHeldWeapon.ReloadCurrentWeapon(playerInventory);
         }
+    }
+
+    // Any hand action (shooting/attacking, clicking items in the inventory, reloading, interacting or slot hotkeys) cancels an item use
+    private bool TryCancelItemUseFromInput()
+    {
+        if (!PlayerItemUse.IsUsingItem)
+        {
+            return false;
+        }
+
+        bool isHandActionRequested = controls.IsPrimaryActionPressed() ||
+                                     controls.IsReloadPressed() ||
+                                     controls.IsInteractPressed() ||
+                                     controls.IsAnySlotKeyPressed(enumInventorySlotHotkeyGroup.QuickSlot) ||
+                                     controls.IsAnySlotKeyPressed(enumInventorySlotHotkeyGroup.WeaponSlot);
+        if (!isHandActionRequested)
+        {
+            return false;
+        }
+
+        PlayerItemUse.CancelItemUse();
+        return true;
+    }
+
+    // Starts using the usable item in a quick slot when its hotkey is pressed; returns true when a use started
+    private bool ProcessQuickSlotUseInputs()
+    {
+        if (playerInventory == null || playerInventory.invSlotQuickSlots == null)
+        {
+            return false;
+        }
+
+        for (int slotIndex = 0; slotIndex < playerInventory.invSlotQuickSlots.Count; slotIndex++)
+        {
+            int oneBasedSlotIndex = slotIndex + oneBasedIndexOffset;
+            if (!controls.IsSlotKeyPressed(enumInventorySlotHotkeyGroup.QuickSlot, oneBasedSlotIndex))
+            {
+                continue;
+            }
+
+            F_GUI_Inventory_Slot quickSlot = playerInventory.invSlotQuickSlots[slotIndex];
+            return quickSlot != null && !quickSlot.isSlotLocked && PlayerItemUse.TryStartItemUse(quickSlot.slotItemObj);
+        }
+
+        return false;
     }
 
     private void ProcessWeaponSlotSelectionInputs()

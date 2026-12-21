@@ -349,6 +349,32 @@ public class F_Ent : MonoBehaviour
         return previousToxic - entStatToxic;
     }
 
+    /// <summary>Changes health by a signed amount: positive heals up to the maximum, negative deals typeless damage down to zero.</summary>
+    /// <param name="amount">Signed health change.</param>
+    /// <param name="changeSource">The object that caused the change, if known.</param>
+    /// <returns>The signed amount health actually changed by.</returns>
+    public float ChangeHealth(float amount, GameObject changeSource = null)
+    {
+        return amount >= 0f
+            ? Heal(amount, changeSource)
+            : -TakeDamage(-amount, enumDamageType.Typeless, changeSource);
+    }
+
+    /// <summary>Changes the toxic stat by a signed amount, clamped between zero and the maximum, ignoring toxic resistance.</summary>
+    /// <param name="amount">Signed toxic change.</param>
+    /// <returns>The signed amount toxic actually changed by.</returns>
+    public float ChangeToxic(float amount)
+    {
+        if (entIsDead)
+        {
+            return 0f;
+        }
+
+        float previousToxic = entStatToxic;
+        entStatToxic = Mathf.Clamp(entStatToxic + amount, entHealthFloor, entStatToxicMax);
+        return entStatToxic - previousToxic;
+    }
+
     // Kills this ent; the killer is credited with the destroy sound.
     private void Die(GameObject killSource)
     {

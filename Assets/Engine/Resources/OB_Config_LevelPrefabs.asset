@@ -93,6 +93,16 @@ MonoBehaviour:
     prefabWorldShape: 0
     prefabWorldMaterial: 0
     prefabIsPoint: 0
+  - prefabId: a04ee45aa9fb4c04983919bc8fa180d1
+    prefabObject: {fileID: 5655211836691568624, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+    prefabDisplayName: Bandage
+    prefabCategoryPath: Items/Consumables/Medical
+    prefabIconSprite: {fileID: 21300000, guid: 52d45dd1668344b41a850acc4d57406b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
   - prefabId: ab4d493efe9d07c43bf0c52191b3ff85
     prefabObject: {fileID: 5194119782603112733, guid: ab4d493efe9d07c43bf0c52191b3ff85, type: 3}
     prefabDisplayName: Ak47

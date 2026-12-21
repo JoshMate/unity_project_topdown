@@ -14,6 +14,8 @@ public static class F_Utility_Helper_ContextMenu
                 return "Drop";
             case enumItemContextAction.Unload:
                 return "Unload";
+            case enumItemContextAction.Use:
+                return "Use";
             default:
                 return action.ToString();
         }
@@ -43,6 +45,14 @@ public static class F_Utility_Helper_ContextMenu
                 if (wasUnloaded && actionSound != null)
                 {
                     F_Logic_Audio.PlaySound(actionSound, EnumSoundType.Direct);
+                }
+
+                break;
+            case enumItemContextAction.Use:
+                F_PlayerController playerController = playerInventory != null ? playerInventory.GetComponent<F_PlayerController>() : null;
+                if (playerController != null)
+                {
+                    playerController.PlayerItemUse.TryStartItemUse(item);
                 }
 
                 break;

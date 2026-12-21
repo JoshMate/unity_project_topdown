@@ -1595,6 +1595,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8257501309005836160, guid: 4553a4e650c7a1043ad1cb70ced44876, type: 3}
   m_PrefabInstance: {fileID: 321374043}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &341553511
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5655211836691568624, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_Name
+      value: OB_Item_Consumable_Medical_Bandage
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
 --- !u!1001 &367902204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2038,6 +2095,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8789547702566620522, guid: c4134c11ffbd6704dbe14693fbb51230, type: 3}
   m_PrefabInstance: {fileID: 481250121}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &492208692
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5655211836691568624, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_Name
+      value: OB_Item_Consumable_Medical_Bandage (1)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
 --- !u!1001 &497238398
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3257,6 +3371,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8789547702566620522, guid: c4134c11ffbd6704dbe14693fbb51230, type: 3}
   m_PrefabInstance: {fileID: 902976451}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &915299221
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1130357200517223425, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5655211836691568624, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: m_Name
+      value: OB_Item_Consumable_Medical_Bandage (2)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
 --- !u!1001 &923970508
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7915,3 +8086,6 @@ SceneRoots:
   - {fileID: 1237586594}
   - {fileID: 807406877}
   - {fileID: 952946906}
+  - {fileID: 341553511}
+  - {fileID: 492208692}
+  - {fileID: 915299221}

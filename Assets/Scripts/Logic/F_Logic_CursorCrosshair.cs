@@ -7,6 +7,7 @@ public class F_Logic_CursorCrosshair : MonoBehaviour
 {
     [Header("Object Refs")]
     public F_PlayerHeldWeapon playerHeldWeapon;
+    public F_PlayerItemUse playerItemUse;
     public F_GUI_CharacterScreen_Manager characterScreenManager;
     public SpriteRenderer sortingReferenceRenderer;
 
@@ -81,6 +82,15 @@ public class F_Logic_CursorCrosshair : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Item use takes over the progress ring, shown whether or not the inventory is open
+        if (playerItemUse != null && playerItemUse.IsUsingItem)
+        {
+            UpdateProgressRing(playerItemUse.UseProgress, true);
+            SetArmsVisible(false);
+            currentGap = minimumGap;
+            return;
+        }
+
         F_Item_Weapon weapon = GetEquippedWeapon();
         F_Item_Weapon_Firearm firearm = weapon as F_Item_Weapon_Firearm;
         bool isMenuClosed = characterScreenManager == null || !characterScreenManager.isMenuOpen;

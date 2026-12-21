@@ -77,6 +77,7 @@ public class F_Logic_Cursor : MonoBehaviour
 
         F_Logic_CursorCrosshair crosshair = crosshairObject.AddComponent<F_Logic_CursorCrosshair>();
         crosshair.playerHeldWeapon = playerController != null ? playerController.playerHeldWeapon : null;
+        crosshair.playerItemUse = playerController != null ? playerController.PlayerItemUse : null;
         crosshair.characterScreenManager = characterScreenManager;
         crosshair.sortingReferenceRenderer = cursorRendererPointer;
     }
@@ -324,6 +325,14 @@ public class F_Logic_Cursor : MonoBehaviour
 
     void CursorTypeSelection()
     {
+        // Busy hands show the blocked cursor whether or not the inventory is open
+        bool isUsingItem = playerController != null && playerController.PlayerItemUse.IsUsingItem;
+        if (isUsingItem && cursorSpriteBlocked != null)
+        {
+            cursorRendererPointer.sprite = cursorSpriteBlocked;
+            return;
+        }
+
         if (characterScreenManager.isMenuOpen == true)
         {
             cursorRendererPointer.sprite = cursorSpritePointer;

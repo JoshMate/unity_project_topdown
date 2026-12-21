@@ -57,7 +57,8 @@ public enum enumInventorySlotHotkeyGroup
 public enum enumItemContextAction
 {
     Drop,
-    Unload
+    Unload,
+    Use
 }
 
 public enum enumItemMaxCount
@@ -66,6 +67,8 @@ public enum enumItemMaxCount
 
     CountMaxItemResource   = 1000,
     CountMaxItemMoney      = 1000,
+
+    CountMaxConsumableMedical = 3,
 
     CountMaxAmmoPistol      = 90,
     CountMaxAmmoShotgun     = 32,

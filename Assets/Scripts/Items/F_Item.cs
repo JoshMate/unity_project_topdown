@@ -53,6 +53,27 @@ public class F_Item : MonoBehaviour
     /// <summary>The sprite shown by this item, read directly from its sprite renderer.</summary>
     public Sprite ItemSprite => itemSpriteRenderer != null ? itemSpriteRenderer.sprite : null;
 
+    /// <summary>Whether this item can be activated with the Use action (context menu or quick slot hotkey); override in usable item types.</summary>
+    public virtual bool IsUsable => false;
+
+    /// <summary>Seconds between starting to use this item and its effects being applied; override in usable item types.</summary>
+
+    /// <summary>Called when a character starts using this item, before its use delay; override for start feedback such as sounds.</summary>
+    /// <param name="itemUser">The character using the item.</param>
+    public virtual void OnItemUseStarted(F_Character itemUser)
+    {
+    }
+
+    public virtual float ItemUseDelay => 0f;
+
+    /// <summary>Applies this item's use effects to the character using it, after its use delay has finished.</summary>
+    /// <param name="itemUser">The character using the item.</param>
+    /// <returns>True when one of the item should be consumed from its stack.</returns>
+    public virtual bool ApplyUseEffects(F_Character itemUser)
+    {
+        return false;
+    }
+
     private void Awake()
     {
         EnsureSpriteRendererReference();

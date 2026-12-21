@@ -101,6 +101,16 @@ public class F_Character : F_Ent
         return true;
     }
 
+    /// <summary>Changes stamina by a signed amount, clamped between zero and the maximum.</summary>
+    /// <param name="amount">Signed stamina change.</param>
+    /// <returns>The signed amount stamina actually changed by.</returns>
+    public float ChangeStamina(float amount)
+    {
+        float previousStamina = characterStatStamina;
+        characterStatStamina = Mathf.Clamp(characterStatStamina + amount, characterStatFloor, characterStatStaminaMax);
+        return characterStatStamina - previousStamina;
+    }
+
     // Characters walk around, so they pass through walk-through ents.
     protected override bool IsMover => true;
 

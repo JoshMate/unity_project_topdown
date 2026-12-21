@@ -85,6 +85,26 @@ public class F_PlayerStats : F_Character
         RefreshInventorySlotStats();
     }
 
+    /// <summary>Changes hunger by a signed amount, clamped between zero and the maximum.</summary>
+    /// <param name="amount">Signed hunger change.</param>
+    /// <returns>The signed amount hunger actually changed by.</returns>
+    public float ChangeHunger(float amount)
+    {
+        float previousHunger = playerStatHunger;
+        playerStatHunger = Mathf.Clamp(playerStatHunger + amount, playerSurvivalStatFloor, playerStatHungerMax);
+        return playerStatHunger - previousHunger;
+    }
+
+    /// <summary>Changes thirst by a signed amount, clamped between zero and the maximum.</summary>
+    /// <param name="amount">Signed thirst change.</param>
+    /// <returns>The signed amount thirst actually changed by.</returns>
+    public float ChangeThirst(float amount)
+    {
+        float previousThirst = playerStatThirst;
+        playerStatThirst = Mathf.Clamp(playerStatThirst + amount, playerSurvivalStatFloor, playerStatThirstMax);
+        return playerStatThirst - previousThirst;
+    }
+
     private void RefreshInventorySlotStats()
     {
         if (playerInventory == null)

@@ -137,6 +137,27 @@ public class F_Logic_Controls : MonoBehaviour
         return keyCode != KeyCode.None && Input.GetKeyDown(keyCode);
     }
 
+    /// <summary>Returns whether any configured key in a slot group was pressed this frame.</summary>
+    /// <param name="slotGroup">The slot collection whose bindings should be checked.</param>
+    public bool IsAnySlotKeyPressed(enumInventorySlotHotkeyGroup slotGroup)
+    {
+        List<KeyCode> keys = GetSlotKeys(slotGroup);
+        if (keys == null)
+        {
+            return false;
+        }
+
+        for (int keyIndex = 0; keyIndex < keys.Count; keyIndex++)
+        {
+            if (keys[keyIndex] != KeyCode.None && Input.GetKeyDown(keys[keyIndex]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Returns the configured key for an indexed slot as concise display text.</summary>
     /// <param name="slotGroup">The slot collection whose binding should be displayed.</param>
     /// <param name="oneBasedSlotIndex">The one-based index within that collection.</param>
@@ -147,12 +168,7 @@ public class F_Logic_Controls : MonoBehaviour
 
     private KeyCode GetSlotKey(enumInventorySlotHotkeyGroup slotGroup, int oneBasedSlotIndex)
     {
-        List<KeyCode> keys = slotGroup == enumInventorySlotHotkeyGroup.QuickSlot
-            ? quickSlotKeys
-            : slotGroup == enumInventorySlotHotkeyGroup.WeaponSlot
-                ? weaponSlotKeys
-                : null;
-
+        List<KeyCode> keys = GetSlotKeys(slotGroup);
         int keyIndex = oneBasedSlotIndex - oneBasedIndexOffset;
         if (keys == null || keyIndex < 0 || keyIndex >= keys.Count)
         {
@@ -160,6 +176,15 @@ public class F_Logic_Controls : MonoBehaviour
         }
 
         return keys[keyIndex];
+    }
+
+    private List<KeyCode> GetSlotKeys(enumInventorySlotHotkeyGroup slotGroup)
+    {
+        return slotGroup == enumInventorySlotHotkeyGroup.QuickSlot
+            ? quickSlotKeys
+            : slotGroup == enumInventorySlotHotkeyGroup.WeaponSlot
+                ? weaponSlotKeys
+                : null;
     }
 
     private static string FormatKeyCodeDisplayName(KeyCode keyCode)
