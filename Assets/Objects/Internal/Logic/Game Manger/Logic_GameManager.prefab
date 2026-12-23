@@ -1675,19 +1675,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::F_Logic_DamageNumbers
   damageNumberIcons:
   - damageType: 0
-    icon: {fileID: -5694363763452880999, guid: 99926551799192246853b458ff7bf09c, type: 3}
+    icon: {fileID: 21300000, guid: 7efedbdac50f3f143b85578fb2c4e341, type: 3}
   - damageType: 1
-    icon: {fileID: -2996650849444741871, guid: c6923bae3a39d744bb12763d63ad5add, type: 3}
+    icon: {fileID: 21300000, guid: 26b796f8ca7d5004bb951dcb5f0b90fd, type: 3}
   - damageType: 2
-    icon: {fileID: -4899060148447775392, guid: aabdd01092ed122408605c9a7840e3f1, type: 3}
+    icon: {fileID: 21300000, guid: d49ca711ffcf0614eba8f6a714744a16, type: 3}
   - damageType: 3
-    icon: {fileID: -6426707371659750511, guid: 30402b6530fbbc340bb3f4a97b37f1fd, type: 3}
+    icon: {fileID: 21300000, guid: ec5e886b5490b384f8f7709bb3aa5915, type: 3}
   - damageType: 4
-    icon: {fileID: -5541941425025284738, guid: ed3b18223e44b0943bc70867ea4f8735, type: 3}
+    icon: {fileID: 21300000, guid: 3479066088b65ba4b9d35f17e32e500b, type: 3}
   - damageType: 5
-    icon: {fileID: 3951844034123644615, guid: fafa0201e8a3c974dbbc6da141253c57, type: 3}
+    icon: {fileID: 21300000, guid: 470ed08c728b7744993a22d7baf34b2b, type: 3}
   - damageType: 6
-    icon: {fileID: 6937099774268759820, guid: f2dd8d6937e1fc649bc2ab91acd7d57a, type: 3}
+    icon: {fileID: 21300000, guid: d707c618cbfb8da4185c1a7999588c93, type: 3}
+  - damageType: 7
+    icon: {fileID: 21300000, guid: 7dc6c1e231106d248925a032ff5260a9, type: 3}
 --- !u!1 &2626307901671409937
 GameObject:
   m_ObjectHideFlags: 0
