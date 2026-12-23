@@ -52,9 +52,9 @@ public class F_Ent : MonoBehaviour
     public bool entFeatureCanShootOver = false;
     // Whether this ent's sprites shatter into pieces when it dies
     public bool entFeatureShatterOnDeath = true;
-    // Whether this ent emits blood particles when hit
+    // Whether this ent sprays blood and leaves blood decals on the floor when hit
     public bool entFeatureCreateBloodOnHit = true;
-    // Whether this ent creates a decal when it dies
+    // Whether this ent leaves a large blood splat on the floor when it dies
     public bool entFeatureCreateDecalOnDestroy = true;
 
 
@@ -63,9 +63,9 @@ public class F_Ent : MonoBehaviour
     [NonSerialized] public AudioClip[] entMaterialHitSounds;
     // One clip is picked at random when this ent dies
     [NonSerialized] public AudioClip[] entMaterialDestroySounds;
-    // Colour of on-hit particle effects
+    // Colour of the blood sprayed when this ent is hit
     [NonSerialized] public Color entMaterialBloodColour = Color.white;
-    // Colour of the decal left on the floor when this ent dies
+    // Colour of the blood decals left on the floor when this ent is hit or dies
     [NonSerialized] public Color entMaterialDecalColour = Color.white;
 
     [Header("Constants Private")]
@@ -188,7 +188,7 @@ public class F_Ent : MonoBehaviour
         ApplyMaterialResistanceStats();
     }
 
-    /// <summary>Copies the hit sound, death sound and blood colour configured for this ent's material.</summary>
+    /// <summary>Copies the hit sound, death sound and blood colours configured for this ent's material.</summary>
     public void ApplyMaterialConfig()
     {
         F_Ent_MaterialSettings settings = F_Logic_Globals.GetEntMaterialSettings(entFeatureMaterial);
@@ -277,8 +277,10 @@ public class F_Ent : MonoBehaviour
     /// <param name="rawDamage">Damage before resistance.</param>
     /// <param name="damageType">The damage type.</param>
     /// <param name="damageSource">The object that caused the damage, if known.</param>
+    /// <param name="hitDirection">Direction the hit was travelling in, which blood sprays towards; zero sprays all around.</param>
+    /// <param name="hitPoint">World position that was hit; defaults to the centre of this ent.</param>
     /// <returns>The final damage applied.</returns>
-    public float TakeDamage(float rawDamage, enumDamageType damageType, GameObject damageSource = null)
+    public float TakeDamage(float rawDamage, enumDamageType damageType, GameObject damageSource = null, Vector2 hitDirection = default, Vector2? hitPoint = null)
     {
         if (entIsDead)
         {
@@ -290,6 +292,11 @@ public class F_Ent : MonoBehaviour
         if (finalDamage <= 0f)
         {
             return 0f;
+        }
+
+        if (entFeatureCreateBloodOnHit)
+        {
+            CreateHitBlood(finalDamage, hitDirection, hitPoint);
         }
 
         if (damageType == enumDamageType.Toxic)
@@ -391,7 +398,7 @@ public class F_Ent : MonoBehaviour
         PlayEntSound(entMaterialDestroySounds, entSoundDestroyLoudness, killSource, entMaterialHitSounds);
         if (entFeatureCreateDecalOnDestroy)
         {
-            CreateDestroyDecal();
+            F_Effects_Blood.SpawnDeathDecals(GetBodyBounds(), entMaterialDecalColour);
         }
         if (entFeatureShatterOnDeath)
         {
@@ -408,13 +415,21 @@ public class F_Ent : MonoBehaviour
     // Whether the whole ent object is destroyed on death; override to false for objects that must persist, such as the player.
     protected virtual bool DestroyOnDeath => true;
 
-    // Draws a decal in the material's decal colour on the floor decal layer, centred under the ent's visual centre.
-    private void CreateDestroyDecal()
+    // Sprays blood away from the hit and scatters blood decals on the floor beneath this ent.
+    private void CreateHitBlood(float damage, Vector2 hitDirection, Vector2? hitPoint)
     {
-        Bounds entBounds = F_Utility_Helper_Decal.GetSpriteBounds(gameObject);
-        float largestExtent = Mathf.Max(entBounds.size.x, entBounds.size.y);
-        float decalDiameter = Mathf.Max(F_Utility_Config_Decal.cfgDecalSizeMin, largestExtent * F_Utility_Config_Decal.cfgDecalSizeMultiplier);
-        F_Utility_Helper_Decal.CreateFloorDecal(entBounds.center, entMaterialDecalColour, decalDiameter);
+        Bounds bodyBounds = GetBodyBounds();
+        Vector3 sprayOrigin = hitPoint ?? (Vector2)bodyBounds.center;
+        sprayOrigin.z = transform.position.z;
+        F_Effects_Blood.SpawnSpray(sprayOrigin, hitDirection, damage, entMaterialBloodColour, entMaterialDecalColour);
+        F_Effects_Blood.SpawnHitDecals(bodyBounds, damage, entMaterialDecalColour);
+    }
+
+    // Bounds of this ent's collider, which leaves out held weapons and health bars; falls back to its sprites without one.
+    private Bounds GetBodyBounds()
+    {
+        Collider2D bodyCollider = GetComponentInChildren<Collider2D>();
+        return bodyCollider != null && bodyCollider.enabled ? bodyCollider.bounds : F_Utility_Helper_Damage.GetEntBounds(this);
     }
 
     // Removes all collision from this ent and its children so a dead ent no longer blocks movement or projectiles.

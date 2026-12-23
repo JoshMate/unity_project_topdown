@@ -11,7 +11,6 @@ public class F_Character_HeldWeapon : MonoBehaviour
 {
     [Header("Object Refs")]
     public GameObject projectileObject;
-    public GameObject projectileImpactObject;
     public F_playerHeldWeaponIndividual heldWeaponCurrentlySelected;
     // Draws the held firearm's configured held sprite and owns its fire position at the barrel tip
     [FormerlySerializedAs("heldWeaponGunSmall")]
@@ -415,7 +414,6 @@ public class F_Character_HeldWeapon : MonoBehaviour
             F_Effects_Projectile projectileEffects = projectile.GetComponent<F_Effects_Projectile>();
             if (projectileEffects != null)
             {
-                projectileEffects.projectileImpactObject = projectileImpactObject;
                 projectileEffects.ConfigureCombatData(
                     weaponItem.weaponDamage,
                     weaponItem.weaponDamageType,

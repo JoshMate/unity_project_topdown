@@ -47,7 +47,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::F_Character_HeldWeapon
   projectileObject: {fileID: 9185322488439505244, guid: fa5d4c2f130913d4a8ca892b135378c7, type: 3}
-  projectileImpactObject: {fileID: 7053737702558953517, guid: a462826267462dc428172b5acb3dbd49, type: 3}
   heldWeaponCurrentlySelected: {fileID: 0}
   heldWeaponFirearm: {fileID: 456179583923928011}
   heldWeaponMeleeHitbox: {fileID: 488989657524910933}

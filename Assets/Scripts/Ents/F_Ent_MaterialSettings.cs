@@ -26,9 +26,9 @@ public class F_Ent_MaterialSettings
     public Texture2D materialFloorTexture;
 
     [Header("Colours")]
-    // Colour of the on-hit particle effects for this material
+    // Colour of the blood sprayed when an ent of this material is hit
     public Color materialBloodColour = Color.white;
-    // Colour of the on-death decal effects for this material
+    // Colour of the blood decals left on the floor when an ent of this material is hit or dies
     public Color materialDecalColour = Color.white;
 
     [Header("Health Stats")]

@@ -153,8 +153,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rb: {fileID: 1893682500294605200}
-  projectileImpactObject: {fileID: 0}
-  bloodColour: {r: 0, g: 0, b: 0, a: 0}
 --- !u!50 &1893682500294605200
 Rigidbody2D:
   serializedVersion: 5

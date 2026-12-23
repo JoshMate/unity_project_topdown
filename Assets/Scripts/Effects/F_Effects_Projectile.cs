@@ -8,15 +8,8 @@ public class F_Effects_Projectile : MonoBehaviour
     // Ignore near-zero vectors so stopped bullets don't produce unstable angles.
     private const float directionEpsilon = 0.0001f;
 
-    // Nudge particles just outside the contact surface to avoid clipping into it.
-    private const float impactSurfaceOffset = 0.005f;
-
     [Header("Object Refs")]
     public Rigidbody2D rb;
-    public GameObject projectileImpactObject;
-
-    [Header("Art")]
-    public Color bloodColour;
 
     [Header("Privates")]
     // Cache motion before collision response can reduce the Rigidbody velocity to zero.
@@ -109,44 +102,13 @@ public class F_Effects_Projectile : MonoBehaviour
 
         if (hitEntity != null)
         {
-            hitEntity.TakeDamage(lastImpactDamage, lastImpactDamageType, projectileSource);
+            // Prefer cached incoming motion; projectiles are spawned facing their aim, which covers hits before the first update.
+            Vector2 hitDirection = lastTravelDirection.sqrMagnitude > directionEpsilon ? lastTravelDirection : (Vector2)transform.right;
+            Vector2 hitPoint = other.contactCount > 0 ? other.GetContact(0).point : (Vector2)transform.position;
+            hitEntity.TakeDamage(lastImpactDamage, lastImpactDamageType, projectileSource, hitDirection, hitPoint);
             F_Buff_Change.ApplyAll(projectileBuffChanges, hitEntity, projectileSource);
         }
 
-        // Prefer cached incoming motion; relative velocity is a fallback if the bullet has not moved yet.
-        Vector2 incomingDirection = lastTravelDirection;
-        if (incomingDirection.sqrMagnitude <= directionEpsilon)
-        {
-            incomingDirection = other.relativeVelocity.normalized;
-        }
-
-        // Default to the direction opposite travel until a valid contact normal is available.
-        Vector2 outwardDirection = incomingDirection.sqrMagnitude > directionEpsilon
-            ? -incomingDirection
-            : Vector2.up;
-        Vector2 impactPosition = transform.position;
-
-        if (other.contactCount > 0)
-        {
-            ContactPoint2D contact = other.GetContact(0);
-            Vector2 surfaceNormal = contact.normal;
-
-            if (surfaceNormal.sqrMagnitude > directionEpsilon)
-            {
-                surfaceNormal.Normalize();
-
-                // Contact normal orientation depends on the collision pair; flip it if it points with the bullet.
-                if (incomingDirection.sqrMagnitude > directionEpsilon && Vector2.Dot(surfaceNormal, incomingDirection) > 0f)
-                {
-                    surfaceNormal = -surfaceNormal;
-                }
-
-                outwardDirection = surfaceNormal;
-                impactPosition = contact.point + outwardDirection * impactSurfaceOffset;
-            }
-        }
-
-        CreateProjectileImpact(hitEntity, impactPosition, outwardDirection);
         Destroy(gameObject);
     }
 
@@ -159,28 +121,5 @@ public class F_Effects_Projectile : MonoBehaviour
             : Mathf.Lerp(1f, minimumDamageMultiplier, rangeFraction);
 
         return projectileDamage * damageMultiplier;
-    }
-
-    void CreateProjectileImpact(F_Ent hitEntity, Vector2 impactPosition, Vector2 outwardDirection)
-    {
-        // Only entities have the material data used for the impact colour.
-        if (projectileImpactObject == null || hitEntity == null || !hitEntity.entFeatureCreateBloodOnHit)
-        {
-            return;
-        }
-
-        float targetAngle = Mathf.Atan2(outwardDirection.y, outwardDirection.x) * Mathf.Rad2Deg;
-
-        // Rotate the authored prefab emission axis toward the surface normal without discarding its setup rotation.
-        Vector3 prefabEmissionAxis = projectileImpactObject.transform.forward;
-        float prefabAxisAngle = Mathf.Atan2(prefabEmissionAxis.y, prefabEmissionAxis.x) * Mathf.Rad2Deg;
-        Quaternion prefabRotation = projectileImpactObject.transform.rotation;
-        Quaternion impactRotation = Quaternion.AngleAxis(targetAngle - prefabAxisAngle, Vector3.forward) * prefabRotation;
-        GameObject impactObject = Instantiate(projectileImpactObject, impactPosition, impactRotation);
-
-        if (impactObject.TryGetComponent<F_Effects_Projectile_Impact>(out F_Effects_Projectile_Impact impactEffect))
-        {
-            impactEffect.bloodColour = hitEntity.entMaterialBloodColour;
-        }
     }
 }

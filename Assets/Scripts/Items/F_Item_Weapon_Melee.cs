@@ -132,9 +132,10 @@ public class F_Item_Weapon_Melee : F_Item_Weapon
         }
 
         GameObject damageSource = weaponHolder != null ? weaponHolder.gameObject : gameObject;
-        hitTarget.TakeDamage(weaponDamage, weaponDamageType, damageSource);
+        Vector2 hitDirection = (Vector2)hitTarget.transform.position - knockbackOrigin;
+        hitTarget.TakeDamage(weaponDamage, weaponDamageType, damageSource, hitDirection);
         F_Buff_Change.ApplyAll(weaponBuffChanges, hitTarget, damageSource);
-        hitTarget.ApplyKnockback((Vector2)hitTarget.transform.position - knockbackOrigin, meleeKnockbackAmount);
+        hitTarget.ApplyKnockback(hitDirection, meleeKnockbackAmount);
     }
 
     private void PlaySwingSound(Vector2 swingPosition)
