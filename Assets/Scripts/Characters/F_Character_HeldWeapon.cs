@@ -422,7 +422,8 @@ public class F_Character_HeldWeapon : MonoBehaviour
                     weaponItem.weaponRange,
                     weaponItem.weaponRangeDamageFallOffMin,
                     weaponItem.weaponIsRangeReverseFallOff,
-                    gameObject);
+                    gameObject,
+                    weaponItem.weaponBuffChanges);
             }
         }
     }

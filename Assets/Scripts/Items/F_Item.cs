@@ -145,6 +145,12 @@ public class F_Item : MonoBehaviour
         };
     }
 
+    /// <summary>Returns the buff changes shown with icons at the bottom of the tooltip; override in item types that affect buffs.</summary>
+    public virtual IReadOnlyList<F_Buff_Change> GetTooltipBuffChanges()
+    {
+        return System.Array.Empty<F_Buff_Change>();
+    }
+
     /// <summary>Returns the right-click context menu actions available for this item, in display order.</summary>
     /// <remarks>Override in item subclasses to add type-specific actions on top of the shared defaults.</remarks>
     public virtual List<enumItemContextAction> GetContextMenuActions()

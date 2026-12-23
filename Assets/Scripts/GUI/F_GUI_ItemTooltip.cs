@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>The shared tooltip shown beside the pointer for hovered items and buffs.</summary>
 public class F_GUI_ItemTooltip : MonoBehaviour
 {
     [Header("Constants Private")]
@@ -18,6 +19,11 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     private const float screenEdgePadding = 12f;
     private const float minimumDetailFontSize = 11f;
     private const float minimumDescriptionFontSize = 11f;
+    private const float buffRowSize = 40f;
+    private const float buffRowSpacing = 6f;
+    private const string buffRowNamePrefix = "Tooltip_Buff_";
+    private const string buffRowTextSuffix = "_Text";
+    private static readonly Vector2 anchorTopLeft = new Vector2(0f, 1f);
 
     [Header("Tooltip References")]
     public Canvas tooltipCanvas;
@@ -32,10 +38,16 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     public RectTransform separatorRect;
 
     [Header("Privates")]
-    private F_Item displayedItem;
+    private bool hasDisplayedContent;
     private float defaultDescriptionFontSize;
     private float defaultDetailsFontSize;
     private float currentTooltipWidth = tooltipWidth;
+    // Buff rows are created on demand and reused; each text is a child of its icon
+    private readonly List<F_GUI_BuffIcon> buffRowIcons = new List<F_GUI_BuffIcon>();
+    private readonly List<TMP_Text> buffRowTexts = new List<TMP_Text>();
+    private RectTransform buffSeparatorRect;
+    private IReadOnlyList<F_Buff_Change> displayedBuffChanges;
+    private int displayedBuffRowCount;
 
     private void Awake()
     {
@@ -70,13 +82,40 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     /// <summary>Displays an item's data and positions the tooltip beside the pointer.</summary>
     public void Show(F_Item item, Vector2 pointerScreenPosition)
     {
-        if (item == null || tooltipCanvas == null || tooltipRect == null || tooltipCanvasGroup == null)
+        if (item == null)
         {
             Hide();
             return;
         }
 
-        RefreshItemContent(item);
+        ShowContent(item.itemName, item.itemDescription, item.ItemSprite, item.GetTooltipDetails(), item.GetTooltipBuffChanges(), pointerScreenPosition);
+    }
+
+    /// <summary>Displays an active buff's data and positions the tooltip beside the pointer.</summary>
+    /// <param name="activeBuff">The buff to describe; null hides the tooltip.</param>
+    /// <param name="pointerScreenPosition">The pointer position in screen pixels.</param>
+    public void Show(F_Buff_Active activeBuff, Vector2 pointerScreenPosition)
+    {
+        if (activeBuff == null)
+        {
+            Hide();
+            return;
+        }
+
+        F_Buff buff = activeBuff.Definition;
+        ShowContent(buff.buffName, buff.buffDescription, buff.buffArtIcon, activeBuff.GetTooltipDetails(), System.Array.Empty<F_Buff_Change>(), pointerScreenPosition);
+    }
+
+    private void ShowContent(string title, string description, Sprite icon, IReadOnlyList<F_ItemTooltipDetail> details,
+        IReadOnlyList<F_Buff_Change> buffChanges, Vector2 pointerScreenPosition)
+    {
+        if (tooltipCanvas == null || tooltipRect == null || tooltipCanvasGroup == null)
+        {
+            Hide();
+            return;
+        }
+
+        RefreshContent(title ?? string.Empty, description ?? string.Empty, icon, details, buffChanges);
 
         tooltipCanvasGroup.alpha = 1f;
         tooltipCanvasGroup.interactable = false;
@@ -87,7 +126,7 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     /// <summary>Hides the tooltip without disabling its reusable UI hierarchy.</summary>
     public void Hide()
     {
-        displayedItem = null;
+        hasDisplayedContent = false;
         if (tooltipCanvasGroup != null)
         {
             tooltipCanvasGroup.alpha = 0f;
@@ -96,16 +135,10 @@ public class F_GUI_ItemTooltip : MonoBehaviour
         }
     }
 
-    private void RefreshItemContent(F_Item item)
+    // Only redoes the layout when something shown has changed
+    private void RefreshContent(string title, string description, Sprite icon, IReadOnlyList<F_ItemTooltipDetail> details, IReadOnlyList<F_Buff_Change> buffChanges)
     {
-        // Content is refreshed after comparing the item presentation data.
-
-        string itemName = item.itemName ?? string.Empty;
-        string itemDescription = item.itemDescription ?? string.Empty;
-        Sprite itemSprite = item.ItemSprite;
-
         StringBuilder detailsBuilder = new StringBuilder();
-        IReadOnlyList<F_ItemTooltipDetail> details = item.GetTooltipDetails();
         for (int detailIndex = 0; detailIndex < details.Count; detailIndex++)
         {
             if (detailIndex > 0)
@@ -118,23 +151,100 @@ public class F_GUI_ItemTooltip : MonoBehaviour
             detailsBuilder.Append(details[detailIndex].Value);
         }
 
-        string itemDetails = detailsBuilder.ToString();
-        if (displayedItem == item && itemNameText.text == itemName &&
-            itemDescriptionText.text == itemDescription && itemDetailsText.text == itemDetails &&
-            itemIconImage.sprite == itemSprite)
+        string detailsText = detailsBuilder.ToString();
+        if (hasDisplayedContent && itemNameText.text == title && itemDescriptionText.text == description &&
+            itemDetailsText.text == detailsText && itemIconImage.sprite == icon && displayedBuffChanges == buffChanges)
         {
             return;
         }
 
-        displayedItem = item;
-        itemNameText.text = itemName;
-        itemDescriptionText.text = itemDescription;
+        hasDisplayedContent = true;
+        itemNameText.text = title;
+        itemDescriptionText.text = description;
         itemDescriptionText.fontSize = defaultDescriptionFontSize;
         itemDetailsText.fontSize = defaultDetailsFontSize;
-        itemIconImage.sprite = itemSprite;
-        itemIconImage.enabled = itemSprite != null;
-        itemDetailsText.text = itemDetails;
+        itemIconImage.sprite = icon;
+        itemIconImage.enabled = icon != null;
+        itemDetailsText.text = detailsText;
+        RefreshBuffRows(buffChanges);
         LayoutTooltipContent();
+    }
+
+    // Fills one row per buff change, skipping changes with no buff assigned, and hides the rows left over
+    private void RefreshBuffRows(IReadOnlyList<F_Buff_Change> buffChanges)
+    {
+        displayedBuffChanges = buffChanges;
+        displayedBuffRowCount = 0;
+        foreach (F_Buff_Change buffChange in buffChanges)
+        {
+            if (buffChange.buffChangeBuff == null)
+            {
+                continue;
+            }
+
+            if (displayedBuffRowCount == buffRowIcons.Count)
+            {
+                CreateBuffRow();
+            }
+
+            buffRowIcons[displayedBuffRowCount].Refresh(buffChange.buffChangeBuff);
+            buffRowTexts[displayedBuffRowCount].text = buffChange.GetTooltipText();
+            displayedBuffRowCount++;
+        }
+
+        for (int rowIndex = 0; rowIndex < buffRowIcons.Count; rowIndex++)
+        {
+            buffRowIcons[rowIndex].gameObject.SetActive(rowIndex < displayedBuffRowCount);
+        }
+
+        if (buffSeparatorRect != null)
+        {
+            buffSeparatorRect.gameObject.SetActive(displayedBuffRowCount > 0);
+        }
+    }
+
+    // Copies the look of the existing separator and details text, so the section follows the tooltip's style
+    private void CreateBuffRow()
+    {
+        if (buffSeparatorRect == null)
+        {
+            buffSeparatorRect = Instantiate(separatorRect, separatorRect.parent);
+        }
+
+        string rowName = buffRowNamePrefix + buffRowIcons.Count;
+        RectTransform iconRect = F_Utility_Helper_Gui.CreateRect(rowName, itemDetailsRect.parent);
+        buffRowIcons.Add(iconRect.gameObject.AddComponent<F_GUI_BuffIcon>());
+
+        TextMeshProUGUI rowText = F_Utility_Helper_Gui.CreateText(rowName + buffRowTextSuffix, iconRect, string.Empty, defaultDetailsFontSize, TextAlignmentOptions.Left);
+        rowText.font = itemDetailsText.font;
+        rowText.color = itemDetailsText.color;
+        buffRowTexts.Add(rowText);
+    }
+
+    // Places the buff section below the details and returns where the tooltip's content ends
+    private float LayoutBuffRows(float contentBottom, float contentWidth)
+    {
+        if (displayedBuffRowCount == 0)
+        {
+            return contentBottom;
+        }
+
+        float separatorTop = contentBottom + sectionSpacing;
+        buffSeparatorRect.anchoredPosition = new Vector2(contentPadding, -separatorTop);
+        buffSeparatorRect.sizeDelta = new Vector2(contentWidth, borderThickness);
+
+        float rowsTop = separatorTop + sectionSpacing;
+        float textLeft = buffRowSize + sectionSpacing;
+        for (int rowIndex = 0; rowIndex < displayedBuffRowCount; rowIndex++)
+        {
+            float rowTop = rowsTop + rowIndex * (buffRowSize + buffRowSpacing);
+            F_Utility_Helper_Gui.PlaceRect((RectTransform)buffRowIcons[rowIndex].transform, anchorTopLeft,
+                new Vector2(contentPadding, -rowTop), Vector2.one * buffRowSize);
+            F_Utility_Helper_Gui.PlaceRect(buffRowTexts[rowIndex].rectTransform, anchorTopLeft,
+                new Vector2(textLeft, 0f), new Vector2(contentWidth - textLeft, buffRowSize));
+        }
+
+        return rowsTop + displayedBuffRowCount * (buffRowSize + buffRowSpacing) - buffRowSpacing;
     }
 
     private void LayoutTooltipContent()
@@ -162,7 +272,7 @@ public class F_GUI_ItemTooltip : MonoBehaviour
         float detailsHeight = GetPreferredHeight(itemDetailsText, contentWidth);
         itemDetailsRect.sizeDelta = new Vector2(contentWidth, detailsHeight);
 
-        float tooltipHeight = detailTextTop + detailsHeight + contentPadding;
+        float tooltipHeight = LayoutBuffRows(detailTextTop + detailsHeight, contentWidth) + contentPadding;
         float maximumHeight = Mathf.Max(1f, canvasRect.rect.height - screenEdgePadding * 2f);
         if (tooltipHeight > maximumHeight)
         {
@@ -181,7 +291,7 @@ public class F_GUI_ItemTooltip : MonoBehaviour
             itemDetailsText.ForceMeshUpdate();
             detailsHeight = GetPreferredHeight(itemDetailsText, contentWidth);
             itemDetailsRect.sizeDelta = new Vector2(contentWidth, detailsHeight);
-            tooltipHeight = detailTextTop + detailsHeight + contentPadding;
+            tooltipHeight = LayoutBuffRows(detailTextTop + detailsHeight, contentWidth) + contentPadding;
         }
 
         tooltipRect.sizeDelta = new Vector2(currentTooltipWidth, tooltipHeight);

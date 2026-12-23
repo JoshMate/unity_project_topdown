@@ -43,6 +43,10 @@ public abstract class F_Item_Weapon : F_Item
     [FormerlySerializedAs("weaponDurabilityLostPerShot")]
     public float weaponDurabilityLostPerUse = 10f;
 
+     [Header("Weapon Buffs")]
+    // Buffs given to or removed from the player or NPC hit, applied in order after the damage; each rolls its own chance per hit
+    public List<F_Buff_Change_Chance> weaponBuffChanges = new List<F_Buff_Change_Chance>();
+
     [Header("Constants Private")]
     private const float weaponDurabilityMax = 100f;
     private const float weaponDurabilityMin = 0f;
@@ -129,6 +133,11 @@ public abstract class F_Item_Weapon : F_Item
         if (!IsItemTypeAllowed(itemType))
         {
             itemType = DefaultItemType;
+        }
+
+        foreach (F_Buff_Change_Chance buffChange in weaponBuffChanges)
+        {
+            buffChange.ValidateData();
         }
     }
 
@@ -299,4 +308,7 @@ public abstract class F_Item_Weapon : F_Item
         tooltipDetails.Add(new F_ItemTooltipDetail("Damage", weaponDamage.ToString("0.##", CultureInfo.InvariantCulture)));
         return tooltipDetails;
     }
+
+    /// <summary>Returns the buffs this weapon can give to or remove from the characters it hits.</summary>
+    public override IReadOnlyList<F_Buff_Change> GetTooltipBuffChanges() => weaponBuffChanges;
 }

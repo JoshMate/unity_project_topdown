@@ -120,7 +120,7 @@ public class F_Item_Weapon_Melee : F_Item_Weapon
             out localPosition, out localAngleDegrees);
     }
 
-    /// <summary>Damages a target touched by the swung weapon and knocks it away from the holder.</summary>
+    /// <summary>Damages a target touched by the swung weapon, rolls the weapon's buffs on it and knocks it away from the holder.</summary>
     /// <param name="hitTarget">The ent the weapon connected with.</param>
     /// <param name="weaponHolder">The character swinging, credited as the damage source.</param>
     /// <param name="knockbackOrigin">World position the target is pushed away from.</param>
@@ -133,6 +133,7 @@ public class F_Item_Weapon_Melee : F_Item_Weapon
 
         GameObject damageSource = weaponHolder != null ? weaponHolder.gameObject : gameObject;
         hitTarget.TakeDamage(weaponDamage, weaponDamageType, damageSource);
+        F_Buff_Change.ApplyAll(weaponBuffChanges, hitTarget, damageSource);
         hitTarget.ApplyKnockback((Vector2)hitTarget.transform.position - knockbackOrigin, meleeKnockbackAmount);
     }
 

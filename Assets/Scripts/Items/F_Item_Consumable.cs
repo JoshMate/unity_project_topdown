@@ -39,6 +39,10 @@ public class F_Item_Consumable : F_Item
     // Toxic added (up to max) when positive, removed (down to zero) when negative
     public float consumableToxicChange = 0f;
 
+    [Header("Consumable Buffs")]
+    // Buffs given to or removed from the user, applied in order after the stat changes
+    public List<F_Buff_Change> consumableBuffChanges = new List<F_Buff_Change>();
+
     [Header("Consumable Art")]
     // Played at the user when they start using the consumable
     [FormerlySerializedAs("consumableSoundUse")]
@@ -79,7 +83,7 @@ public class F_Item_Consumable : F_Item
             consumableSoundVolume, itemUser.transform.position, itemUser.gameObject);
     }
 
-    /// <summary>Applies every configured stat change to the user; hunger and thirst only apply to the player.</summary>
+    /// <summary>Applies every configured stat and buff change to the user; hunger and thirst only apply to the player.</summary>
     /// <param name="itemUser">The character using the consumable.</param>
     /// <returns>True when the consumable should be consumed.</returns>
     public override bool ApplyUseEffects(F_Character itemUser)
@@ -90,16 +94,13 @@ public class F_Item_Consumable : F_Item
         }
 
         PlayConsumableSound(consumableSoundUseFinish, itemUser);
-        itemUser.ChangeStamina(consumableStaminaChange);
-        itemUser.ChangeToxic(consumableToxicChange);
-        if (itemUser is F_PlayerStats playerStats)
+        itemUser.ApplyStatChanges(consumableHealthChange, consumableStaminaChange, consumableHungerChange,
+            consumableThirstChange, consumableToxicChange, itemUser.gameObject);
+        foreach (F_Buff_Change buffChange in consumableBuffChanges)
         {
-            playerStats.ChangeHunger(consumableHungerChange);
-            playerStats.ChangeThirst(consumableThirstChange);
+            buffChange.Apply(itemUser, itemUser.gameObject);
         }
 
-        // Applied last, as a negative change can kill the user
-        itemUser.ChangeHealth(consumableHealthChange, itemUser.gameObject);
         return true;
     }
 
@@ -125,6 +126,9 @@ public class F_Item_Consumable : F_Item
         AddStatChangeDetail(tooltipDetails, consumableTooltipLabelToxic, consumableToxicChange);
         return tooltipDetails;
     }
+
+    /// <summary>Returns the buffs this consumable gives or removes.</summary>
+    public override IReadOnlyList<F_Buff_Change> GetTooltipBuffChanges() => consumableBuffChanges;
 
     // Lists a signed stat change, skipping stats the consumable doesn't affect
     private static void AddStatChangeDetail(List<F_ItemTooltipDetail> tooltipDetails, string statLabel, float statChange)

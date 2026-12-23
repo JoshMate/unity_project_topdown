@@ -181,5 +181,9 @@ MonoBehaviour:
   consumableHungerChange: 0
   consumableThirstChange: 0
   consumableToxicChange: 0
+  consumableBuffChanges:
+  - buffChangeBuff: {fileID: 11400000, guid: 9e246b6f3b1d387478376ff56f2a05e9, type: 2}
+    buffChangeType: 0
+    buffChangeStacks: 0
   consumableSoundUseStart: {fileID: 8300000, guid: d19fb67eea836f745a1929f18ec9852a, type: 3}
   consumableSoundUseFinish: {fileID: 8300000, guid: 3bf87ced6f01e95468c967eba8e562b7, type: 3}

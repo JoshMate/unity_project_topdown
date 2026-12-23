@@ -22,6 +22,7 @@ public static class F_Utility_Helper_Gui
     private const string guiArrowSuffix = "_Arrow";
     private const string guiTemplateSuffix = "_Template";
     private const string guiItemSuffix = "_Item";
+    private const string guiColouredTextFormat = "<color=#{0}>{1}</color>";
     private const float guiButtonFadeDuration = 0.05f;
     private const float guiLabelHorizontalPadding = 6f;
 
@@ -62,6 +63,20 @@ public static class F_Utility_Helper_Gui
             displayName.Append(character);
         }
         return displayName.ToString();
+    }
+
+    /// <summary>Colours text by the sign of its number: green when positive, red when negative, unchanged when zero.</summary>
+    /// <param name="text">The text to colour, shown in a rich text label.</param>
+    /// <param name="signedValue">The number the text describes.</param>
+    public static string ColourTextBySign(string text, float signedValue)
+    {
+        if (Mathf.Approximately(signedValue, 0f))
+        {
+            return text;
+        }
+
+        Color textColour = signedValue > 0f ? F_Utility_Config_Colours.cfgColourGuiTextPositive : F_Utility_Config_Colours.cfgColourGuiTextNegative;
+        return string.Format(guiColouredTextFormat, ColorUtility.ToHtmlStringRGB(textColour), text);
     }
 
     /// <summary>Creates an empty UI object with a RectTransform under a parent.</summary>

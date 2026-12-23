@@ -70,6 +70,7 @@ public class F_Ent : MonoBehaviour
 
     [Header("Constants Private")]
     private const float entHealthFloor = 0f;
+    private const float entStatMultiplierUnchanged = 1f;
     private const float entResistanceMin = 0f;
     private const float entResistanceMax = 1f;
     private const float entSoundVolume = 100f;
@@ -100,6 +101,10 @@ public class F_Ent : MonoBehaviour
     public static event Action<F_Ent, float, GameObject> OnAnyEntHealed;
     // Fired for every ent once when its health reaches zero, before it is destroyed
     public static event Action<F_Ent> OnAnyEntDied;
+
+    /// <summary>Returns the multiplier currently applied to a stat, such as by buffs; ents without buffs always return 1.</summary>
+    /// <param name="buffStat">The stat being multiplied.</param>
+    public virtual float GetStatMultiplier(enumBuffStat buffStat) => entStatMultiplierUnchanged;
 
     /// <summary>Whether this ent has died.</summary>
     public bool IsDead => entIsDead;
@@ -268,7 +273,7 @@ public class F_Ent : MonoBehaviour
         entKnockbackVelocity = Vector2.MoveTowards(entKnockbackVelocity, Vector2.zero, F_Utility_Config_Physics.cfgPhysicsKnockbackDecayRate * Time.deltaTime);
     }
 
-    /// <summary>Applies damage after resistance. Toxic damage fills the toxic stat instead of reducing health.</summary>
+    /// <summary>Applies damage after the source's damage dealt multiplier and this ent's resistance. Toxic damage fills the toxic stat instead of reducing health.</summary>
     /// <param name="rawDamage">Damage before resistance.</param>
     /// <param name="damageType">The damage type.</param>
     /// <param name="damageSource">The object that caused the damage, if known.</param>
@@ -280,6 +285,7 @@ public class F_Ent : MonoBehaviour
             return 0f;
         }
 
+        rawDamage *= F_Utility_Helper_Damage.GetDamageDealtMultiplier(this, damageSource, damageType);
         float finalDamage = F_Utility_Helper_Damage.CalculateFinalDamage(this, rawDamage, damageType);
         if (finalDamage <= 0f)
         {
@@ -312,7 +318,7 @@ public class F_Ent : MonoBehaviour
     }
 
     /// <summary>Restores health up to the maximum. Ignored when dead.</summary>
-    /// <param name="amount">Health to restore.</param>
+    /// <param name="amount">Health to restore, before this ent's heals received multiplier.</param>
     /// <param name="healSource">The object that caused the healing, if known.</param>
     /// <returns>The amount actually restored.</returns>
     public float Heal(float amount, GameObject healSource = null)
@@ -322,6 +328,7 @@ public class F_Ent : MonoBehaviour
             return 0f;
         }
 
+        amount *= GetStatMultiplier(enumBuffStat.HealsReceived);
         float previousHealth = entStatHealth;
         entStatHealth = Mathf.Min(entStatHealthMax, entStatHealth + amount);
         float restored = entStatHealth - previousHealth;

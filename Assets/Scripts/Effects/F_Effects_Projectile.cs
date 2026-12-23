@@ -29,6 +29,7 @@ public class F_Effects_Projectile : MonoBehaviour
     private bool projectileUsesReverseRangeFalloff;
     private bool hasCombatData;
     private GameObject projectileSource;
+    private IReadOnlyList<F_Buff_Change> projectileBuffChanges;
 
     // Damage computed for the most recent impact, already applied to any hit F_Ent.
     private float lastImpactDamage;
@@ -47,15 +48,18 @@ public class F_Effects_Projectile : MonoBehaviour
     /// <param name="rangeDamageFalloffMinPercent">Damage multiplier at the end of range.</param>
     /// <param name="usesReverseRangeFalloff">Whether damage grows rather than falls across the range.</param>
     /// <param name="source">The object that fired this projectile, used to attribute damage.</param>
+    /// <param name="buffChanges">Buffs given to or removed from a character this projectile hits.</param>
     public void ConfigureCombatData(
         float damage,
         enumDamageType damageType,
         float range,
         float rangeDamageFalloffMinPercent,
         bool usesReverseRangeFalloff,
-        GameObject source = null)
+        GameObject source = null,
+        IReadOnlyList<F_Buff_Change> buffChanges = null)
     {
         projectileSource = source;
+        projectileBuffChanges = buffChanges;
         projectileDamage = damage;
         projectileDamageType = damageType;
         projectileRange = range;
@@ -106,6 +110,7 @@ public class F_Effects_Projectile : MonoBehaviour
         if (hitEntity != null)
         {
             hitEntity.TakeDamage(lastImpactDamage, lastImpactDamageType, projectileSource);
+            F_Buff_Change.ApplyAll(projectileBuffChanges, hitEntity, projectileSource);
         }
 
         // Prefer cached incoming motion; relative velocity is a fallback if the bullet has not moved yet.

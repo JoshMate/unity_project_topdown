@@ -17,6 +17,8 @@ public class F_Logic_Cursor : MonoBehaviour
     public Transform cursorTransformItem;
     public TMP_Text  cursorText;
     public F_GUI_ItemTooltip itemTooltip;
+    // Shows the tooltip for the hovered buff while the menu is open
+    public F_GUI_HUD_Buffs hudBuffs;
     public F_GUI_ItemContextMenu itemContextMenu;
     public F_GUI_Inventory_Slot cursorModifierPickupSlot;
 
@@ -202,7 +204,15 @@ public class F_Logic_Cursor : MonoBehaviour
             return;
         }
 
-        if (characterScreenManager.isMenuOpen && hoveredItem != null)
+        // Buff squares sit over the world, so they take priority over items on the ground but not over inventory slots
+        F_Buff_Active hoveredBuff = characterScreenManager.isMenuOpen && hudBuffs != null && cursorHoveredInventorySlot == null
+            ? hudBuffs.GetBuffAtScreenPosition(pointerScreenPosition)
+            : null;
+        if (hoveredBuff != null)
+        {
+            itemTooltip.Show(hoveredBuff, pointerScreenPosition);
+        }
+        else if (characterScreenManager.isMenuOpen && hoveredItem != null)
         {
             itemTooltip.Show(hoveredItem, pointerScreenPosition);
         }

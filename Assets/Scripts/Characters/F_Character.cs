@@ -58,12 +58,16 @@ public class F_Character : F_Ent
     private float characterLastStaminaRegenTime = 0f;
     private float characterLastStaminaSprintDrainTime = 0f;
     private Rigidbody2D characterMovementRigidbody;
+    private F_Character_Buffs characterBuffs;
     private Vector2 characterFootstepLastPosition;
     private float characterFootstepRateAccumulator;
     private static readonly List<F_Character> characterActiveCharacters = new List<F_Character>();
 
     /// <summary>Every enabled character in the loaded scenes, used by NPCs to find targets without scene searches.</summary>
     public static IReadOnlyList<F_Character> ActiveCharacters => characterActiveCharacters;
+
+    /// <summary>The buffs on this character.</summary>
+    public F_Character_Buffs CharacterBuffs => characterBuffs;
 
     /// <summary>Whether this character is currently sprinting.</summary>
     public bool IsSprinting => characterStatusIsSprinting;
@@ -111,6 +115,35 @@ public class F_Character : F_Ent
         return characterStatStamina - previousStamina;
     }
 
+    /// <summary>Changes hunger by a signed amount. Only characters with hunger (the player) are affected.</summary>
+    /// <param name="amount">Signed hunger change.</param>
+    /// <returns>The signed amount hunger actually changed by.</returns>
+    public virtual float ChangeHunger(float amount) => 0f;
+
+    /// <summary>Changes thirst by a signed amount. Only characters with thirst (the player) are affected.</summary>
+    /// <param name="amount">Signed thirst change.</param>
+    /// <returns>The signed amount thirst actually changed by.</returns>
+    public virtual float ChangeThirst(float amount) => 0f;
+
+    /// <summary>Applies signed changes to every stat at once, used by consumables and buffs.</summary>
+    /// <param name="changeSource">The object that caused the change, if known.</param>
+    public void ApplyStatChanges(float healthChange, float staminaChange, float hungerChange, float thirstChange, float toxicChange, GameObject changeSource = null)
+    {
+        ChangeStamina(staminaChange);
+        ChangeHunger(hungerChange);
+        ChangeThirst(thirstChange);
+        ChangeToxic(toxicChange);
+        // Applied last, as a negative change can kill the character
+        ChangeHealth(healthChange, changeSource);
+    }
+
+    /// <summary>Returns the combined multiplier of this character's buffs for a stat.</summary>
+    /// <param name="buffStat">The stat being multiplied.</param>
+    public override float GetStatMultiplier(enumBuffStat buffStat)
+    {
+        return characterBuffs != null ? characterBuffs.GetStatMultiplier(buffStat) : base.GetStatMultiplier(buffStat);
+    }
+
     // Characters walk around, so they pass through walk-through ents.
     protected override bool IsMover => true;
 
@@ -118,6 +151,10 @@ public class F_Character : F_Ent
     {
         base.Awake();
         characterMovementRigidbody = GetComponent<Rigidbody2D>();
+        if (!TryGetComponent(out characterBuffs))
+        {
+            characterBuffs = gameObject.AddComponent<F_Character_Buffs>();
+        }
         characterFootstepLastPosition = transform.position;
     }
 
@@ -169,20 +206,23 @@ public class F_Character : F_Ent
         SetSneaking(!characterStatusIsSneaking);
     }
 
-    /// <summary>Returns the sprint speed while sprinting with stamina remaining, otherwise the normal move speed, scaled down while sneaking.</summary>
+    /// <summary>Returns the sprint speed while sprinting with stamina remaining, otherwise the normal move speed, scaled by buffs and down while sneaking.</summary>
     /// <returns>The speed this character should currently move at.</returns>
     public float GetCurrentMoveSpeed()
     {
         float baseSpeed = characterStatusIsSprinting && CanSprint ? characterStatSpeedSprint : characterStatSpeedMove;
+        baseSpeed *= GetStatMultiplier(enumBuffStat.Speed);
         return characterStatusIsSneaking ? baseSpeed * F_Utility_Config_Stealth.cfgStealthSneakSpeedMultiplier : baseSpeed;
     }
 
     // Handles stamina regeneration while resting and drain while sprinting.
     private void StaminaUpdate()
     {
-        if (!characterStatusIsSprinting && Time.time > characterLastStaminaUseTime + characterStaminaRegenStartDelay)
+        float regenStartDelay = characterStaminaRegenStartDelay * GetStatMultiplier(enumBuffStat.StaminaRegenStartDelay);
+        float regenRateMultiplier = GetStatMultiplier(enumBuffStat.StaminaRegenRate);
+        if (!characterStatusIsSprinting && regenRateMultiplier > 0f && Time.time > characterLastStaminaUseTime + regenStartDelay)
         {
-            if (Time.time > characterLastStaminaRegenTime + characterStatStaminaRegenDelay)
+            if (Time.time > characterLastStaminaRegenTime + characterStatStaminaRegenDelay / regenRateMultiplier)
             {
                 characterLastStaminaRegenTime = Time.time;
                 characterStatStamina = Math.Clamp(characterStatStamina + characterStaminaStepAmount, characterStatFloor, characterStatStaminaMax);

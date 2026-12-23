@@ -17,6 +17,9 @@ public static class F_Utility_Config_Colours
     public static readonly Color32 cfgColourGuiPanelBorder = new Color32(240, 240, 240, opaqueAlpha);
     public static readonly Color32 cfgColourGuiPanelFill = new Color32(27, 27, 27, opaqueAlpha);
     public static readonly Color32 cfgColourGuiText = new Color32(240, 240, 240, opaqueAlpha);
+    // Signed numbers in tooltips; zero and unsigned values use the normal text colour
+    public static readonly Color32 cfgColourGuiTextPositive = new Color32(51, 204, 51, opaqueAlpha);
+    public static readonly Color32 cfgColourGuiTextNegative = new Color32(230, 70, 70, opaqueAlpha);
     public static readonly Color32 cfgColourGuiSeparator = new Color32(158, 158, 158, opaqueAlpha);
     public static readonly Color32 cfgColourGuiOptionBackground = new Color32(41, 41, 41, opaqueAlpha);
     // Button state tints are multipliers over the option background, so they can exceed 1 (RGB 255)
@@ -53,6 +56,11 @@ public static class F_Utility_Config_Colours
     public static readonly Color32 cfgColourHudBarHunger = new Color32(183, 160, 0, opaqueAlpha);
     public static readonly Color32 cfgColourHudBarThirst = new Color32(0, 148, 164, opaqueAlpha);
     public static readonly Color32 cfgColourHudBarToxic = new Color32(126, 0, 164, opaqueAlpha);
+
+    // Constants Public: HUD buff squares, per buff polarity
+    public static readonly Color32 cfgColourHudBuffPositive = new Color32(30, 130, 40, opaqueAlpha);
+    public static readonly Color32 cfgColourHudBuffNegative = new Color32(140, 25, 25, opaqueAlpha);
+    public static readonly Color32 cfgColourHudBuffNeutral = new Color32(200, 200, 200, opaqueAlpha);
 
     // Constants Public: HUD weight bar, per weight class
     public static readonly Color32 cfgColourHudWeightFree = new Color32(51, 128, 255, opaqueAlpha);

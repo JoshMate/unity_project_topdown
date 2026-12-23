@@ -85,10 +85,13 @@ public class F_PlayerStats : F_Character
         RefreshInventorySlotStats();
     }
 
+    /// <summary>The most weight the player can currently carry, including buffs.</summary>
+    public float WeightMaxCurrent => playerStatWeightMax * GetStatMultiplier(enumBuffStat.MaxCarryWeight);
+
     /// <summary>Changes hunger by a signed amount, clamped between zero and the maximum.</summary>
     /// <param name="amount">Signed hunger change.</param>
     /// <returns>The signed amount hunger actually changed by.</returns>
-    public float ChangeHunger(float amount)
+    public override float ChangeHunger(float amount)
     {
         float previousHunger = playerStatHunger;
         playerStatHunger = Mathf.Clamp(playerStatHunger + amount, playerSurvivalStatFloor, playerStatHungerMax);
@@ -98,7 +101,7 @@ public class F_PlayerStats : F_Character
     /// <summary>Changes thirst by a signed amount, clamped between zero and the maximum.</summary>
     /// <param name="amount">Signed thirst change.</param>
     /// <returns>The signed amount thirst actually changed by.</returns>
-    public float ChangeThirst(float amount)
+    public override float ChangeThirst(float amount)
     {
         float previousThirst = playerStatThirst;
         playerStatThirst = Mathf.Clamp(playerStatThirst + amount, playerSurvivalStatFloor, playerStatThirstMax);
@@ -154,10 +157,11 @@ public class F_PlayerStats : F_Character
         }
     }
 
-    // Recalculates playerStatWeightClass from the current weight-to-max-weight ratio.
+    // Recalculates playerStatWeightClass from the ratio of current weight to the buffed max weight.
     private void UpdateWeightClass()
     {
-        float weightPercent = playerStatWeightMax > 0f ? playerStatWeight / playerStatWeightMax : 0f;
+        float weightMaxCurrent = WeightMaxCurrent;
+        float weightPercent = weightMaxCurrent > 0f ? playerStatWeight / weightMaxCurrent : playerWeightThresholdTooMuchWeight;
 
         if (weightPercent >= playerWeightThresholdTooMuchWeight)
         {
@@ -210,8 +214,8 @@ public class F_PlayerStats : F_Character
         playerRefHudManager.toxicBar.barSlider.maxValue = entStatToxicMax;
 
         playerRefHudManager.weightBar.barText.text = playerStatWeight.ToString("0.##", CultureInfo.InvariantCulture);
-        playerRefHudManager.weightBar.barTextMax.text = playerStatWeightMax.ToString("0.##", CultureInfo.InvariantCulture);
-        playerRefHudManager.weightBar.barSlider.maxValue = playerStatWeightMax;
+        playerRefHudManager.weightBar.barTextMax.text = WeightMaxCurrent.ToString("0.##", CultureInfo.InvariantCulture);
+        playerRefHudManager.weightBar.barSlider.maxValue = WeightMaxCurrent;
         playerRefHudManager.weightBar.barSlider.value = playerStatWeight;
         playerRefHudManager.weightBar.SetWeightClass(playerStatWeightClass);
     }

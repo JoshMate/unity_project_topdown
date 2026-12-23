@@ -5,8 +5,34 @@ public static class F_Utility_Helper_Damage
     [Header("Constants Private")]
     private const float cfgDamageResistanceMin = 0f;
     private const float cfgDamageResistanceMax = 1f;
+    private const float cfgDamageDealtMultiplierUnchanged = 1f;
 
-    /// <summary>Resolves an ent's resistance to a damage type.</summary>
+    /// <summary>Returns the multiplier for a damage type dealt by the character behind a damage source. Damage to themselves is never multiplied.</summary>
+    /// <param name="target">The ent receiving damage.</param>
+    /// <param name="damageSource">The object credited with the damage, may be null.</param>
+    /// <param name="damageType">The damage type being dealt.</param>
+    public static float GetDamageDealtMultiplier(F_Ent target, GameObject damageSource, enumDamageType damageType)
+    {
+        F_Character sourceCharacter = F_Utility_Helper_Faction.GetSourceCharacter(damageSource);
+        if (sourceCharacter == null || sourceCharacter == target)
+        {
+            return cfgDamageDealtMultiplierUnchanged;
+        }
+
+        switch (damageType)
+        {
+            case enumDamageType.Melee: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtMelee);
+            case enumDamageType.Bullet: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtBullet);
+            case enumDamageType.Energy: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtEnergy);
+            case enumDamageType.Fire: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtFire);
+            case enumDamageType.Explosive: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtExplosive);
+            case enumDamageType.Toxic: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtToxic);
+            case enumDamageType.Typeless: return sourceCharacter.GetStatMultiplier(enumBuffStat.DamageDealtTypeless);
+            default: return cfgDamageDealtMultiplierUnchanged;
+        }
+    }
+
+    /// <summary>Resolves an ent's resistance to a damage type, including buffs.</summary>
     /// <param name="ent">The ent receiving damage.</param>
     /// <param name="damageType">The incoming damage type.</param>
     /// <returns>Resistance clamped to 0-1; typeless damage always returns 0.</returns>
@@ -20,12 +46,12 @@ public static class F_Utility_Helper_Damage
         float resistance;
         switch (damageType)
         {
-            case enumDamageType.Melee: resistance = ent.entResistanceMelee; break;
-            case enumDamageType.Bullet: resistance = ent.entResistanceBullet; break;
-            case enumDamageType.Energy: resistance = ent.entResistanceEnergy; break;
-            case enumDamageType.Fire: resistance = ent.entResistanceFire; break;
-            case enumDamageType.Explosive: resistance = ent.entResistanceExplosive; break;
-            case enumDamageType.Toxic: resistance = ent.entResistanceToxic; break;
+            case enumDamageType.Melee: resistance = ent.entResistanceMelee * ent.GetStatMultiplier(enumBuffStat.ResistanceMelee); break;
+            case enumDamageType.Bullet: resistance = ent.entResistanceBullet * ent.GetStatMultiplier(enumBuffStat.ResistanceBullet); break;
+            case enumDamageType.Energy: resistance = ent.entResistanceEnergy * ent.GetStatMultiplier(enumBuffStat.ResistanceEnergy); break;
+            case enumDamageType.Fire: resistance = ent.entResistanceFire * ent.GetStatMultiplier(enumBuffStat.ResistanceFire); break;
+            case enumDamageType.Explosive: resistance = ent.entResistanceExplosive * ent.GetStatMultiplier(enumBuffStat.ResistanceExplosive); break;
+            case enumDamageType.Toxic: resistance = ent.entResistanceToxic * ent.GetStatMultiplier(enumBuffStat.ResistanceToxic); break;
             default: resistance = cfgDamageResistanceMin; break;
         }
 
