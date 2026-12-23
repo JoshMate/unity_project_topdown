@@ -7811,12 +7811,20 @@ PrefabInstance:
       value: OB_Item_Consumable_Medical_Bandage
       objectReference: {fileID: 0}
     - target: {fileID: 6509887598059677669, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: consumableHealthChange
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6509887598059677669, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
+      propertyPath: consumableBuffChanges.Array.data[0].buffChangeBuff
+      value: 
+      objectReference: {fileID: 11400000, guid: e4855ff5ed1c12b4b8af417e83144044, type: 2}
+    - target: {fileID: 6509887598059677669, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
       propertyPath: consumableBuffChanges.Array.data[0].buffChangeType
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6509887598059677669, guid: a04ee45aa9fb4c04983919bc8fa180d1, type: 3}
       propertyPath: consumableBuffChanges.Array.data[0].buffChangeStacks
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
