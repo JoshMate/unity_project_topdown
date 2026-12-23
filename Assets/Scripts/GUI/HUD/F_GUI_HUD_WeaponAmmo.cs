@@ -92,7 +92,7 @@ public class F_GUI_HUD_WeaponAmmo : MonoBehaviour
         weaponIconImage.enabled = weapon.ItemSprite != null;
 
         F_Item_Weapon_Firearm firearm = weapon as F_Item_Weapon_Firearm;
-        bool showAmmo = firearm != null && firearm.weaponUsesAmmo;
+        bool showAmmo = firearm != null && firearm.firearmUsesAmmo;
         ammoCountText.gameObject.SetActive(showAmmo);
         ammoIconImage.gameObject.SetActive(showAmmo);
         if (!showAmmo)

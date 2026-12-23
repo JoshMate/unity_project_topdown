@@ -1166,7 +1166,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             ReloadHeldFirearmIfNotFull();
         }
 
-        bool isInRange = combatProfile.profileAttacksOutOfRange || AttackDistance <= heldFirearm.weaponRange;
+        bool isInRange = combatProfile.profileAttacksOutOfRange || AttackDistance <= heldFirearm.firearmRange;
         bool isAimReady = Time.time >= npcAimLockedOnTime && Time.time >= npcNextFirearmShotTime;
         if (!CanShootAttackPoint || !isInRange || !isAimReady || !IsAimedAtTarget())
         {
@@ -1177,7 +1177,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         {
             npcHeldWeapon.UseCurrentWeapon();
             F_NpcAimingProfile aimingProfile = AimingProfile;
-            npcNextFirearmShotTime = Time.time + heldFirearm.weaponFireRateDelay * aimingProfile.profileAimFireDelayMultiplier;
+            npcNextFirearmShotTime = Time.time + heldFirearm.firearmFireRateDelay * aimingProfile.profileAimFireDelayMultiplier;
             RollShotAim(aimingProfile);
         }
         else if (combatProfile.profileDryFiresWhenEmpty && !heldFirearm.IsReloading && !heldFirearm.CanReloadFrom(this) &&
@@ -1477,7 +1477,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         enumNpcWeaponChoice weaponChoice = ObstacleWeaponChoice;
         if (weaponChoice == enumNpcWeaponChoice.Firearm && HasFirearmAmmo())
         {
-            return npcFirearmInstance.weaponRange * F_Utility_Config_Npc.cfgNpcFiringRangeFraction;
+            return npcFirearmInstance.firearmRange * F_Utility_Config_Npc.cfgNpcFiringRangeFraction;
         }
 
         F_Item_Weapon_Melee activeMeleeWeapon = ActiveMeleeWeapon;
@@ -1730,7 +1730,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // A friendly in the way makes it reposition or join the fight in melee first.
     private void FirearmMovement(F_NpcCombatProfile combatProfile)
     {
-        float firingRange = npcFirearmInstance.weaponRange * F_Utility_Config_Npc.cfgNpcFiringRangeFraction;
+        float firingRange = npcFirearmInstance.firearmRange * F_Utility_Config_Npc.cfgNpcFiringRangeFraction;
         if (IsAvoidingFriendlyFire && TryAvoidFriendlyFire(combatProfile, firingRange))
         {
             return;
@@ -1845,7 +1845,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     private bool TryMoveToCover()
     {
         float maxTargetDistance = npcFirearmInstance != null
-            ? npcFirearmInstance.weaponRange
+            ? npcFirearmInstance.firearmRange
             : npcTargetDistance + F_Utility_Config_Npc.cfgNpcCoverSearchRadius;
         if (!F_Utility_Helper_Npc.TryFindCoverPoint(npcRigidbody.position, F_Utility_Config_Npc.cfgNpcCoverSearchRadius, transform, npcTarget,
                 maxTargetDistance, out Vector2 coverPoint))

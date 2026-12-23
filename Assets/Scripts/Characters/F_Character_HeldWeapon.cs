@@ -115,7 +115,7 @@ public class F_Character_HeldWeapon : MonoBehaviour
             return 0f;
         }
 
-        return firearmItem.weaponProjectileSpeed / heldWeaponProjectileBody.mass;
+        return firearmItem.firearmProjectileSpeed / heldWeaponProjectileBody.mass;
     }
 
     /// <summary>How held weapon sounds play: spatial, so every character's weapon exists in the world and can be heard by hearing systems.</summary>
@@ -336,7 +336,7 @@ public class F_Character_HeldWeapon : MonoBehaviour
 
         SpawnProjectilesForShot(weaponItem, firePosition);
 
-        int burstShotCount = Mathf.Max(minimumBurstShotCount, weaponItem.weaponProjectileBurstCount);
+        int burstShotCount = Mathf.Max(minimumBurstShotCount, weaponItem.firearmProjectileBurstCount);
         if (burstShotCount > minimumBurstShotCount)
         {
             isBurstFiring = true;
@@ -356,7 +356,7 @@ public class F_Character_HeldWeapon : MonoBehaviour
             return;
         }
 
-        heldWeaponNextObstructedFeedbackTime = Time.time + Mathf.Max(heldWeaponObstructedFeedbackIntervalMin, weaponItem.weaponFireRateDelay);
+        heldWeaponNextObstructedFeedbackTime = Time.time + Mathf.Max(heldWeaponObstructedFeedbackIntervalMin, weaponItem.firearmFireRateDelay);
         LastFireObstructedTime = Time.time;
         weaponItem.PlayDryFireSound();
     }
@@ -365,7 +365,7 @@ public class F_Character_HeldWeapon : MonoBehaviour
     {
         for (int burstShotIndex = minimumBurstShotCount; burstShotIndex < burstShotCount; burstShotIndex++)
         {
-            float burstDelay = Mathf.Max(minimumBurstDelay, weaponItem.weaponProjectileBurstDelay);
+            float burstDelay = Mathf.Max(minimumBurstDelay, weaponItem.firearmProjectileBurstDelay);
             if (burstDelay > minimumBurstDelay)
             {
                 yield return new WaitForSeconds(burstDelay);
@@ -390,7 +390,7 @@ public class F_Character_HeldWeapon : MonoBehaviour
 
     private void SpawnProjectilesForShot(F_Item_Weapon_Firearm weaponItem, Transform firePosition)
     {
-        int projectileShotCount = Mathf.Max(minimumProjectilesPerShot, weaponItem.weaponProjectileShotCount);
+        int projectileShotCount = Mathf.Max(minimumProjectilesPerShot, weaponItem.firearmProjectileShotCount);
         for (int projectileIndex = 0; projectileIndex < projectileShotCount; projectileIndex++)
         {
             Vector2 spreadAimDirection = weaponItem.ApplyAccuracySpreadToDirection(firePosition.right);
@@ -403,13 +403,13 @@ public class F_Character_HeldWeapon : MonoBehaviour
             Rigidbody2D projectileBody = projectile.GetComponent<Rigidbody2D>();
             if (projectileBody != null)
             {
-                projectileBody.AddForce(spreadAimDirection * weaponItem.weaponProjectileSpeed, ForceMode2D.Impulse);
+                projectileBody.AddForce(spreadAimDirection * weaponItem.firearmProjectileSpeed, ForceMode2D.Impulse);
             }
 
             SpriteRenderer projectileSpriteRenderer = projectile.GetComponent<SpriteRenderer>();
-            if (projectileSpriteRenderer != null && weaponItem.weaponProjectileSprite != null)
+            if (projectileSpriteRenderer != null && weaponItem.firearmProjectileSprite != null)
             {
-                projectileSpriteRenderer.sprite = weaponItem.weaponProjectileSprite;
+                projectileSpriteRenderer.sprite = weaponItem.firearmProjectileSprite;
             }
 
             F_Effects_Projectile projectileEffects = projectile.GetComponent<F_Effects_Projectile>();
@@ -419,9 +419,9 @@ public class F_Character_HeldWeapon : MonoBehaviour
                 projectileEffects.ConfigureCombatData(
                     weaponItem.weaponDamage,
                     weaponItem.weaponDamageType,
-                    weaponItem.weaponRange,
-                    weaponItem.weaponRangeDamageFallOffMin,
-                    weaponItem.weaponIsRangeReverseFallOff,
+                    weaponItem.firearmRange,
+                    weaponItem.firearmRangeDamageFallOffMin,
+                    weaponItem.firearmIsRangeReverseFallOff,
                     gameObject,
                     weaponItem.weaponBuffChanges);
             }

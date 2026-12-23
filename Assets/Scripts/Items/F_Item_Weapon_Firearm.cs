@@ -2,95 +2,129 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>Weapon that fires projectiles and uses ammo. Durability, damage and deploy timing come from <see cref="F_Item_Weapon"/>.</summary>
 public class F_Item_Weapon_Firearm : F_Item_Weapon
 {
     [Header("Firearm Draw Type")]
     // Which held weapon sprite is drawn in front of the character holding this firearm
-    public enumWeaponHeldSprite weaponHeldSprite = enumWeaponHeldSprite.SmallArmMedium;
+    [FormerlySerializedAs("weaponHeldSprite")]
+    public enumWeaponHeldSprite firearmHeldSprite = enumWeaponHeldSprite.SmallArmMedium;
 
     [Header("Firearm Art Projectile")]
-    public Sprite weaponProjectileSprite;
+    [FormerlySerializedAs("weaponProjectileSprite")]
+    public Sprite firearmProjectileSprite;
 
     [Header("Firearm Art Sounds")]
-    public AudioClip weaponFireSound;
-    public AudioClip weaponBoltActionSound;
+    [FormerlySerializedAs("weaponFireSound")]
+    public AudioClip firearmFireSound;
+    [FormerlySerializedAs("weaponBoltActionSound")]
+    public AudioClip firearmBoltActionSound;
     // Played when a full reload cycle begins
-    public AudioClip weaponReloadStartSound;
+    [FormerlySerializedAs("weaponReloadStartSound")]
+    public AudioClip firearmReloadStartSound;
     // Played when a full reload cycle is half way complete
-    public AudioClip weaponReloadMiddleSound;
+    [FormerlySerializedAs("weaponReloadMiddleSound")]
+    public AudioClip firearmReloadMiddleSound;
     // Played when a full reload cycle finishes
-    public AudioClip weaponReloadEndSound;
+    [FormerlySerializedAs("weaponReloadEndSound")]
+    public AudioClip firearmReloadEndSound;
     // Played once per round at the end of each round's delay when reloading one bullet at a time
-    public AudioClip weaponReloadOneAtATimeSound;
+    [FormerlySerializedAs("weaponReloadOneAtATimeSound")]
+    public AudioClip firearmReloadOneAtATimeSound;
 
     [Header("Firearm Damage Stats")]
     // How much delay there is between each shot
-    public float weaponFireRateDelay = 0.5f;
+    [FormerlySerializedAs("weaponFireRateDelay")]
+    public float firearmFireRateDelay = 0.5f;
     // How far the projectile moves before beining destroyed
-    public float weaponRange = 10f;
-    // How much the damage should be reduced to in a linear fashion (As a percent of starting damge) as the projectile travels across its range (Starting damage that grows if weaponIsRangeReverseFallOff is true)
-    public float weaponRangeDamageFallOffMin = 0.30f;
+    [FormerlySerializedAs("weaponRange")]
+    public float firearmRange = 10f;
+    // How much the damage should be reduced to in a linear fashion (As a percent of starting damge) as the projectile travels across its range (Starting damage that grows if firearmIsRangeReverseFallOff is true)
+    [FormerlySerializedAs("weaponRangeDamageFallOffMin")]
+    public float firearmRangeDamageFallOffMin = 0.30f;
     // The how fast the projectile moves
-    public float weaponProjectileSpeed = 10f;
+    [FormerlySerializedAs("weaponProjectileSpeed")]
+    public float firearmProjectileSpeed = 10f;
     // How many projectiles the weapon fires each time it shoots (Each projectile has random spread)
-    public int weaponProjectileShotCount = 1;
+    [FormerlySerializedAs("weaponProjectileShotCount")]
+    public int firearmProjectileShotCount = 1;
     // How many times the weapon should fire when shot
-    public int weaponProjectileBurstCount = 1;
+    [FormerlySerializedAs("weaponProjectileBurstCount")]
+    public int firearmProjectileBurstCount = 1;
     // The delay between the extra burst shots (Regular fire rate delay is then put in place after the burst is finished)
-    public float weaponProjectileBurstDelay = 0.1f;
+    [FormerlySerializedAs("weaponProjectileBurstDelay")]
+    public float firearmProjectileBurstDelay = 0.1f;
 
     
     [Header("Firearm Damage Features")]
     // Wether or not the weapon is automatic, continues to fire with the button held down or if one shot per press
-    public bool weaponIsFullyAutomatic = false;
+    [FormerlySerializedAs("weaponIsFullyAutomatic")]
+    public bool firearmIsFullyAutomatic = false;
     // Wether or not the weapon loses or gains damage as the projectile moves through its range
-    public bool weaponIsRangeReverseFallOff = false;
-    // Wether or not the weapon should play a follow up sound after the shot has been fired (Plays weaponBoltActionSound and delays fire rate)
-    public bool weaponIsBoltAction = false;
+    [FormerlySerializedAs("weaponIsRangeReverseFallOff")]
+    public bool firearmIsRangeReverseFallOff = false;
+    // Wether or not the weapon should play a follow up sound after the shot has been fired (Plays firearmBoltActionSound and delays fire rate)
+    [FormerlySerializedAs("weaponIsBoltAction")]
+    public bool firearmIsBoltAction = false;
     // How long to wait in seconds before playing the bolt action sound after shooting, this delays the normal fire rate delay
-    public float weaponBoltActionDelay = 1f;
+    [FormerlySerializedAs("weaponBoltActionDelay")]
+    public float firearmBoltActionDelay = 1f;
     
 
     [Header("Firearm Accuracy Stats")]
     // The starting accuracy of the weapon as a cone
-    public float weaponSpreadStart = 0.01f;
+    [FormerlySerializedAs("weaponSpreadStart")]
+    public float firearmSpreadStart = 0.01f;
     // The maximum ammount of inaccuracy the weapon can reach from recoil
-    public float weaponSpreadMax = 0.10f;
+    [FormerlySerializedAs("weaponSpreadMax")]
+    public float firearmSpreadMax = 0.10f;
     // How much the current spread is increased by with each shot
-    public float weaponSpreadRecoilImpulse = 0.02f;
+    [FormerlySerializedAs("weaponSpreadRecoilImpulse")]
+    public float firearmSpreadRecoilImpulse = 0.02f;
     // How much accuracy is restored each cycle
-    public float weaponSpreadRecoilRecoveryAmount = 0.01f;
+    [FormerlySerializedAs("weaponSpreadRecoilRecoveryAmount")]
+    public float firearmSpreadRecoilRecoveryAmount = 0.01f;
     // How much time delay between each accuracy recovery cycle
-    public float weaponSpreadRecoilRecoveryDelay = 0.01f;
+    [FormerlySerializedAs("weaponSpreadRecoilRecoveryDelay")]
+    public float firearmSpreadRecoilRecoveryDelay = 0.01f;
     // How much to multiply the current spread by when the holder is moving
-    public float weaponSpreadMovementMult = 1.5f;
+    [FormerlySerializedAs("weaponSpreadMovementMult")]
+    public float firearmSpreadMovementMult = 1.5f;
     
     [Header("Firearm Accuracy Features")]
     // Wether or not the weapon gets more accurate with each shot (starting at max spread and improving to Spread Start)
-    public bool weaponIsReverseRecoilImpulse = false;
+    [FormerlySerializedAs("weaponIsReverseRecoilImpulse")]
+    public bool firearmIsReverseRecoilImpulse = false;
 
     [Header("Firearm Ammo Stats")]
     // Wether or not the weapon requires ammo to fire
-    public bool weaponUsesAmmo = true;
+    [FormerlySerializedAs("weaponUsesAmmo")]
+    public bool firearmUsesAmmo = true;
     // Enum selector for the ammo prefab used by this weapon
-    public enumWeaponAmmoType weaponAmmoType;
-    public F_Item WeaponAmmoItem => F_Utility_Config_WeaponAmmo.GetAmmoItem(weaponAmmoType);
+    [FormerlySerializedAs("weaponAmmoType")]
+    public enumWeaponAmmoType firearmAmmoType;
+    public F_Item WeaponAmmoItem => F_Utility_Config_WeaponAmmo.GetAmmoItem(firearmAmmoType);
     /// <summary>The sprite drawn in front of the character holding this firearm, from the held weapon config.</summary>
-    public Sprite WeaponHeldSpriteAsset => F_Utility_Config_HeldWeapons.GetHeldSprite(weaponHeldSprite);
+    public Sprite WeaponHeldSpriteAsset => F_Utility_Config_HeldWeapons.GetHeldSprite(firearmHeldSprite);
     // How much ammo this weapon can hold before it needs to reload
-    public int weaponAmmoCapacity = 5;
+    [FormerlySerializedAs("weaponAmmoCapacity")]
+    public int firearmAmmoCapacity = 5;
     // How much ammo is used per shot (The gun can't fire if there isn't enough loaded)
-    public int weaponAmmoTakenPerShot = 1;
+    [FormerlySerializedAs("weaponAmmoTakenPerShot")]
+    public int firearmAmmoTakenPerShot = 1;
     // How many seconds this weapon takes to perform a reload cycle
-    public float weaponReloadDelay = 3.00f;
+    [FormerlySerializedAs("weaponReloadDelay")]
+    public float firearmReloadDelay = 3.00f;
     // How far around the player the shot can be heard in the world (For use in the custom spatial audio manger system)
-    public EnumSoundLoudness weaponShotLoudness;
+    [FormerlySerializedAs("weaponShotLoudness")]
+    public EnumSoundLoudness firearmShotLoudness;
 
     [Header("Firearm Ammo Features")]
     // Wether or not the weapon reloads its entire magazine per reload cycle or just one at a time in a loop (Like loading a shotgun with shells)
-    public bool weaponIsReloadOneBulletPerReload = false;
+    [FormerlySerializedAs("weaponIsReloadOneBulletPerReload")]
+    public bool firearmIsReloadOneBulletPerReload = false;
 
     [Header("Constants Private")]
     private const float minimumSpreadRecoveryDelay = 0.01f;
@@ -160,7 +194,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     }
 
     /// <summary>Whether holding the primary action keeps firing (fully automatic firearms).</summary>
-    public override bool IsUseContinuous => weaponIsFullyAutomatic;
+    public override bool IsUseContinuous => firearmIsFullyAutomatic;
 
     /// <summary>Firearms can be used when they are able to fire a shot; the holder is not needed.</summary>
     public override bool CanUseWeapon(F_Character weaponHolder)
@@ -185,7 +219,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
 
     /// <summary>The weapon's current accuracy cone half-angle, in radians, including movement spread and its recovery.</summary>
     public float CurrentAccuracySpreadRadians => IsHolderMoving()
-        ? currentAccuracySpread * Mathf.Max(0f, weaponSpreadMovementMult)
+        ? currentAccuracySpread * Mathf.Max(0f, firearmSpreadMovementMult)
         : currentAccuracySpread + currentMovementSpread;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -193,7 +227,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     {
         currentAmmoLoaded = 0;
         currentAccuracySpread = GetRestingAccuracySpread();
-        nextSpreadRecoveryTime = Time.time + weaponSpreadRecoilRecoveryDelay;
+        nextSpreadRecoveryTime = Time.time + firearmSpreadRecoilRecoveryDelay;
     }
 
     protected override void Update()
@@ -206,7 +240,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     /// <summary>Whether the weapon cannot fire because it is broken or has too little ammo loaded.</summary>
     public bool IsFireBlockedByBrokenOrEmpty()
     {
-        return IsBroken() || (weaponUsesAmmo && currentAmmoLoaded < weaponAmmoTakenPerShot);
+        return IsBroken() || (firearmUsesAmmo && currentAmmoLoaded < firearmAmmoTakenPerShot);
     }
 
     /// <summary>Returns whether this weapon is currently able to fire a shot.</summary>
@@ -218,7 +252,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
         }
 
         // An in-progress reload does not block firing as long as enough ammo is already loaded
-        return !weaponUsesAmmo || currentAmmoLoaded >= weaponAmmoTakenPerShot;
+        return !firearmUsesAmmo || currentAmmoLoaded >= firearmAmmoTakenPerShot;
     }
 
     /// <summary>Stops an in-progress reload without loading further ammo; rounds already loaded are kept.</summary>
@@ -275,14 +309,14 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     /// <param name="firePositionWorld">World position where the weapon fired.</param>
     public void CompleteFireSequence(Vector3 firePositionWorld)
     {
-        float boltActionDelay = weaponIsBoltAction
-            ? Mathf.Max(minimumFireDelay, weaponBoltActionDelay)
+        float boltActionDelay = firearmIsBoltAction
+            ? Mathf.Max(minimumFireDelay, firearmBoltActionDelay)
             : minimumFireDelay;
-        float fireRateDelay = Mathf.Max(minimumFireDelay, weaponFireRateDelay);
+        float fireRateDelay = Mathf.Max(minimumFireDelay, firearmFireRateDelay);
         nextFireReadyTime = HeldTime + boltActionDelay + fireRateDelay;
         boltActionEndTime = HeldTime + boltActionDelay;
 
-        if (!weaponIsBoltAction || weaponBoltActionSound == null)
+        if (!firearmIsBoltAction || firearmBoltActionSound == null)
         {
             return;
         }
@@ -305,7 +339,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     private void PlayBoltActionSound(Vector3 firePositionWorld)
     {
         F_Logic_Audio.PlaySound(
-            weaponBoltActionSound,
+            firearmBoltActionSound,
             HeldSoundType,
             weaponHandlingSoundLoudness,
             100f,
@@ -315,17 +349,17 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
 
     private bool TryConsumeAmmoForShot()
     {
-        if (!weaponUsesAmmo)
+        if (!firearmUsesAmmo)
         {
             return true;
         }
 
-        if (currentAmmoLoaded < weaponAmmoTakenPerShot)
+        if (currentAmmoLoaded < firearmAmmoTakenPerShot)
         {
             return false;
         }
 
-        currentAmmoLoaded -= weaponAmmoTakenPerShot;
+        currentAmmoLoaded -= firearmAmmoTakenPerShot;
         return true;
     }
 
@@ -333,12 +367,12 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     {
         ApplyRecoilImpulse();
 
-        if (weaponFireSound != null)
+        if (firearmFireSound != null)
         {
             F_Logic_Audio.PlaySound(
-                weaponFireSound,
+                firearmFireSound,
                 HeldSoundType,
-                weaponShotLoudness,
+                firearmShotLoudness,
                 100f,
                 firePositionWorld,
                 HeldSoundOwner);
@@ -397,10 +431,10 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     /// <param name="distanceTraveled">How far the projectile has traveled from its firing position.</param>
     public float GetDamageAtDistance(float distanceTraveled)
     {
-        float rangeFraction = weaponRange > 0f ? Mathf.Clamp01(distanceTraveled / weaponRange) : 1f;
-        float falloffMultiplier = weaponIsRangeReverseFallOff
-            ? Mathf.Lerp(weaponRangeDamageFallOffMin, 1f, rangeFraction)
-            : Mathf.Lerp(1f, weaponRangeDamageFallOffMin, rangeFraction);
+        float rangeFraction = firearmRange > 0f ? Mathf.Clamp01(distanceTraveled / firearmRange) : 1f;
+        float falloffMultiplier = firearmIsRangeReverseFallOff
+            ? Mathf.Lerp(firearmRangeDamageFallOffMin, 1f, rangeFraction)
+            : Mathf.Lerp(1f, firearmRangeDamageFallOffMin, rangeFraction);
 
         return weaponDamage * falloffMultiplier;
     }
@@ -409,7 +443,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     /// <param name="ammoReserve">Where the reload draws ammo from (the player inventory, or an NPC's virtual ammo).</param>
     public void StartReload(IF_Item_Weapon_AmmoReserve ammoReserve)
     {
-        if (ammoReserve == null || IsBroken() || isReloading || IsDeploying || HeldTime < boltActionEndTime || !weaponUsesAmmo || currentAmmoLoaded >= weaponAmmoCapacity || !HasReserveAmmo(ammoReserve))
+        if (ammoReserve == null || IsBroken() || isReloading || IsDeploying || HeldTime < boltActionEndTime || !firearmUsesAmmo || currentAmmoLoaded >= firearmAmmoCapacity || !HasReserveAmmo(ammoReserve))
         {
             return;
         }
@@ -426,7 +460,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     /// <param name="ammoReserve">Where the reload would draw ammo from.</param>
     public bool CanReloadFrom(IF_Item_Weapon_AmmoReserve ammoReserve)
     {
-        return ammoReserve != null && !IsBroken() && !isReloading && weaponUsesAmmo && currentAmmoLoaded < weaponAmmoCapacity && HasReserveAmmo(ammoReserve);
+        return ammoReserve != null && !IsBroken() && !isReloading && firearmUsesAmmo && currentAmmoLoaded < firearmAmmoCapacity && HasReserveAmmo(ammoReserve);
     }
 
     private bool HasReserveAmmo(IF_Item_Weapon_AmmoReserve ammoReserve)
@@ -443,13 +477,13 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     {
         isReloading = true;
 
-        if (weaponIsReloadOneBulletPerReload)
+        if (firearmIsReloadOneBulletPerReload)
         {
-            PlayReloadSound(weaponReloadStartSound);
+            PlayReloadSound(firearmReloadStartSound);
 
             int roundsLoadedThisCycle = 0;
 
-            while (currentAmmoLoaded < weaponAmmoCapacity)
+            while (currentAmmoLoaded < firearmAmmoCapacity)
             {
                 if (!HasReserveAmmo(ammoReserve))
                 {
@@ -457,8 +491,8 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
                 }
 
                 float roundDelay = roundsLoadedThisCycle == 0
-                    ? weaponReloadDelay * oneAtATimeFirstRoundDelayMultiplier
-                    : weaponReloadDelay;
+                    ? firearmReloadDelay * oneAtATimeFirstRoundDelayMultiplier
+                    : firearmReloadDelay;
                 BeginReloadProgressSegment(roundDelay);
                 yield return WaitForHeldSeconds(roundDelay);
 
@@ -468,7 +502,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
                     break;
                 }
 
-                PlayReloadSound(weaponReloadOneAtATimeSound);
+                PlayReloadSound(firearmReloadOneAtATimeSound);
 
                 currentAmmoLoaded += consumedAmmo;
                 roundsLoadedThisCycle++;
@@ -476,7 +510,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
 
             if (roundsLoadedThisCycle > 0)
             {
-                PlayReloadSound(weaponReloadEndSound);
+                PlayReloadSound(firearmReloadEndSound);
                 isFinishingReload = true;
                 BeginReloadProgressSegment(0f);
                 yield return WaitForHeldSeconds(reloadCompletionDelay);
@@ -484,23 +518,23 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
         }
         else
         {
-            PlayReloadSound(weaponReloadStartSound);
-            BeginReloadProgressSegment(weaponReloadDelay);
-            yield return WaitForHeldSeconds(weaponReloadDelay * reloadMiddleFraction);
+            PlayReloadSound(firearmReloadStartSound);
+            BeginReloadProgressSegment(firearmReloadDelay);
+            yield return WaitForHeldSeconds(firearmReloadDelay * reloadMiddleFraction);
             if (HasReserveAmmo(ammoReserve))
             {
-                PlayReloadSound(weaponReloadMiddleSound);
+                PlayReloadSound(firearmReloadMiddleSound);
             }
 
-            yield return WaitForHeldSeconds(weaponReloadDelay * (1f - reloadMiddleFraction));
+            yield return WaitForHeldSeconds(firearmReloadDelay * (1f - reloadMiddleFraction));
 
-            int neededAmmo = weaponAmmoCapacity - currentAmmoLoaded;
+            int neededAmmo = firearmAmmoCapacity - currentAmmoLoaded;
             int availableAmmo = ammoReserve.GetReserveAmmoCount(WeaponAmmoItem);
             int ammoToLoad = Mathf.Min(neededAmmo, availableAmmo);
 
             if (ammoToLoad > 0)
             {
-                PlayReloadSound(weaponReloadEndSound);
+                PlayReloadSound(firearmReloadEndSound);
                 int consumedAmmo = ammoReserve.ConsumeReserveAmmo(WeaponAmmoItem, ammoToLoad);
                 currentAmmoLoaded += consumedAmmo;
                 isFinishingReload = true;
@@ -519,7 +553,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
         bool holderIsMoving = IsHolderMoving();
         if (holderIsMoving || wasHolderMoving)
         {
-            currentMovementSpread = currentAccuracySpread * (Mathf.Max(0f, weaponSpreadMovementMult) - 1f);
+            currentMovementSpread = currentAccuracySpread * (Mathf.Max(0f, firearmSpreadMovementMult) - 1f);
         }
 
         wasHolderMoving = holderIsMoving;
@@ -538,8 +572,8 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
             return;
         }
 
-        nextSpreadRecoveryTime = Time.time + Mathf.Max(weaponSpreadRecoilRecoveryDelay, minimumSpreadRecoveryDelay);
-        float recoveryAmount = Mathf.Max(0f, weaponSpreadRecoilRecoveryAmount);
+        nextSpreadRecoveryTime = Time.time + Mathf.Max(firearmSpreadRecoilRecoveryDelay, minimumSpreadRecoveryDelay);
+        float recoveryAmount = Mathf.Max(0f, firearmSpreadRecoilRecoveryAmount);
         currentAccuracySpread = Mathf.MoveTowards(
             currentAccuracySpread,
             GetRestingAccuracySpread(),
@@ -552,23 +586,23 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
 
     private void ApplyRecoilImpulse()
     {
-        if (weaponIsReverseRecoilImpulse)
+        if (firearmIsReverseRecoilImpulse)
         {
-            currentAccuracySpread = Mathf.Max(currentAccuracySpread - weaponSpreadRecoilImpulse, weaponSpreadStart);
+            currentAccuracySpread = Mathf.Max(currentAccuracySpread - firearmSpreadRecoilImpulse, firearmSpreadStart);
         }
         else
         {
-            currentAccuracySpread = Mathf.Min(currentAccuracySpread + weaponSpreadRecoilImpulse, weaponSpreadMax);
+            currentAccuracySpread = Mathf.Min(currentAccuracySpread + firearmSpreadRecoilImpulse, firearmSpreadMax);
         }
     }
 
     private float GetRestingAccuracySpread()
     {
-        return weaponIsReverseRecoilImpulse ? weaponSpreadMax : weaponSpreadStart;
+        return firearmIsReverseRecoilImpulse ? firearmSpreadMax : firearmSpreadStart;
     }
 
     /// <summary>Whether the weapon currently holds ammo that can be removed (not possible mid-reload).</summary>
-    public bool CanUnloadAmmo => weaponUsesAmmo && WeaponAmmoItem != null && !isReloading && currentAmmoLoaded > 0;
+    public bool CanUnloadAmmo => firearmUsesAmmo && WeaponAmmoItem != null && !isReloading && currentAmmoLoaded > 0;
 
     /// <summary>Empties the weapon's magazine and returns how many rounds were removed.</summary>
     /// <remarks>Only changes the weapon's own state; the caller is responsible for giving the rounds to an inventory.</remarks>
@@ -588,7 +622,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     public override List<enumItemContextAction> GetContextMenuActions()
     {
         List<enumItemContextAction> actions = base.GetContextMenuActions();
-        if (weaponUsesAmmo && WeaponAmmoItem != null)
+        if (firearmUsesAmmo && WeaponAmmoItem != null)
         {
             actions.Insert(0, enumItemContextAction.Unload);
         }
@@ -600,14 +634,14 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     public override List<F_ItemTooltipDetail> GetTooltipDetails()
     {
         List<F_ItemTooltipDetail> tooltipDetails = base.GetTooltipDetails();
-        tooltipDetails.Add(new F_ItemTooltipDetail("Fire Rate", weaponFireRateDelay.ToString("0.##", CultureInfo.InvariantCulture) + "s"));
-        tooltipDetails.Add(new F_ItemTooltipDetail("Range", weaponRange.ToString("0.##", CultureInfo.InvariantCulture)));
+        tooltipDetails.Add(new F_ItemTooltipDetail("Fire Rate", firearmFireRateDelay.ToString("0.##", CultureInfo.InvariantCulture) + "s"));
+        tooltipDetails.Add(new F_ItemTooltipDetail("Range", firearmRange.ToString("0.##", CultureInfo.InvariantCulture)));
 
-        if (weaponUsesAmmo)
+        if (firearmUsesAmmo)
         {
             tooltipDetails.Add(new F_ItemTooltipDetail(
                 "Ammo",
-                currentAmmoLoaded.ToString(CultureInfo.InvariantCulture) + "/" + weaponAmmoCapacity.ToString(CultureInfo.InvariantCulture)));
+                currentAmmoLoaded.ToString(CultureInfo.InvariantCulture) + "/" + firearmAmmoCapacity.ToString(CultureInfo.InvariantCulture)));
         }
 
         return tooltipDetails;

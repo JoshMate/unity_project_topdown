@@ -198,7 +198,7 @@ public class F_PlayerInventory : MonoBehaviour, IF_Item_Weapon_AmmoReserve
     private static float GetLoadedAmmoWeight(F_Item item)
     {
         F_Item_Weapon_Firearm weapon = item as F_Item_Weapon_Firearm;
-        if (weapon == null || !weapon.weaponUsesAmmo || weapon.WeaponAmmoItem == null)
+        if (weapon == null || !weapon.firearmUsesAmmo || weapon.WeaponAmmoItem == null)
         {
             return 0f;
         }
