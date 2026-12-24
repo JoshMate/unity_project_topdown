@@ -1,12 +1,11 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Holds the player's stat bars and lays out the bar stack in the bottom left of the HUD.</summary>
 public class F_GUI_HUD_Manager : MonoBehaviour
 {
-
     [Header("Health Bars Refs")]
+    public GridLayoutGroup healthBarsGrid;
     public F_GUI_HUD_Bar healthBar;
     public F_GUI_HUD_Bar staminaBar;
     public F_GUI_HUD_Bar hungerBar;
@@ -14,20 +13,29 @@ public class F_GUI_HUD_Manager : MonoBehaviour
     public F_GUI_HUD_Bar toxicBar;
     public F_GUI_HUD_Bar weightBar;
 
-    // Start is called before the first frame update
-    void Start()
+    private void Awake()
     {
-        // Apply the central config colours to each bar fill (the weight bar colours itself by weight class)
-        healthBar.SetFillColour(F_Utility_Config_Colours.cfgColourHudBarHealth);
-        staminaBar.SetFillColour(F_Utility_Config_Colours.cfgColourHudBarStamina);
-        hungerBar.SetFillColour(F_Utility_Config_Colours.cfgColourHudBarHunger);
-        thirstBar.SetFillColour(F_Utility_Config_Colours.cfgColourHudBarThirst);
-        toxicBar.SetFillColour(F_Utility_Config_Colours.cfgColourHudBarToxic);
+        LayoutHealthBars();
+
+        // The weight bar colours itself by weight class
+        healthBar.SetFillColour(F_Utility_Config_Gui.cfgGuiColourBarHealth);
+        staminaBar.SetFillColour(F_Utility_Config_Gui.cfgGuiColourBarStamina);
+        hungerBar.SetFillColour(F_Utility_Config_Gui.cfgGuiColourBarHunger);
+        thirstBar.SetFillColour(F_Utility_Config_Gui.cfgGuiColourBarThirst);
+        toxicBar.SetFillColour(F_Utility_Config_Gui.cfgGuiColourBarToxic);
     }
 
-    // Update is called once per frame
-    void Update()
+    // Sizes the stack to however many bars it holds, so elements placed above it (e.g. buffs) line up
+    private void LayoutHealthBars()
     {
-        
+        float spacing = F_Utility_Config_Gui.cfgGuiSpacingSmall;
+        Vector2 barSize = new Vector2(F_Utility_Config_Gui.cfgGuiBarWidth, F_Utility_Config_Gui.cfgGuiBarHeight);
+        healthBarsGrid.padding = new RectOffset();
+        healthBarsGrid.cellSize = barSize;
+        healthBarsGrid.spacing = Vector2.one * spacing;
+
+        float stackHeight = healthBarsGrid.transform.childCount * (barSize.y + spacing) - spacing;
+        F_Utility_Helper_Gui.PlaceRect((RectTransform)healthBarsGrid.transform, Vector2.zero,
+            Vector2.one * F_Utility_Config_Gui.cfgGuiSpacingScreenEdge, new Vector2(barSize.x, stackHeight));
     }
 }

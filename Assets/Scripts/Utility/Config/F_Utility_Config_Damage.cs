@@ -94,13 +94,12 @@ public static class F_Utility_Config_Damage
     public const float cfgHealthBarWidth = 0.6f;
     public const float cfgHealthBarHeight = 0.05f;
     // Bar colour per health band
-    public static readonly Color32 cfgHealthBarColourHigh = F_Utility_Config_Colours.cfgDurabilityBarGood;
-    public static readonly Color32 cfgHealthBarColourMedium = F_Utility_Config_Colours.cfgDurabilityBarYellow;
-    public static readonly Color32 cfgHealthBarColourLow = F_Utility_Config_Colours.cfgDurabilityBarOrange;
-    public static readonly Color32 cfgHealthBarColourCritical = F_Utility_Config_Colours.cfgDurabilityBarBad;
-    // Black background drawn behind the bar at full width, one sorting step below the fill
-    public static readonly Color32 cfgHealthBarColourBackground = F_Utility_Config_Colours.cfgDurabilityBarLost;
-    public const int cfgHealthBarBackgroundSortingOrderOffset = 89;
+    public static readonly Color32 cfgHealthBarColourHigh = F_Utility_Config_Gui.cfgGuiColourStatusGood;
+    public static readonly Color32 cfgHealthBarColourMedium = F_Utility_Config_Gui.cfgGuiColourStatusMedium;
+    public static readonly Color32 cfgHealthBarColourLow = F_Utility_Config_Gui.cfgGuiColourStatusLow;
+    public static readonly Color32 cfgHealthBarColourCritical = F_Utility_Config_Gui.cfgGuiColourStatusCritical;
+    // Thickness of the outline drawn around the bar
+    public const float cfgHealthBarOutlineThickness = 0.0125f;
     // Health fraction at or above which each colour applies (below Low uses Critical)
     public const float cfgHealthBarThresholdHigh = 0.75f;
     public const float cfgHealthBarThresholdMedium = 0.5f;

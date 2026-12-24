@@ -5,11 +5,11 @@ using UnityEngine;
 public class F_GUI_HUD_Buff_Square : MonoBehaviour
 {
     [Header("Constants Private")]
-    private const float squareSize = 56f;
+    private const float squareSize = F_Utility_Config_Gui.cfgGuiIconSizeMedium;
     private const float squareTimerHeight = 20f;
-    private const float squareTimerFontSize = 16f;
+    private const float squareTimerFontSize = F_Utility_Config_Gui.cfgGuiFontSizeBody;
     private const float squareStackSize = 20f;
-    private const float squareStackFontSize = 14f;
+    private const float squareStackFontSize = F_Utility_Config_Gui.cfgGuiFontSizeSmall;
     private const int squareStackHiddenCount = 1;
     private const int squareSecondsPerMinute = 60;
     private const string squareTimerMinutesFormat = "{0}:{1:00}";
@@ -82,7 +82,7 @@ public class F_GUI_HUD_Buff_Square : MonoBehaviour
     {
         RectTransform backingRect = F_Utility_Helper_Gui.CreateRect(labelName, parent);
         F_Utility_Helper_Gui.PlaceRect(backingRect, anchor, Vector2.zero, size);
-        F_Utility_Helper_Gui.AddImage(backingRect, F_Utility_Config_Colours.cfgColourGuiPanelFill, false);
+        F_Utility_Helper_Gui.AddImage(backingRect, F_Utility_Config_Gui.cfgGuiColourPanelFill, false);
         TextMeshProUGUI labelText = F_Utility_Helper_Gui.CreateText(labelName + squareTextSuffix, backingRect, string.Empty, fontSize, TextAlignmentOptions.Center);
         labelText.overflowMode = TextOverflowModes.Overflow;
         F_Utility_Helper_Gui.StretchRect(labelText.rectTransform);

@@ -84,25 +84,20 @@ public static class F_Utility_Config_LevelEditor
     public const int cfgLevelEditorBoxSortingOrder = 0;
     public const float cfgLevelEditorBoxLineWidth = 0.05f;
 
-    // Constants Public: GUI layout (reference resolution units)
-    public const float cfgLevelEditorGuiReferenceWidth = 1920f;
-    public const float cfgLevelEditorGuiReferenceHeight = 1080f;
-    public const float cfgLevelEditorGuiMatchWidthOrHeight = 0.5f;
-    public const float cfgLevelEditorGuiBorderThickness = 2f;
-    public const float cfgLevelEditorGuiPadding = 8f;
-    public const float cfgLevelEditorGuiFontSize = 16f;
-    public const float cfgLevelEditorGuiHeaderFontSize = 17f;
-    public const float cfgLevelEditorGuiSmallFontSize = 11f;
+    // Constants Public: GUI layout (reference resolution units; the shared look comes from F_Utility_Config_Gui)
+    public const float cfgLevelEditorGuiPadding = F_Utility_Config_Gui.cfgGuiSpacingMedium;
+    public const float cfgLevelEditorGuiFontSize = F_Utility_Config_Gui.cfgGuiFontSizeBody;
+    public const float cfgLevelEditorGuiSmallFontSize = F_Utility_Config_Gui.cfgGuiFontSizeTiny;
     public const float cfgLevelEditorGuiTopBarHeight = 44f;
-    public const float cfgLevelEditorGuiTopBarButtonWidth = 140f;
+    public const float cfgLevelEditorGuiTopBarButtonWidth = F_Utility_Config_Gui.cfgGuiButtonWidth;
     public const float cfgLevelEditorGuiTopBarSectionGap = 24f;
     public const float cfgLevelEditorGuiTopBarCaptionWidth = 100f;
-    // Inset of a tool icon inside its square button
-    public const float cfgLevelEditorGuiToolIconPadding = 4f;
+    // Inset of a tool icon inside its square button, clear of the button's outline
+    public const float cfgLevelEditorGuiToolIconPadding = F_Utility_Config_Gui.cfgGuiSpacingSmall + F_Utility_Config_Gui.cfgGuiBorderThickness;
     public const float cfgLevelEditorGuiLevelNameWidth = 420f;
     public const float cfgLevelEditorGuiFileMenuWidth = 200f;
-    public const float cfgLevelEditorGuiOptionHeight = 30f;
-    public const float cfgLevelEditorGuiOptionSpacing = 2f;
+    public const float cfgLevelEditorGuiOptionHeight = F_Utility_Config_Gui.cfgGuiOptionHeight;
+    public const float cfgLevelEditorGuiOptionSpacing = F_Utility_Config_Gui.cfgGuiSpacingTiny;
     public const float cfgLevelEditorGuiPickerWidth = 360f;
     public const int cfgLevelEditorGuiPickerColumns = 4;
     public const float cfgLevelEditorGuiPickerCellWidth = 76f;
@@ -110,26 +105,17 @@ public static class F_Utility_Config_LevelEditor
     public const float cfgLevelEditorGuiPickerLabelHeight = 26f;
     // Text drawn over a picker icon (e.g. a point's name), auto-sized between these sizes inside the icon minus the padding fraction
     public const float cfgLevelEditorGuiPickerIconLabelFontSizeMin = 6f;
-    public const float cfgLevelEditorGuiPickerIconLabelFontSizeMax = 14f;
+    public const float cfgLevelEditorGuiPickerIconLabelFontSizeMax = F_Utility_Config_Gui.cfgGuiFontSizeSmall;
     public const float cfgLevelEditorGuiPickerIconLabelPaddingFraction = 0.1f;
     // Picker main tab bar (one button per enumLevelEditorPickerTab value, sharing the picker width)
     public const float cfgLevelEditorGuiPickerTabHeight = 36f;
-    // Dropdowns (e.g. the World tab material): closed height uses cfgLevelEditorGuiOptionHeight; the open list scrolls beyond this height
-    public const float cfgLevelEditorGuiDropdownListMaxHeight = 300f;
-    public const float cfgLevelEditorGuiDropdownArrowWidth = 24f;
-    public const float cfgLevelEditorGuiPickerSpacing = 6f;
-    public const float cfgLevelEditorGuiPickerHeaderHeight = 26f;
-    public const float cfgLevelEditorGuiScrollSensitivity = 30f;
-    // Prefab picker: pixels scrolled per mouse wheel notch, and the width of its scrollbar
+    public const float cfgLevelEditorGuiPickerSpacing = F_Utility_Config_Gui.cfgGuiSpacingMedium;
+    // Prefab picker: pixels scrolled per mouse wheel notch
     public const float cfgLevelEditorGuiPickerScrollSensitivity = 110f;
-    public const float cfgLevelEditorGuiPickerScrollbarWidth = 10f;
-    // How quickly wheel scrolling glides to its target (exponential ease per second); higher is faster
-    public const float cfgLevelEditorGuiScrollSmoothSpeed = 14f;
     public const float cfgLevelEditorGuiDialogWidth = 480f;
     public const float cfgLevelEditorGuiDialogNameHeight = 220f;
     public const float cfgLevelEditorGuiDialogListHeight = 520f;
     public const float cfgLevelEditorGuiDialogTitleHeight = 32f;
-    public const float cfgLevelEditorGuiInputHeight = 40f;
     public const float cfgLevelEditorGuiCursorTextOffsetX = 22f;
     public const float cfgLevelEditorGuiCursorTextOffsetY = -22f;
     public const float cfgLevelEditorGuiCursorTextWidth = 400f;
@@ -160,7 +146,6 @@ public static class F_Utility_Config_LevelEditor
     public const string cfgLevelEditorTextErrorSaveFailed = "The level could not be saved. See the console for details.";
     public const string cfgLevelEditorTextNoLevels = "No levels have been saved yet.";
     public const string cfgLevelEditorTextShapeCaption = "Shape";
-    public const string cfgLevelEditorTextDropdownArrow = "v";
     public const string cfgLevelEditorTextMaterialCaption = "Material";
     public const string cfgLevelEditorTextCategorySeparator = " / ";
     public const int cfgLevelEditorNameCharacterLimit = 64;

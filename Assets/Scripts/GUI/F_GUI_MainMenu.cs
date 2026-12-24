@@ -39,6 +39,7 @@ public class F_GUI_MainMenu : MonoBehaviour
             }
 
             EnumMainMenuAction action = entry.menuAction;
+            F_Utility_Helper_Gui.ApplyOptionColours(entry.menuButton);
             entry.menuButton.onClick.AddListener(() => ExecuteAction(action));
         }
 

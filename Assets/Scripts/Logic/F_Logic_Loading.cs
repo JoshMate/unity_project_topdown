@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 /// <summary>
 /// Loading screen controller. Loads the persistent init scene, then the gameplay scene, then removes the temporary scenes.
@@ -9,7 +8,7 @@ using UnityEngine.UI;
 public class F_Logic_Loading : MonoBehaviour
 {
     [Header("Object Refs")]
-    public RectTransform loadingBarFill;
+    public F_GUI_Bar loadingBar;
 
     [Header("Constants Private")]
     private const float initSceneProgressShare = 0.5f;
@@ -17,7 +16,6 @@ public class F_Logic_Loading : MonoBehaviour
 
     private IEnumerator Start()
     {
-        ApplyBarColours();
         SetProgress(0f);
 
         // Init scene holds the game manager and persistent objects, which mark themselves DontDestroyOnLoad.
@@ -48,33 +46,11 @@ public class F_Logic_Loading : MonoBehaviour
         SceneManager.UnloadSceneAsync(F_Utility_Config_Scenes.loadingSceneName);
     }
 
-    // Applies the central config colours to the loading bar fill and its background (the fill's parent).
-    private void ApplyBarColours()
-    {
-        if (loadingBarFill == null)
-        {
-            return;
-        }
-
-        Image fillImage = loadingBarFill.GetComponent<Image>();
-        if (fillImage != null)
-        {
-            fillImage.color = F_Utility_Config_Colours.cfgColourLoadingBarFill;
-        }
-
-        Image backgroundImage = loadingBarFill.parent != null ? loadingBarFill.parent.GetComponent<Image>() : null;
-        if (backgroundImage != null)
-        {
-            backgroundImage.color = F_Utility_Config_Colours.cfgColourLoadingBarBackground;
-        }
-    }
-
     private void SetProgress(float progress)
     {
-        if (loadingBarFill != null)
+        if (loadingBar != null)
         {
-            // The fill is stretched between its anchors, so the right anchor controls the visible width.
-            loadingBarFill.anchorMax = new Vector2(progress, loadingBarFill.anchorMax.y);
+            loadingBar.SetFill(progress);
         }
     }
 }

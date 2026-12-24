@@ -188,36 +188,21 @@ public class F_PlayerStats : F_Character
     // Update HUD
     private void HUDUpdate()
     {
-        playerRefHudManager.healthBar.barText.text = Math.Ceiling(entStatHealth).ToString();
-        playerRefHudManager.healthBar.barTextMax.text = Math.Ceiling(entStatHealthMax).ToString();
-        playerRefHudManager.healthBar.barSlider.value = entStatHealth;
-        playerRefHudManager.healthBar.barSlider.maxValue = entStatHealthMax;
+        UpdateStatBar(playerRefHudManager.healthBar, entStatHealth, entStatHealthMax);
+        UpdateStatBar(playerRefHudManager.staminaBar, characterStatStamina, characterStatStaminaMax);
+        UpdateStatBar(playerRefHudManager.hungerBar, playerStatHunger, playerStatHungerMax);
+        UpdateStatBar(playerRefHudManager.thirstBar, playerStatThirst, playerStatThirstMax);
+        UpdateStatBar(playerRefHudManager.toxicBar, entStatToxic, entStatToxicMax);
 
-        playerRefHudManager.staminaBar.barText.text = Math.Ceiling(characterStatStamina).ToString();
-        playerRefHudManager.staminaBar.barTextMax.text = Math.Ceiling(characterStatStaminaMax).ToString();
-        playerRefHudManager.staminaBar.barSlider.value = characterStatStamina;
-        playerRefHudManager.staminaBar.barSlider.maxValue = characterStatStaminaMax;
-
-        playerRefHudManager.hungerBar.barText.text = Math.Ceiling(playerStatHunger).ToString();
-        playerRefHudManager.hungerBar.barTextMax.text = Math.Ceiling(playerStatHungerMax).ToString();
-        playerRefHudManager.hungerBar.barSlider.value = playerStatHunger;
-        playerRefHudManager.hungerBar.barSlider.maxValue = playerStatHungerMax;
-
-        playerRefHudManager.thirstBar.barText.text = Math.Ceiling(playerStatThirst).ToString();
-        playerRefHudManager.thirstBar.barTextMax.text = Math.Ceiling(playerStatThirstMax).ToString();
-        playerRefHudManager.thirstBar.barSlider.value = playerStatThirst;
-        playerRefHudManager.thirstBar.barSlider.maxValue = playerStatThirstMax;
-
-        playerRefHudManager.toxicBar.barText.text = Math.Ceiling(entStatToxic).ToString();
-        playerRefHudManager.toxicBar.barTextMax.text = Math.Ceiling(entStatToxicMax).ToString();
-        playerRefHudManager.toxicBar.barSlider.value = entStatToxic;
-        playerRefHudManager.toxicBar.barSlider.maxValue = entStatToxicMax;
-
-        playerRefHudManager.weightBar.barText.text = playerStatWeight.ToString("0.##", CultureInfo.InvariantCulture);
-        playerRefHudManager.weightBar.barTextMax.text = WeightMaxCurrent.ToString("0.##", CultureInfo.InvariantCulture);
-        playerRefHudManager.weightBar.barSlider.maxValue = WeightMaxCurrent;
-        playerRefHudManager.weightBar.barSlider.value = playerStatWeight;
+        playerRefHudManager.weightBar.SetValue(playerStatWeight, WeightMaxCurrent,
+            playerStatWeight.ToString("0.##", CultureInfo.InvariantCulture), WeightMaxCurrent.ToString("0.##", CultureInfo.InvariantCulture));
         playerRefHudManager.weightBar.SetWeightClass(playerStatWeightClass);
+    }
+
+    // Stats are shown rounded up, so a bar never reads zero while some is left
+    private static void UpdateStatBar(F_GUI_HUD_Bar statBar, float value, float valueMax)
+    {
+        statBar.SetValue(value, valueMax, Math.Ceiling(value).ToString(), Math.Ceiling(valueMax).ToString());
     }
 
     // Handle Food and Water Drain

@@ -16,13 +16,10 @@ public class F_GUI_LevelSelect : MonoBehaviour
     private const float levelSelectWidth = 480f;
     private const float levelSelectHeight = 620f;
     private const float levelSelectTitleHeight = 60f;
-    private const float levelSelectTitleFontSize = 36f;
-    private const float levelSelectOptionHeight = 48f;
-    private const float levelSelectOptionFontSize = 22f;
-    private const float levelSelectSpacing = 6f;
-    private const float levelSelectPadding = 12f;
-    private const float levelSelectBorderThickness = 2f;
-    private const float levelSelectScrollSensitivity = 30f;
+    private const float levelSelectOptionHeight = F_Utility_Config_Gui.cfgGuiOptionHeightLarge;
+    private const float levelSelectOptionFontSize = F_Utility_Config_Gui.cfgGuiFontSizeHeading;
+    private const float levelSelectPadding = F_Utility_Config_Gui.cfgGuiSpacingLarge;
+    private static readonly Vector2 levelSelectAnchorCentre = new Vector2(0.5f, 0.5f);
 
     [Header("Privates")]
     private GameObject levelSelectPanel;
@@ -74,28 +71,27 @@ public class F_GUI_LevelSelect : MonoBehaviour
         F_Utility_Helper_Gui.StretchRect(panelRect);
         levelSelectPanel = panelRect.gameObject;
 
-        TMP_Text titleText = F_Utility_Helper_Gui.CreateText("Text_Title", panelRect, levelSelectTitle, levelSelectTitleFontSize, TextAlignmentOptions.Center);
-        F_Utility_Helper_Gui.PlaceRect(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, (levelSelectHeight + levelSelectTitleHeight) * 0.5f), new Vector2(levelSelectWidth, levelSelectTitleHeight));
-        titleText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        TMP_Text titleText = F_Utility_Helper_Gui.CreateText("Text_Title", panelRect, levelSelectTitle, enumGuiTextStyle.Title, TextAlignmentOptions.Center);
+        F_Utility_Helper_Gui.PlaceRect(titleText.rectTransform, levelSelectAnchorCentre, new Vector2(0f, (levelSelectHeight + levelSelectTitleHeight) * 0.5f), new Vector2(levelSelectWidth, levelSelectTitleHeight));
 
-        RectTransform listPanel = F_Utility_Helper_Gui.CreateBorderedPanel("Panel_LevelList", panelRect, levelSelectBorderThickness, out RectTransform listFill);
-        F_Utility_Helper_Gui.PlaceRect(listPanel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(levelSelectWidth, levelSelectHeight));
+        RectTransform listPanel = F_Utility_Helper_Gui.CreateBorderedPanel("Panel_LevelList", panelRect, out RectTransform listContent);
+        F_Utility_Helper_Gui.PlaceRect(listPanel, levelSelectAnchorCentre, Vector2.zero, new Vector2(levelSelectWidth, levelSelectHeight));
 
-        RectTransform scrollRect = F_Utility_Helper_Gui.CreateVerticalScrollView("LevelList_Scroll", listFill, levelSelectPadding, levelSelectSpacing, levelSelectScrollSensitivity, out levelSelectListContent);
+        RectTransform scrollRect = F_Utility_Helper_Gui.CreateVerticalScrollView("LevelList_Scroll", listContent, levelSelectPadding,
+            F_Utility_Config_Gui.cfgGuiSpacingMedium, F_Utility_Config_Gui.cfgGuiScrollSensitivity, out levelSelectListContent);
         F_Utility_Helper_Gui.StretchRect(scrollRect);
         scrollRect.offsetMin = new Vector2(0f, levelSelectOptionHeight + levelSelectPadding * 2f);
 
-        Button backButton = F_Utility_Helper_Gui.CreateOptionButton("Button_Back", listFill, levelSelectBackLabel, levelSelectOptionFontSize,
+        Button backButton = F_Utility_Helper_Gui.CreateButton("Button_Back", listContent, enumGuiFrameStyle.Button, levelSelectBackLabel, levelSelectOptionFontSize,
             () => levelSelectMainMenu.ExecuteAction(EnumMainMenuAction.Back));
-        F_Utility_Helper_Gui.PlaceRect((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, levelSelectPadding),
-            new Vector2(levelSelectWidth - levelSelectPadding * 2f, levelSelectOptionHeight));
+        F_Utility_Helper_Gui.PlaceRectBottomStretch((RectTransform)backButton.transform, levelSelectPadding, levelSelectOptionHeight, levelSelectPadding);
 
         levelSelectPanel.SetActive(false);
     }
 
     private void CreateOption(string optionLabel, UnityEngine.Events.UnityAction onClick)
     {
-        Button optionButton = F_Utility_Helper_Gui.CreateOptionButton("Button_Level", levelSelectListContent, optionLabel, levelSelectOptionFontSize, onClick);
+        Button optionButton = F_Utility_Helper_Gui.CreateButton("Button_Level", levelSelectListContent, enumGuiFrameStyle.Option, optionLabel, levelSelectOptionFontSize, onClick);
         F_Utility_Helper_Gui.SetPreferredHeight(optionButton, levelSelectOptionHeight);
     }
 

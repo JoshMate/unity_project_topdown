@@ -8,21 +8,18 @@ using UnityEngine.UI;
 public class F_GUI_ItemTooltip : MonoBehaviour
 {
     [Header("Constants Private")]
-    private const float tooltipWidth = 360f;
-    private const float contentPadding = 14f;
-    private const float borderThickness = 2f;
-    private const float iconSize = 56f;
-    private const float sectionSpacing = 10f;
-    // Must clear the custom cursor sprite's on-screen radius (~45px at the reference resolution) so the
-    // tooltip never overlaps the cursor, which always renders on top of other Layer_Cursor UI.
-    private const float cursorGap = 52f;
-    private const float screenEdgePadding = 12f;
-    private const float minimumDetailFontSize = 11f;
-    private const float minimumDescriptionFontSize = 11f;
-    private const float buffRowSize = 40f;
-    private const float buffRowSpacing = 6f;
+    private const float contentPadding = F_Utility_Config_Gui.cfgGuiSpacingLarge;
+    private const float sectionSpacing = F_Utility_Config_Gui.cfgGuiSpacingLarge;
+    private const float borderThickness = F_Utility_Config_Gui.cfgGuiBorderThickness;
+    private const float screenEdgePadding = F_Utility_Config_Gui.cfgGuiSpacingLarge;
+    private const float iconSize = F_Utility_Config_Gui.cfgGuiIconSizeMedium;
+    private const float textFontSize = F_Utility_Config_Gui.cfgGuiFontSizeBody;
+    private const float minimumTextFontSize = F_Utility_Config_Gui.cfgGuiFontSizeTiny;
+    private const float buffRowSize = F_Utility_Config_Gui.cfgGuiIconSizeSmall;
+    private const float buffRowSpacing = F_Utility_Config_Gui.cfgGuiSpacingMedium;
     private const string buffRowNamePrefix = "Tooltip_Buff_";
     private const string buffRowTextSuffix = "_Text";
+    private const string buffSeparatorName = "Tooltip_BuffSeparator";
     private static readonly Vector2 anchorTopLeft = new Vector2(0f, 1f);
 
     [Header("Tooltip References")]
@@ -39,9 +36,7 @@ public class F_GUI_ItemTooltip : MonoBehaviour
 
     [Header("Privates")]
     private bool hasDisplayedContent;
-    private float defaultDescriptionFontSize;
-    private float defaultDetailsFontSize;
-    private float currentTooltipWidth = tooltipWidth;
+    private float currentTooltipWidth = F_Utility_Config_Gui.cfgGuiTooltipWidth;
     // Buff rows are created on demand and reused; each text is a child of its icon
     private readonly List<F_GUI_BuffIcon> buffRowIcons = new List<F_GUI_BuffIcon>();
     private readonly List<TMP_Text> buffRowTexts = new List<TMP_Text>();
@@ -51,30 +46,10 @@ public class F_GUI_ItemTooltip : MonoBehaviour
 
     private void Awake()
     {
-        if (tooltipRect == null)
-        {
-            tooltipRect = GetComponent<RectTransform>();
-        }
-
-        if (tooltipCanvasGroup == null)
-        {
-            tooltipCanvasGroup = GetComponent<CanvasGroup>();
-        }
-
-        if (tooltipCanvas == null)
-        {
-            tooltipCanvas = GetComponentInParent<Canvas>();
-        }
-
-        if (itemDescriptionText != null)
-        {
-            defaultDescriptionFontSize = itemDescriptionText.fontSize;
-        }
-
-        if (itemDetailsText != null)
-        {
-            defaultDetailsFontSize = itemDetailsText.fontSize;
-        }
+        F_Utility_Helper_Gui.ApplyTextStyle(itemNameText, enumGuiTextStyle.Heading);
+        F_Utility_Helper_Gui.ApplyTextStyle(itemDescriptionText, enumGuiTextStyle.BodyMuted);
+        F_Utility_Helper_Gui.ApplyTextStyle(itemDetailsText, enumGuiTextStyle.Body);
+        separatorRect.GetComponent<Image>().color = F_Utility_Config_Gui.cfgGuiColourSeparator;
 
         Hide();
     }
@@ -109,17 +84,8 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     private void ShowContent(string title, string description, Sprite icon, IReadOnlyList<F_ItemTooltipDetail> details,
         IReadOnlyList<F_Buff_Change> buffChanges, Vector2 pointerScreenPosition)
     {
-        if (tooltipCanvas == null || tooltipRect == null || tooltipCanvasGroup == null)
-        {
-            Hide();
-            return;
-        }
-
         RefreshContent(title ?? string.Empty, description ?? string.Empty, icon, details, buffChanges);
-
-        tooltipCanvasGroup.alpha = 1f;
-        tooltipCanvasGroup.interactable = false;
-        tooltipCanvasGroup.blocksRaycasts = false;
+        SetVisible(true);
         PositionBesidePointer(pointerScreenPosition);
     }
 
@@ -127,12 +93,15 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     public void Hide()
     {
         hasDisplayedContent = false;
-        if (tooltipCanvasGroup != null)
-        {
-            tooltipCanvasGroup.alpha = 0f;
-            tooltipCanvasGroup.interactable = false;
-            tooltipCanvasGroup.blocksRaycasts = false;
-        }
+        SetVisible(false);
+    }
+
+    // The tooltip never blocks the pointer, even while shown
+    private void SetVisible(bool isVisible)
+    {
+        tooltipCanvasGroup.alpha = isVisible ? 1f : 0f;
+        tooltipCanvasGroup.interactable = false;
+        tooltipCanvasGroup.blocksRaycasts = false;
     }
 
     // Only redoes the layout when something shown has changed
@@ -161,8 +130,6 @@ public class F_GUI_ItemTooltip : MonoBehaviour
         hasDisplayedContent = true;
         itemNameText.text = title;
         itemDescriptionText.text = description;
-        itemDescriptionText.fontSize = defaultDescriptionFontSize;
-        itemDetailsText.fontSize = defaultDetailsFontSize;
         itemIconImage.sprite = icon;
         itemIconImage.enabled = icon != null;
         itemDetailsText.text = detailsText;
@@ -203,37 +170,77 @@ public class F_GUI_ItemTooltip : MonoBehaviour
         }
     }
 
-    // Copies the look of the existing separator and details text, so the section follows the tooltip's style
     private void CreateBuffRow()
     {
         if (buffSeparatorRect == null)
         {
-            buffSeparatorRect = Instantiate(separatorRect, separatorRect.parent);
+            buffSeparatorRect = F_Utility_Helper_Gui.CreateSeparator(buffSeparatorName, tooltipRect);
         }
 
         string rowName = buffRowNamePrefix + buffRowIcons.Count;
-        RectTransform iconRect = F_Utility_Helper_Gui.CreateRect(rowName, itemDetailsRect.parent);
+        RectTransform iconRect = F_Utility_Helper_Gui.CreateRect(rowName, tooltipRect);
         buffRowIcons.Add(iconRect.gameObject.AddComponent<F_GUI_BuffIcon>());
-
-        TextMeshProUGUI rowText = F_Utility_Helper_Gui.CreateText(rowName + buffRowTextSuffix, iconRect, string.Empty, defaultDetailsFontSize, TextAlignmentOptions.Left);
-        rowText.font = itemDetailsText.font;
-        rowText.color = itemDetailsText.color;
-        buffRowTexts.Add(rowText);
+        buffRowTexts.Add(F_Utility_Helper_Gui.CreateText(rowName + buffRowTextSuffix, iconRect, string.Empty, enumGuiTextStyle.Body, TextAlignmentOptions.Left));
     }
 
-    // Places the buff section below the details and returns where the tooltip's content ends
-    private float LayoutBuffRows(float contentBottom, float contentWidth)
+    private void LayoutTooltipContent()
+    {
+        Rect canvasBounds = ((RectTransform)tooltipCanvas.transform).rect;
+        currentTooltipWidth = GetTooltipWidth(canvasBounds);
+        itemDescriptionText.fontSize = textFontSize;
+        itemDetailsText.fontSize = textFontSize;
+
+        float tooltipHeight = LayoutSections();
+        float maximumHeight = GetMaximumHeight(canvasBounds);
+        if (tooltipHeight > maximumHeight)
+        {
+            float fittedFontSize = Mathf.Max(minimumTextFontSize, textFontSize * maximumHeight / tooltipHeight);
+            itemDescriptionText.fontSize = fittedFontSize;
+            itemDetailsText.fontSize = fittedFontSize;
+            tooltipHeight = LayoutSections();
+        }
+
+        tooltipRect.sizeDelta = new Vector2(currentTooltipWidth, tooltipHeight);
+    }
+
+    // Stacks the header, description, details and buff rows, and returns the height they need
+    private float LayoutSections()
+    {
+        float contentWidth = Mathf.Max(1f, currentTooltipWidth - contentPadding * 2f);
+        float nameLeft = iconSize + sectionSpacing;
+        F_Utility_Helper_Gui.PlaceRect(itemIconImage.rectTransform, anchorTopLeft, new Vector2(contentPadding, -contentPadding), Vector2.one * iconSize);
+        F_Utility_Helper_Gui.PlaceRect(itemNameText.rectTransform, anchorTopLeft, new Vector2(contentPadding + nameLeft, -contentPadding),
+            new Vector2(contentWidth - nameLeft, iconSize));
+
+        float sectionTop = contentPadding + iconSize + sectionSpacing;
+        sectionTop = LayoutText(itemDescriptionText, itemDescriptionRect, sectionTop, contentWidth) + sectionSpacing;
+        sectionTop = LayoutSeparator(separatorRect, sectionTop, contentWidth);
+        sectionTop = LayoutText(itemDetailsText, itemDetailsRect, sectionTop, contentWidth);
+        return LayoutBuffRows(sectionTop, contentWidth) + contentPadding;
+    }
+
+    // Each layout method places its section at the given distance from the top and returns where the next one starts
+    private static float LayoutText(TMP_Text text, RectTransform textRect, float top, float contentWidth)
+    {
+        float textHeight = string.IsNullOrEmpty(text.text) ? 0f : Mathf.Ceil(text.GetPreferredValues(text.text, contentWidth, Mathf.Infinity).y);
+        F_Utility_Helper_Gui.PlaceRect(textRect, anchorTopLeft, new Vector2(contentPadding, -top), new Vector2(contentWidth, textHeight));
+        return top + textHeight;
+    }
+
+    private static float LayoutSeparator(RectTransform separator, float top, float contentWidth)
+    {
+        F_Utility_Helper_Gui.PlaceRect(separator, anchorTopLeft, new Vector2(contentPadding, -top), new Vector2(contentWidth, borderThickness));
+        return top + borderThickness + sectionSpacing;
+    }
+
+    private float LayoutBuffRows(float top, float contentWidth)
     {
         if (displayedBuffRowCount == 0)
         {
-            return contentBottom;
+            return top;
         }
 
-        float separatorTop = contentBottom + sectionSpacing;
-        buffSeparatorRect.anchoredPosition = new Vector2(contentPadding, -separatorTop);
-        buffSeparatorRect.sizeDelta = new Vector2(contentWidth, borderThickness);
-
-        float rowsTop = separatorTop + sectionSpacing;
+        float rowsTop = LayoutSeparator(buffSeparatorRect, top + sectionSpacing, contentWidth);
         float textLeft = buffRowSize + sectionSpacing;
         for (int rowIndex = 0; rowIndex < displayedBuffRowCount; rowIndex++)
         {
@@ -247,95 +254,25 @@ public class F_GUI_ItemTooltip : MonoBehaviour
         return rowsTop + displayedBuffRowCount * (buffRowSize + buffRowSpacing) - buffRowSpacing;
     }
 
-    private void LayoutTooltipContent()
+    private static float GetTooltipWidth(Rect canvasBounds)
     {
-        RectTransform canvasRect = tooltipCanvas.GetComponent<RectTransform>();
-        currentTooltipWidth = Mathf.Max(1f, Mathf.Min(tooltipWidth, canvasRect.rect.width - screenEdgePadding * 2f));
-        itemDescriptionText.fontSize = defaultDescriptionFontSize;
-        itemDetailsText.fontSize = defaultDetailsFontSize;
-        float contentWidth = Mathf.Max(1f, currentTooltipWidth - contentPadding * 2f);
-        float descriptionTop = contentPadding + iconSize + sectionSpacing;
-        itemDescriptionRect.anchoredPosition = new Vector2(contentPadding, -descriptionTop);
-        itemDescriptionRect.sizeDelta = new Vector2(contentWidth, 0f);
-        itemDescriptionText.ForceMeshUpdate();
-        float descriptionHeight = GetPreferredHeight(itemDescriptionText, contentWidth);
-        itemDescriptionRect.sizeDelta = new Vector2(contentWidth, descriptionHeight);
-
-        float detailsTop = descriptionTop + descriptionHeight + sectionSpacing;
-        separatorRect.anchoredPosition = new Vector2(contentPadding, -detailsTop);
-        separatorRect.sizeDelta = new Vector2(contentWidth, borderThickness);
-
-        float detailTextTop = detailsTop + sectionSpacing;
-        itemDetailsRect.anchoredPosition = new Vector2(contentPadding, -detailTextTop);
-        itemDetailsRect.sizeDelta = new Vector2(contentWidth, 0f);
-        itemDetailsText.ForceMeshUpdate();
-        float detailsHeight = GetPreferredHeight(itemDetailsText, contentWidth);
-        itemDetailsRect.sizeDelta = new Vector2(contentWidth, detailsHeight);
-
-        float tooltipHeight = LayoutBuffRows(detailTextTop + detailsHeight, contentWidth) + contentPadding;
-        float maximumHeight = Mathf.Max(1f, canvasRect.rect.height - screenEdgePadding * 2f);
-        if (tooltipHeight > maximumHeight)
-        {
-            float heightScale = maximumHeight / tooltipHeight;
-            itemDescriptionText.fontSize = Mathf.Max(minimumDescriptionFontSize, itemDescriptionText.fontSize * heightScale);
-            itemDetailsText.fontSize = Mathf.Max(minimumDetailFontSize, itemDetailsText.fontSize * heightScale);
-
-            itemDescriptionText.ForceMeshUpdate();
-            descriptionHeight = GetPreferredHeight(itemDescriptionText, contentWidth);
-            itemDescriptionRect.sizeDelta = new Vector2(contentWidth, descriptionHeight);
-
-            detailsTop = descriptionTop + descriptionHeight + sectionSpacing;
-            separatorRect.anchoredPosition = new Vector2(contentPadding, -detailsTop);
-            detailTextTop = detailsTop + sectionSpacing;
-            itemDetailsRect.anchoredPosition = new Vector2(contentPadding, -detailTextTop);
-            itemDetailsText.ForceMeshUpdate();
-            detailsHeight = GetPreferredHeight(itemDetailsText, contentWidth);
-            itemDetailsRect.sizeDelta = new Vector2(contentWidth, detailsHeight);
-            tooltipHeight = LayoutBuffRows(detailTextTop + detailsHeight, contentWidth) + contentPadding;
-        }
-
-        tooltipRect.sizeDelta = new Vector2(currentTooltipWidth, tooltipHeight);
+        return Mathf.Max(1f, Mathf.Min(F_Utility_Config_Gui.cfgGuiTooltipWidth, canvasBounds.width - screenEdgePadding * 2f));
     }
 
-    private static float GetPreferredHeight(TMP_Text text, float width)
+    private static float GetMaximumHeight(Rect canvasBounds)
     {
-        if (string.IsNullOrEmpty(text.text))
-        {
-            return 0f;
-        }
-
-        return Mathf.Ceil(text.GetPreferredValues(text.text, width, Mathf.Infinity).y);
+        return Mathf.Max(1f, canvasBounds.height - screenEdgePadding * 2f);
     }
 
     private void PositionBesidePointer(Vector2 pointerScreenPosition)
     {
-        RectTransform canvasRect = tooltipCanvas.GetComponent<RectTransform>();
-        float availableWidth = canvasRect.rect.width - screenEdgePadding * 2f;
-        float maximumHeight = canvasRect.rect.height - screenEdgePadding * 2f;
-        if (Mathf.Abs(currentTooltipWidth - Mathf.Min(tooltipWidth, availableWidth)) > 0.5f || tooltipRect.rect.height > maximumHeight)
+        // Lays out again if the screen was resized while the tooltip was open
+        Rect canvasBounds = ((RectTransform)tooltipCanvas.transform).rect;
+        if (Mathf.Abs(currentTooltipWidth - GetTooltipWidth(canvasBounds)) > 0.5f || tooltipRect.rect.height > GetMaximumHeight(canvasBounds))
         {
             LayoutTooltipContent();
         }
 
-        Camera eventCamera = tooltipCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : tooltipCanvas.worldCamera;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, pointerScreenPosition, eventCamera, out Vector2 pointerLocalPosition))
-        {
-            return;
-        }
-
-        Rect canvasBounds = canvasRect.rect;
-        float pointerX = pointerLocalPosition.x - canvasBounds.xMin;
-        float pointerFromTop = canvasBounds.yMax - pointerLocalPosition.y;
-        float tooltipHeight = tooltipRect.rect.height;
-        float tooltipX = pointerX + cursorGap;
-
-        if (tooltipX + currentTooltipWidth > canvasBounds.width - screenEdgePadding)
-        {
-            tooltipX = pointerX - cursorGap - currentTooltipWidth;
-        }
-
-        tooltipX = Mathf.Clamp(tooltipX, screenEdgePadding, canvasBounds.width - currentTooltipWidth - screenEdgePadding);
-        float tooltipTop = Mathf.Clamp(pointerFromTop - cursorGap, screenEdgePadding, canvasBounds.height - tooltipHeight - screenEdgePadding);
-        tooltipRect.anchoredPosition = new Vector2(tooltipX, -tooltipTop);
+        F_Utility_Helper_Gui.PlacePopupBesidePointer(tooltipRect, tooltipCanvas, pointerScreenPosition, F_Utility_Config_Gui.cfgGuiTooltipCursorGap);
     }
 }

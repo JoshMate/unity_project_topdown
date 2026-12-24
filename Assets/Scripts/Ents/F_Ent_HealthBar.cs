@@ -1,145 +1,86 @@
 using UnityEngine;
 
 /// <summary>
-/// Small health bar with a black background drawn just above an ent while it is damaged.
-/// Added automatically by F_Ent; all values come from F_Utility_Config_Damage.
+/// Small health bar drawn over an ent while it is damaged, using the shared F_GUI_Bar on a world-space canvas.
+/// Added automatically by F_Ent; size, thresholds and fill colours come from F_Utility_Config_Damage and the rest of the look from F_Utility_Config_Gui.
 /// </summary>
 [RequireComponent(typeof(F_Ent))]
 public class F_Ent_HealthBar : MonoBehaviour
 {
     [Header("Constants Private")]
-    private const string healthBarObjectName = "HealthBar_Fill";
-    private const string healthBarBackgroundObjectName = "HealthBar_Background";
+    private const string healthBarCanvasName = "HealthBar_Canvas";
+    private const string healthBarObjectName = "HealthBar_Bar";
     private const float healthBarFullFraction = 1f;
-    private const int whiteTexturePixelSize = 1;
-    private const float whiteSpritePixelsPerUnit = 1f;
-    private const float healthBarHalf = 0.5f;
+    private const enumGuiFrameStyle healthBarStyle = enumGuiFrameStyle.BarSmall;
 
     [Header("Privates")]
     private F_Ent healthBarEnt;
-    private Transform healthBarTransform;
-    private SpriteRenderer healthBarRenderer;
-    private Transform healthBarBackgroundTransform;
-    private SpriteRenderer healthBarBackgroundRenderer;
-    private static Sprite whiteSprite;
+    private Canvas healthBarCanvas;
+    private F_GUI_Bar healthBar;
 
     private void Awake()
     {
         healthBarEnt = GetComponent<F_Ent>();
-        CreateBar();
     }
 
     private void LateUpdate()
     {
-        EnsureBarExists();
-
         float fraction = healthBarEnt.entStatHealthMax > 0f
             ? Mathf.Clamp01(healthBarEnt.entStatHealth / healthBarEnt.entStatHealthMax)
             : 0f;
 
-        bool visible = !healthBarEnt.IsDead && fraction < healthBarFullFraction;
-        if (healthBarRenderer.enabled != visible)
+        if (healthBarEnt.IsDead || fraction >= healthBarFullFraction)
         {
-            healthBarRenderer.enabled = visible;
-            healthBarBackgroundRenderer.enabled = visible;
-        }
-
-        if (!visible)
-        {
+            if (healthBarCanvas != null)
+            {
+                healthBarCanvas.enabled = false;
+            }
             return;
         }
 
-        Bounds bounds = F_Utility_Helper_Damage.GetEntBounds(healthBarEnt);
-        F_Utility_Helper_Damage.GetEntSorting(healthBarEnt, out int sortingLayerId, out int sortingOrder);
-
-        // The bar is anchored at its left edge, centred on the ent's sprite and never rotates with it
-        float barWidth = F_Utility_Config_Damage.cfgHealthBarWidth;
-        healthBarTransform.rotation = Quaternion.identity;
-        healthBarTransform.position = new Vector3(
-            bounds.center.x - barWidth * healthBarHalf,
-            bounds.center.y,
-            healthBarEnt.transform.position.z);
-        healthBarTransform.localScale = new Vector3(
-            barWidth * fraction / whiteSpritePixelsPerUnit,
-            F_Utility_Config_Damage.cfgHealthBarHeight,
-            1f);
-
-        healthBarBackgroundTransform.rotation = Quaternion.identity;
-        healthBarBackgroundTransform.position = healthBarTransform.position;
-        healthBarBackgroundTransform.localScale = new Vector3(
-            barWidth / whiteSpritePixelsPerUnit,
-            F_Utility_Config_Damage.cfgHealthBarHeight,
-            1f);
-        healthBarBackgroundRenderer.color = F_Utility_Config_Damage.cfgHealthBarColourBackground;
-        healthBarBackgroundRenderer.sortingLayerID = sortingLayerId;
-        healthBarBackgroundRenderer.sortingOrder = sortingOrder + F_Utility_Config_Damage.cfgHealthBarBackgroundSortingOrderOffset;
-
-        healthBarRenderer.color = GetBarColour(fraction);
-        healthBarRenderer.sortingLayerID = sortingLayerId;
-        healthBarRenderer.sortingOrder = sortingOrder + F_Utility_Config_Damage.cfgHealthBarSortingOrderOffset;
-    }
-
-    // Builds the fill sprite as an unparented object so the ent's rotation and scale never distort it
-    private void CreateBar()
-    {
-        CreateBarPart(healthBarObjectName, out healthBarTransform, out healthBarRenderer);
-        CreateBarPart(healthBarBackgroundObjectName, out healthBarBackgroundTransform, out healthBarBackgroundRenderer);
-    }
-
-    // Creates one disabled white sprite object for the bar
-    private void CreateBarPart(string partName, out Transform partTransform, out SpriteRenderer partRenderer)
-    {
-        GameObject partObject = new GameObject($"{partName}_{name}");
-        partTransform = partObject.transform;
-        partRenderer = partObject.AddComponent<SpriteRenderer>();
-        partRenderer.sprite = GetWhiteSprite();
-        partRenderer.enabled = false;
-    }
-
-    // Bar objects are unparented, so a scene unload can destroy them while a persistent ent lives on
-    private void EnsureBarExists()
-    {
-        if (healthBarRenderer == null || healthBarBackgroundRenderer == null)
+        // Built when first needed, and again if a scene unload destroyed it while a persistent ent lives on
+        if (healthBarCanvas == null)
         {
-            DestroyBar();
             CreateBar();
         }
+
+        healthBar.SetFill(fraction);
+        healthBar.SetFillColour(GetBarColour(fraction));
+
+        // Centred on the ent's sprite; the bar never rotates with it
+        Vector3 centre = F_Utility_Helper_Damage.GetEntBounds(healthBarEnt).center;
+        healthBarCanvas.transform.position = new Vector3(centre.x, centre.y, healthBarEnt.transform.position.z);
+
+        F_Utility_Helper_Damage.GetEntSorting(healthBarEnt, out int sortingLayerId, out int sortingOrder);
+        healthBarCanvas.sortingLayerID = sortingLayerId;
+        healthBarCanvas.sortingOrder = sortingOrder + F_Utility_Config_Damage.cfgHealthBarSortingOrderOffset;
+        healthBarCanvas.enabled = true;
     }
 
-    private void DestroyBar()
+    // Builds the bar unparented so the ent's rotation and scale never distort it
+    private void CreateBar()
     {
-        if (healthBarBackgroundTransform != null)
-        {
-            Destroy(healthBarBackgroundTransform.gameObject);
-        }
+        healthBarCanvas = new GameObject($"{healthBarCanvasName}_{name}").AddComponent<Canvas>();
+        healthBarCanvas.renderMode = RenderMode.WorldSpace;
 
-        if (healthBarTransform != null)
-        {
-            Destroy(healthBarTransform.gameObject);
-        }
+        // Scaled so the style's outline is exactly the configured world thickness
+        float outlineThickness = F_Utility_Helper_Gui.GetFrameBorderThickness(healthBarStyle);
+        float worldUnitsPerGuiUnit = F_Utility_Config_Damage.cfgHealthBarOutlineThickness / outlineThickness;
+        Vector2 barSize = new Vector2(F_Utility_Config_Damage.cfgHealthBarWidth, F_Utility_Config_Damage.cfgHealthBarHeight);
+        RectTransform canvasRect = (RectTransform)healthBarCanvas.transform;
+        canvasRect.localScale = Vector3.one * worldUnitsPerGuiUnit;
+        canvasRect.sizeDelta = barSize / worldUnitsPerGuiUnit + Vector2.one * (outlineThickness * 2f);
+
+        healthBar = F_Utility_Helper_Gui.CreateBar(healthBarObjectName, canvasRect, healthBarStyle);
+        F_Utility_Helper_Gui.StretchRect((RectTransform)healthBar.transform);
     }
 
     private void OnDestroy()
     {
-        DestroyBar();
-    }
-
-    // Left-pivoted white 1x1 sprite shared by every bar
-    private static Sprite GetWhiteSprite()
-    {
-        if (whiteSprite == null)
+        if (healthBarCanvas != null)
         {
-            Texture2D texture = new Texture2D(whiteTexturePixelSize, whiteTexturePixelSize);
-            texture.SetPixel(0, 0, Color.white);
-            texture.Apply();
-            whiteSprite = Sprite.Create(
-                texture,
-                new Rect(0, 0, whiteTexturePixelSize, whiteTexturePixelSize),
-                new Vector2(0f, healthBarHalf),
-                whiteSpritePixelsPerUnit);
+            Destroy(healthBarCanvas.gameObject);
         }
-
-        return whiteSprite;
     }
 
     // Picks the colour of the highest threshold the fraction reaches: green, yellow, orange then red

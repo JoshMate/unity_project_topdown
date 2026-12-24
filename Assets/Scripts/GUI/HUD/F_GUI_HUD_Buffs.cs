@@ -7,9 +7,9 @@ public class F_GUI_HUD_Buffs : MonoBehaviour
 {
     [Header("Constants Private")]
     private const int buffsColumnCount = 6;
-    private const float buffsSquareSpacing = 6f;
-    // Gap between the health bars and the grid, and from the left edge of the bars
-    private const float buffsPadding = 8f;
+    private const float buffsSquareSpacing = F_Utility_Config_Gui.cfgGuiSpacingMedium;
+    // Gap between the health bars and the grid
+    private const float buffsPadding = F_Utility_Config_Gui.cfgGuiSpacingMedium;
     private const string buffsSquareNamePrefix = "HUD_Buff_";
 
     [Header("Object Refs")]
@@ -21,10 +21,11 @@ public class F_GUI_HUD_Buffs : MonoBehaviour
     private readonly List<F_GUI_HUD_Buff_Square> buffsSquares = new List<F_GUI_HUD_Buff_Square>();
     private Canvas buffsCanvas;
 
-    private void Awake()
+    // In Start because F_GUI_HUD_Manager lays out the health bars in Awake
+    private void Start()
     {
         buffsCanvas = GetComponentInParent<Canvas>();
-        Vector2 gridPosition = new Vector2(buffsPadding, buffsPadding);
+        Vector2 gridPosition = new Vector2(0f, buffsPadding);
         if (buffsHealthBarsRect != null)
         {
             gridPosition += buffsHealthBarsRect.anchoredPosition + new Vector2(0f, buffsHealthBarsRect.rect.height);

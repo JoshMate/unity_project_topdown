@@ -7,24 +7,21 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
 {
     [Header("Constants Private")]
     private const int firstHotkeySlotIndex = 1;
-    private const float hotkeyLabelOffset = 4f;
     private const float hotkeyLabelWidth = 28f;
     private const float hotkeyLabelHeight = 22f;
-    private const float minimumHotkeyFontSize = 8f;
-    private const float durabilityBarHeight = 6f;
-    private const float durabilityBarPadding = 4f;
-    private const float mirrorHotkeyLabelGap = 2f;
+    private const float slotContentPadding = F_Utility_Config_Gui.cfgGuiSpacingSmall;
+    private const float mirrorHotkeyLabelGap = F_Utility_Config_Gui.cfgGuiSpacingTiny;
 
     [Header("Object Refs")]
     public F_Item slotItemObj;
     public F_Logic_Cursor cursorObj;
-    public Image slotDrawBackGroundObj;
-    public Image slotDrawBorderObj;
+    public F_GUI_Frame slotDrawFrameObj;
     public Image slotDrawItemObj;
     public TMP_Text slotItemCountText;
 
     [Header("Art")]
     public Sprite slotIconLocked;
+    // Shown while the slot is empty; leave blank for a plain slot
     public Sprite slotIconPlaceHolder;
     public Sprite slotBrokenSprite;
 
@@ -342,10 +339,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
             slotCanvasGroup.blocksRaycasts = canInteract;
         }
 
-        if (slotDrawBorderObj != null)
-        {
-            slotDrawBorderObj.enabled = !isSlotLocked;
-        }
+        slotDrawFrameObj.SetBorderVisible(!isSlotLocked);
     }
 
     private void OnDisable()
@@ -364,6 +358,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
         ApplySlotLockState();
 
         CreateDurabilityGui();
+        ApplySlotTextStyle(slotItemCountText);
 
         if (HasHotkeyBinding() && slotHotkeyText == null)
         {
@@ -378,37 +373,20 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
 
     private void CreateSlotHotkeyHint()
     {
-        GameObject keyHintObject = new GameObject(
-            "Slot_KeyHint",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(TextMeshProUGUI));
-        keyHintObject.transform.SetParent(transform, false);
-        keyHintObject.transform.SetAsLastSibling();
+        slotHotkeyText = F_Utility_Helper_Gui.CreateText("Slot_KeyHint", transform, string.Empty, enumGuiTextStyle.Body, TextAlignmentOptions.BottomLeft);
+        F_Utility_Helper_Gui.PlaceRect(slotHotkeyText.rectTransform, Vector2.zero, Vector2.one * slotContentPadding, new Vector2(hotkeyLabelWidth, hotkeyLabelHeight));
+        ApplySlotTextStyle(slotHotkeyText);
+    }
 
-        RectTransform keyHintRect = keyHintObject.GetComponent<RectTransform>();
-        keyHintRect.anchorMin = Vector2.zero;
-        keyHintRect.anchorMax = Vector2.zero;
-        keyHintRect.anchoredPosition = new Vector2(hotkeyLabelOffset, hotkeyLabelOffset);
-        keyHintRect.sizeDelta = new Vector2(hotkeyLabelWidth, hotkeyLabelHeight);
-        keyHintRect.pivot = Vector2.zero;
-
-        slotHotkeyText = keyHintObject.GetComponent<TMP_Text>();
-        slotHotkeyText.text = string.Empty;
-        slotHotkeyText.alignment = TextAlignmentOptions.BottomLeft;
-        slotHotkeyText.raycastTarget = false;
-        slotHotkeyText.enableAutoSizing = true;
-        slotHotkeyText.fontSizeMin = minimumHotkeyFontSize;
-
-        if (slotItemCountText != null)
-        {
-            slotHotkeyText.font = slotItemCountText.font;
-            slotHotkeyText.fontSharedMaterial = slotItemCountText.fontSharedMaterial;
-            slotHotkeyText.color = slotItemCountText.color;
-            slotHotkeyText.fontStyle = slotItemCountText.fontStyle;
-            slotHotkeyText.fontSize = slotItemCountText.fontSize;
-            slotHotkeyText.fontSizeMax = slotItemCountText.fontSize;
-        }
+    // Small bold text that shrinks to fit its corner of the slot
+    private static void ApplySlotTextStyle(TMP_Text slotText)
+    {
+        F_Utility_Helper_Gui.ApplyTextStyle(slotText, enumGuiTextStyle.Body);
+        slotText.fontStyle = FontStyles.Bold;
+        slotText.overflowMode = TextOverflowModes.Overflow;
+        slotText.enableAutoSizing = true;
+        slotText.fontSizeMin = F_Utility_Config_Gui.cfgGuiFontSizeMin;
+        slotText.fontSizeMax = F_Utility_Config_Gui.cfgGuiFontSizeBody;
     }
 
     private void DrawSlotIcon()
@@ -423,6 +401,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
             : slotItemObj != null ? slotItemObj.ItemSprite : slotIconPlaceHolder;
 
         slotDrawItemObj.sprite = slotIconToDraw;
+        slotDrawItemObj.enabled = slotIconToDraw != null;
         slotDrawItemObj.preserveAspect = true;
         slotDrawItemObj.rectTransform.localScale = Vector3.one;
     }
@@ -432,12 +411,12 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     {
         if (isSlotHovered)
         {
-            return F_Utility_Config_Colours.cfgColourInventorySlotBorderHovered;
+            return F_Utility_Config_Gui.cfgGuiColourSlotBorderHovered;
         }
 
         return CanAcceptCursorHeldItem()
-            ? F_Utility_Config_Colours.cfgColourInventorySlotBorderCompatible
-            : F_Utility_Config_Colours.cfgColourInventorySlotBorderDefault;
+            ? F_Utility_Config_Gui.cfgGuiColourSlotBorderCompatible
+            : F_Utility_Config_Gui.cfgGuiColourSlotBorderDefault;
     }
 
     /// <summary>Returns true when this is an equipment slot that accepts the item currently held on the cursor.</summary>
@@ -484,32 +463,16 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     {
         if (durabilityBrokenOverlay == null)
         {
-            GameObject overlayObject = new GameObject(
-                "Slot_BrokenOverlay",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image));
-            overlayObject.transform.SetParent(transform, false);
-
-            RectTransform overlayRect = overlayObject.GetComponent<RectTransform>();
-            F_Utility_Helper_Gui.AnchorRectToSpriteArea(overlayRect, slotBrokenSprite);
-
-            durabilityBrokenOverlay = overlayObject.GetComponent<Image>();
-            durabilityBrokenOverlay.sprite = slotBrokenSprite;
-            durabilityBrokenOverlay.preserveAspect = false;
-            durabilityBrokenOverlay.raycastTarget = false;
+            durabilityBrokenOverlay = F_Utility_Helper_Gui.CreateIcon("Slot_BrokenOverlay", transform, slotBrokenSprite);
+            F_Utility_Helper_Gui.AnchorRectToSpriteArea(durabilityBrokenOverlay.rectTransform, slotBrokenSprite);
             durabilityBrokenOverlay.enabled = false;
         }
 
         if (durabilityBar == null)
         {
             durabilityBar = F_GUI_Durability_Bar.Create("Slot_DurabilityBar", transform);
-            RectTransform barRect = durabilityBar.GetComponent<RectTransform>();
-            barRect.anchorMin = Vector2.zero;
-            barRect.anchorMax = new Vector2(1f, 0f);
-            barRect.pivot = new Vector2(0.5f, 0f);
-            barRect.offsetMin = new Vector2(durabilityBarPadding, durabilityBarPadding);
-            barRect.offsetMax = new Vector2(-durabilityBarPadding, durabilityBarPadding + durabilityBarHeight);
+            F_Utility_Helper_Gui.PlaceRectBottomStretch((RectTransform)durabilityBar.transform, slotContentPadding,
+                F_Utility_Config_Gui.cfgGuiBarHeightSmall, slotContentPadding);
             durabilityBar.Hide();
         }
 
@@ -539,10 +502,7 @@ public class F_GUI_Inventory_Slot : MonoBehaviour, IPointerClickHandler, IPointe
     {
         SyncFromMirrorSource();
         ApplySlotLockState();
-        if (slotDrawBorderObj != null && !isSlotLocked)
-        {
-            slotDrawBorderObj.color = GetSlotBorderColour();
-        }
+        slotDrawFrameObj.SetBorderColour(GetSlotBorderColour());
 
         DrawSlotIcon();
         UpdateSlotHotkeyHint();

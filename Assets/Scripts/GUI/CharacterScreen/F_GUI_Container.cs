@@ -15,47 +15,26 @@ public class F_GUI_Container : MonoBehaviour
     private const string containerGuiSlotNamePrefix = "Inventory_Slot_Container_";
     private const string containerGuiSizeTextName = "Text_Container_Size";
     private const string containerGuiWeightTextName = "Text_Container_Weight";
-    private const string containerGuiSlotPaddingName = "Container_HeaderSlotPadding";
+    private const string containerGuiHeaderPaddingName = "Container_HeaderPadding";
     private const string containerGuiTakeAllButtonName = "Button_Container_TakeAll";
-    private const string containerGuiTakeAllPaddingName = "Container_TakeAllBottomPadding";
+    private const string containerGuiTakeAllPaddingName = "Container_TakeAllPadding";
     private const string containerGuiSizeFormat = "Size: {0}";
     private const string containerGuiWeightFormat = "Weight: {0:0.##}";
     private const string containerGuiSizeInfiniteLabel = "Infinite";
     private const string containerGuiTakeAllLabel = "Take All";
-    private const float containerGuiBorderThickness = 2f;
-    private const float containerGuiInfoFontSize = 18f;
-    private const float containerGuiInfoHeight = 24f;
-    private const float containerGuiHeaderSlotPadding = 14f;
-    private const float containerGuiTakeAllVerticalPadding = 14f;
-    private const float containerGuiTakeAllButtonWidth = 140f;
-    private const float containerGuiTakeAllButtonHeight = 32f;
-    private const float containerGuiButtonHorizontalPadding = 8f;
-
-    private static readonly Color containerGuiButtonHighlightColour = new Color(
-        F_Utility_Config_Colours.cfgColourGuiOptionHighlightMultiplier,
-        F_Utility_Config_Colours.cfgColourGuiOptionHighlightMultiplier,
-        F_Utility_Config_Colours.cfgColourGuiOptionHighlightMultiplier,
-        1f);
-    private static readonly Color containerGuiButtonPressedColour = new Color(
-        F_Utility_Config_Colours.cfgColourGuiOptionPressedMultiplier,
-        F_Utility_Config_Colours.cfgColourGuiOptionPressedMultiplier,
-        F_Utility_Config_Colours.cfgColourGuiOptionPressedMultiplier,
-        1f);
 
     [Header("Object Refs")]
     public F_Logic_Cursor containerGuiCursor;
     public F_GUI_Inventory_Slot containerGuiSlotPrefab;
     public GridLayoutGroup containerGuiSlotGrid;
     public TMP_Text containerGuiTitleText;
-    public TMP_Text containerGuiSizeText;
-    public Image containerGuiBorderImage;
-    public Image containerGuiFillImage;
 
     [Header("Privates")]
     private readonly List<F_GUI_Inventory_Slot> containerGuiSlots = new List<F_GUI_Inventory_Slot>();
     private F_Ent_Container containerGuiOpenContainer;
+    private TMP_Text containerGuiSizeText;
     private TMP_Text containerGuiWeightText;
-    private Button containerGuiTakeAllButton;
+    private bool containerGuiIsBuilt;
     private int containerGuiBoundSlotCount;
 
     /// <summary>Whether a container is currently shown.</summary>
@@ -66,12 +45,7 @@ public class F_GUI_Container : MonoBehaviour
 
     private void Awake()
     {
-        EnsureSizeText();
-        EnsureWeightText();
-        EnsureHeaderSlotPadding();
-        EnsureTakeAllButton();
-        EnsureTakeAllButtonPadding();
-        ApplyStyle();
+        EnsureBuilt();
     }
 
     /// <summary>Shows a container's slots and binds them to its items. Closes any other open container first.</summary>
@@ -97,8 +71,7 @@ public class F_GUI_Container : MonoBehaviour
             containerGuiTitleText.text = container.entInfoName;
         }
 
-        EnsureSizeText();
-        EnsureWeightText();
+        EnsureBuilt();
         UpdateContainerSizeText();
         UpdateContainerWeightText();
 
@@ -464,261 +437,50 @@ public class F_GUI_Container : MonoBehaviour
         containerGuiWeightText.text = string.Format(containerGuiWeightFormat, containerWeight);
     }
 
-    private void EnsureSizeText()
+    // Adds the size and weight labels, spacing and Take All button around the title and slot grid from the prefab.
+    // Also called when a container opens, as that happens before the panel first wakes
+    private void EnsureBuilt()
     {
-        containerGuiSizeText = EnsureInfoText(containerGuiSizeText, containerGuiSizeTextName, 1);
+        if (containerGuiIsBuilt)
+        {
+            return;
+        }
+
+        containerGuiIsBuilt = true;
+        int padding = Mathf.RoundToInt(F_Utility_Config_Gui.cfgGuiSpacingLarge);
+        VerticalLayoutGroup panelLayout = GetComponent<VerticalLayoutGroup>();
+        panelLayout.padding = new RectOffset(padding, padding, padding, padding);
+        panelLayout.spacing = F_Utility_Config_Gui.cfgGuiSpacingSmall;
+        containerGuiSlotGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        containerGuiSlotGrid.constraintCount = containerGuiColumnCount;
+
+        int nextSiblingIndex = containerGuiTitleText.transform.GetSiblingIndex() + 1;
+        containerGuiSizeText = CreateInfoText(containerGuiSizeTextName, nextSiblingIndex);
+        containerGuiWeightText = CreateInfoText(containerGuiWeightTextName, nextSiblingIndex + 1);
+        CreateSpacer(containerGuiHeaderPaddingName).SetSiblingIndex(nextSiblingIndex + 2);
+
+        CreateSpacer(containerGuiTakeAllPaddingName);
+        Button takeAllButton = F_Utility_Helper_Gui.CreateButton(containerGuiTakeAllButtonName, transform, enumGuiFrameStyle.Button,
+            containerGuiTakeAllLabel, F_Utility_Config_Gui.cfgGuiFontSizeBody, TakeAllItems);
+        F_Utility_Helper_Gui.SetPreferredHeight(takeAllButton, F_Utility_Config_Gui.cfgGuiOptionHeight);
+        takeAllButton.GetComponent<LayoutElement>().preferredWidth = F_Utility_Config_Gui.cfgGuiButtonWidth;
     }
 
-    private void EnsureWeightText()
+    private TMP_Text CreateInfoText(string textName, int siblingIndex)
     {
-        containerGuiWeightText = EnsureInfoText(containerGuiWeightText, containerGuiWeightTextName, 2);
-    }
-
-    private TMP_Text EnsureInfoText(TMP_Text infoText, string objectName, int titleSiblingOffset)
-    {
-        Transform existingText = transform.Find(objectName);
-        if (infoText == null && existingText != null)
-        {
-            infoText = existingText.GetComponent<TMP_Text>();
-        }
-
-        if (infoText == null)
-        {
-            GameObject textObject = new GameObject(
-                objectName,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(TextMeshProUGUI),
-                typeof(LayoutElement));
-            textObject.transform.SetParent(transform, false);
-            textObject.layer = gameObject.layer;
-            infoText = textObject.GetComponent<TMP_Text>();
-        }
-
-        LayoutElement layoutElement = infoText.GetComponent<LayoutElement>();
-        if (layoutElement == null)
-        {
-            layoutElement = infoText.gameObject.AddComponent<LayoutElement>();
-        }
-
-        layoutElement.preferredHeight = containerGuiInfoHeight;
-        layoutElement.flexibleWidth = 1f;
-        RectTransform textRect = infoText.rectTransform;
-        textRect.sizeDelta = new Vector2(0f, containerGuiInfoHeight);
-
-        if (containerGuiTitleText != null)
-        {
-            infoText.font = containerGuiTitleText.font;
-            infoText.fontSharedMaterial = containerGuiTitleText.fontSharedMaterial;
-        }
-
-        int titleSiblingIndex = containerGuiTitleText != null
-            ? containerGuiTitleText.transform.GetSiblingIndex()
-            : 0;
-        int targetSiblingIndex = Mathf.Clamp(titleSiblingIndex + titleSiblingOffset, 0, transform.childCount - 1);
-        infoText.transform.SetSiblingIndex(targetSiblingIndex);
+        TMP_Text infoText = F_Utility_Helper_Gui.CreateText(textName, transform, string.Empty, enumGuiTextStyle.Body, TextAlignmentOptions.Center);
+        F_Utility_Helper_Gui.SetPreferredHeight(infoText, F_Utility_Config_Gui.cfgGuiHeaderHeight);
+        infoText.GetComponent<LayoutElement>().flexibleWidth = 1f;
+        infoText.transform.SetSiblingIndex(siblingIndex);
         return infoText;
     }
 
-    // Adds extra vertical space between the header and the first inventory row
-    private void EnsureHeaderSlotPadding()
+    // Extra gap between the header, slots and button on top of the layout's own spacing
+    private RectTransform CreateSpacer(string spacerName)
     {
-        Transform paddingTransform = transform.Find(containerGuiSlotPaddingName);
-        if (paddingTransform == null)
-        {
-            GameObject paddingObject = new GameObject(
-                containerGuiSlotPaddingName,
-                typeof(RectTransform),
-                typeof(LayoutElement));
-            paddingObject.transform.SetParent(transform, false);
-            paddingObject.layer = gameObject.layer;
-            paddingTransform = paddingObject.transform;
-        }
-
-        LayoutElement paddingLayout = paddingTransform.GetComponent<LayoutElement>();
-        if (paddingLayout == null)
-        {
-            paddingLayout = paddingTransform.gameObject.AddComponent<LayoutElement>();
-        }
-
-        paddingLayout.minHeight = containerGuiHeaderSlotPadding;
-        paddingLayout.preferredHeight = containerGuiHeaderSlotPadding;
-        paddingLayout.flexibleHeight = 0f;
-
-        int weightSiblingIndex = containerGuiWeightText != null
-            ? containerGuiWeightText.transform.GetSiblingIndex()
-            : containerGuiTitleText != null ? containerGuiTitleText.transform.GetSiblingIndex() + 2 : 2;
-        paddingTransform.SetSiblingIndex(Mathf.Clamp(weightSiblingIndex + 1, 0, transform.childCount - 1));
-    }
-
-    // Adds spacing above the button equal to the panel's bottom inset
-    private void EnsureTakeAllButtonPadding()
-    {
-        Transform paddingTransform = transform.Find(containerGuiTakeAllPaddingName);
-        if (paddingTransform == null)
-        {
-            GameObject paddingObject = new GameObject(
-                containerGuiTakeAllPaddingName,
-                typeof(RectTransform),
-                typeof(LayoutElement));
-            paddingObject.transform.SetParent(transform, false);
-            paddingObject.layer = gameObject.layer;
-            paddingTransform = paddingObject.transform;
-        }
-
-        LayoutElement paddingLayout = paddingTransform.GetComponent<LayoutElement>();
-        if (paddingLayout == null)
-        {
-            paddingLayout = paddingTransform.gameObject.AddComponent<LayoutElement>();
-        }
-
-        paddingLayout.minHeight = containerGuiTakeAllVerticalPadding;
-        paddingLayout.preferredHeight = containerGuiTakeAllVerticalPadding;
-        paddingLayout.flexibleHeight = 0f;
-        if (containerGuiTakeAllButton != null)
-        {
-            paddingTransform.SetSiblingIndex(containerGuiTakeAllButton.transform.GetSiblingIndex());
-        }
-    }
-
-    // Creates the bottom-centred button using the shared GUI option colours and button state styling
-    private void EnsureTakeAllButton()
-    {
-        Transform buttonTransform = transform.Find(containerGuiTakeAllButtonName);
-        if (buttonTransform == null)
-        {
-            GameObject buttonObject = new GameObject(
-                containerGuiTakeAllButtonName,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image),
-                typeof(Button),
-                typeof(LayoutElement));
-            buttonObject.transform.SetParent(transform, false);
-            buttonObject.layer = gameObject.layer;
-            buttonTransform = buttonObject.transform;
-        }
-
-        containerGuiTakeAllButton = buttonTransform.GetComponent<Button>();
-        if (containerGuiTakeAllButton == null)
-        {
-            containerGuiTakeAllButton = buttonTransform.gameObject.AddComponent<Button>();
-        }
-
-        LayoutElement buttonLayout = buttonTransform.GetComponent<LayoutElement>();
-        if (buttonLayout == null)
-        {
-            buttonLayout = buttonTransform.gameObject.AddComponent<LayoutElement>();
-        }
-
-        buttonLayout.preferredWidth = containerGuiTakeAllButtonWidth;
-        buttonLayout.minWidth = containerGuiTakeAllButtonWidth;
-        buttonLayout.preferredHeight = containerGuiTakeAllButtonHeight;
-        buttonLayout.minHeight = containerGuiTakeAllButtonHeight;
-
-        Image buttonImage = buttonTransform.GetComponent<Image>();
-        if (buttonImage == null)
-        {
-            buttonImage = buttonTransform.gameObject.AddComponent<Image>();
-        }
-
-        buttonImage.color = F_Utility_Config_Colours.cfgColourGuiOptionBackground;
-        buttonImage.raycastTarget = true;
-        containerGuiTakeAllButton.targetGraphic = buttonImage;
-        ColorBlock buttonColours = containerGuiTakeAllButton.colors;
-        buttonColours.normalColor = Color.white;
-        buttonColours.highlightedColor = containerGuiButtonHighlightColour;
-        buttonColours.pressedColor = containerGuiButtonPressedColour;
-        buttonColours.selectedColor = Color.white;
-        buttonColours.fadeDuration = 0.05f;
-        containerGuiTakeAllButton.colors = buttonColours;
-        containerGuiTakeAllButton.onClick.RemoveListener(TakeAllItems);
-        containerGuiTakeAllButton.onClick.AddListener(TakeAllItems);
-
-        Transform labelTransform = buttonTransform.Find("TakeAll_Label");
-        if (labelTransform == null)
-        {
-            GameObject labelObject = new GameObject(
-                "TakeAll_Label",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(TextMeshProUGUI));
-            labelObject.transform.SetParent(buttonTransform, false);
-            labelObject.layer = buttonTransform.gameObject.layer;
-            labelTransform = labelObject.transform;
-        }
-
-        RectTransform labelRect = labelTransform.GetComponent<RectTransform>();
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = new Vector2(containerGuiButtonHorizontalPadding, 0f);
-        labelRect.offsetMax = new Vector2(-containerGuiButtonHorizontalPadding, 0f);
-
-        TMP_Text buttonLabel = labelTransform.GetComponent<TMP_Text>();
-        buttonLabel.text = containerGuiTakeAllLabel;
-        buttonLabel.color = F_Utility_Config_Colours.cfgColourGuiText;
-        buttonLabel.fontSize = containerGuiInfoFontSize;
-        buttonLabel.alignment = TextAlignmentOptions.Center;
-        buttonLabel.raycastTarget = false;
-        if (containerGuiTitleText != null)
-        {
-            buttonLabel.font = containerGuiTitleText.font;
-            buttonLabel.fontSharedMaterial = containerGuiTitleText.fontSharedMaterial;
-        }
-
-        buttonTransform.SetAsLastSibling();
-    }
-
-    // Applies the shared GUI panel colours and grid layout so the panel matches the rest of the interface
-    private void ApplyStyle()
-    {
-        if (containerGuiBorderImage != null)
-        {
-            containerGuiBorderImage.color = F_Utility_Config_Colours.cfgColourGuiPanelBorder;
-        }
-
-        if (containerGuiFillImage != null)
-        {
-            containerGuiFillImage.color = F_Utility_Config_Colours.cfgColourGuiPanelFill;
-            RectTransform fillRect = containerGuiFillImage.rectTransform;
-            fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = new Vector2(containerGuiBorderThickness, containerGuiBorderThickness);
-            fillRect.offsetMax = new Vector2(-containerGuiBorderThickness, -containerGuiBorderThickness);
-        }
-
-        if (containerGuiTitleText != null)
-        {
-            containerGuiTitleText.color = F_Utility_Config_Colours.cfgColourGuiText;
-            containerGuiTitleText.fontStyle = FontStyles.Bold;
-            containerGuiTitleText.alignment = TextAlignmentOptions.Center;
-        }
-
-        if (containerGuiSizeText != null)
-        {
-            containerGuiSizeText.color = F_Utility_Config_Colours.cfgColourGuiText;
-            containerGuiSizeText.fontSize = containerGuiInfoFontSize;
-            containerGuiSizeText.fontStyle = FontStyles.Normal;
-            containerGuiSizeText.alignment = TextAlignmentOptions.Center;
-            containerGuiSizeText.raycastTarget = false;
-            containerGuiSizeText.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        if (containerGuiWeightText != null)
-        {
-            containerGuiWeightText.color = F_Utility_Config_Colours.cfgColourGuiText;
-            containerGuiWeightText.fontSize = containerGuiInfoFontSize;
-            containerGuiWeightText.fontStyle = FontStyles.Normal;
-            containerGuiWeightText.alignment = TextAlignmentOptions.Center;
-            containerGuiWeightText.raycastTarget = false;
-            containerGuiWeightText.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        if (containerGuiSlotGrid != null)
-        {
-            containerGuiSlotGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            containerGuiSlotGrid.constraintCount = containerGuiColumnCount;
-        }
+        RectTransform spacerRect = F_Utility_Helper_Gui.CreateRect(spacerName, transform);
+        F_Utility_Helper_Gui.SetPreferredHeight(spacerRect, F_Utility_Config_Gui.cfgGuiSpacingSmall);
+        return spacerRect;
     }
 
     private F_PlayerInventory GetPlayerInventory()

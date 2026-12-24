@@ -1,47 +1,29 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Reusable weapon durability bar that builds its own child images and is sized by its host RectTransform.</summary>
+/// <summary>Reusable weapon durability bar, sized by its host RectTransform.</summary>
 /// <remarks>The coloured fill shows current durability of the full maximum, and a black segment at the opposite
 /// end shows permanently lost durability. The fill colour runs green, yellow, orange, red as the effective durability drops.</remarks>
-[RequireComponent(typeof(RectTransform))]
+[RequireComponent(typeof(F_GUI_Bar))]
 public class F_GUI_Durability_Bar : MonoBehaviour
 {
     [Header("Constants Private")]
-    private const string backgroundObjectName = "Durability_Background";
-    private const string fillObjectName = "Durability_Fill";
     private const string lostObjectName = "Durability_Lost";
     private const float colourStopYellow = 0.66f;
     private const float colourStopOrange = 0.33f;
     private const float colourStopRed = 0f;
     private const float colourStopGood = 1f;
 
-    private static readonly Color colourGood = F_Utility_Config_Colours.cfgDurabilityBarGood;
-    private static readonly Color colourYellow = F_Utility_Config_Colours.cfgDurabilityBarYellow;
-    private static readonly Color colourOrange = F_Utility_Config_Colours.cfgDurabilityBarOrange;
-    private static readonly Color colourBad = F_Utility_Config_Colours.cfgDurabilityBarBad;
-    private static readonly Color colourLost = F_Utility_Config_Colours.cfgDurabilityBarLost;
-    private static readonly Color colourBackground = F_Utility_Config_Colours.cfgDurabilityBarBackground;
-
     [Header("Privates")]
-    private RectTransform fillRect;
-    private RectTransform lostRect;
-    private Image fillImage;
-    private bool isBuilt;
+    // Serialised so a cloned bar keeps its lost segment instead of adding another
+    [SerializeField] private Image lostImage;
 
-    /// <summary>Creates a durability bar child under the parent, positioned by the caller through the returned RectTransform.</summary>
+    /// <summary>Creates a durability bar child under the parent, positioned by the caller through its RectTransform.</summary>
     /// <param name="objectName">Name of the new bar object.</param>
     /// <param name="parent">Parent transform for the bar.</param>
     public static F_GUI_Durability_Bar Create(string objectName, Transform parent)
     {
-        GameObject barObject = new GameObject(objectName, typeof(RectTransform));
-        barObject.transform.SetParent(parent, false);
-        return barObject.AddComponent<F_GUI_Durability_Bar>();
-    }
-
-    private void Awake()
-    {
-        BuildBar();
+        return F_Utility_Helper_Gui.CreateBar(objectName, parent, enumGuiFrameStyle.BarSmall).gameObject.AddComponent<F_GUI_Durability_Bar>();
     }
 
     /// <summary>Shows the bar for the weapon's durability, or hides it when the weapon is null.</summary>
@@ -54,20 +36,20 @@ public class F_GUI_Durability_Bar : MonoBehaviour
             return;
         }
 
-        BuildBar();
         if (!gameObject.activeSelf)
         {
             gameObject.SetActive(true);
         }
 
-        float currentFraction = weapon.GetDurabilityCurrentFullFraction();
-        float lostFraction = weapon.GetDurabilityLostFraction();
+        F_GUI_Bar bar = GetComponent<F_GUI_Bar>();
+        if (lostImage == null)
+        {
+            lostImage = bar.CreateSegment(lostObjectName, F_Utility_Config_Gui.cfgGuiColourDurabilityLost);
+        }
 
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = new Vector2(currentFraction, 1f);
-        lostRect.anchorMin = new Vector2(1f - lostFraction, 0f);
-        lostRect.anchorMax = Vector2.one;
-        fillImage.color = EvaluateDurabilityColour(weapon.GetDurabilityCurrentFraction());
+        bar.SetFill(weapon.GetDurabilityCurrentFullFraction());
+        bar.SetFillColour(EvaluateDurabilityColour(weapon.GetDurabilityCurrentFraction()));
+        F_GUI_Bar.SetSegmentRange(lostImage, 1f - weapon.GetDurabilityLostFraction(), 1f);
     }
 
     /// <summary>Hides the bar.</summary>
@@ -79,8 +61,13 @@ public class F_GUI_Durability_Bar : MonoBehaviour
         }
     }
 
-    private Color EvaluateDurabilityColour(float fraction)
+    private static Color EvaluateDurabilityColour(float fraction)
     {
+        Color colourGood = F_Utility_Config_Gui.cfgGuiColourStatusGood;
+        Color colourYellow = F_Utility_Config_Gui.cfgGuiColourStatusMedium;
+        Color colourOrange = F_Utility_Config_Gui.cfgGuiColourStatusLow;
+        Color colourBad = F_Utility_Config_Gui.cfgGuiColourStatusCritical;
+
         if (fraction >= colourStopYellow)
         {
             return Color.Lerp(colourYellow, colourGood, Mathf.InverseLerp(colourStopYellow, colourStopGood, fraction));
@@ -92,37 +79,5 @@ public class F_GUI_Durability_Bar : MonoBehaviour
         }
 
         return Color.Lerp(colourBad, colourOrange, Mathf.InverseLerp(colourStopRed, colourStopOrange, fraction));
-    }
-
-    private void BuildBar()
-    {
-        if (isBuilt)
-        {
-            return;
-        }
-
-        isBuilt = true;
-        CreateBarImage(backgroundObjectName, colourBackground);
-        fillImage = CreateBarImage(fillObjectName, colourGood);
-        fillRect = fillImage.rectTransform;
-        Image lostImage = CreateBarImage(lostObjectName, colourLost);
-        lostRect = lostImage.rectTransform;
-    }
-
-    private Image CreateBarImage(string objectName, Color colour)
-    {
-        GameObject imageObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        imageObject.transform.SetParent(transform, false);
-
-        RectTransform imageRect = imageObject.GetComponent<RectTransform>();
-        imageRect.anchorMin = Vector2.zero;
-        imageRect.anchorMax = Vector2.one;
-        imageRect.offsetMin = Vector2.zero;
-        imageRect.offsetMax = Vector2.zero;
-
-        Image image = imageObject.GetComponent<Image>();
-        image.color = colour;
-        image.raycastTarget = false;
-        return image;
     }
 }

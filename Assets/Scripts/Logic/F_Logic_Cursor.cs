@@ -67,6 +67,7 @@ public class F_Logic_Cursor : MonoBehaviour
 
         // Hide Cursor Text on start
         cursorText.text = "";
+        cursorText.color = F_Utility_Config_Gui.cfgGuiColourText;
 
         CreateWeaponCrosshair();
     }
@@ -474,7 +475,7 @@ public class F_Logic_Cursor : MonoBehaviour
         cursorHeldCountText = countObject.AddComponent<TextMeshPro>();
         cursorHeldCountText.alignment = TextAlignmentOptions.BottomRight;
         cursorHeldCountText.fontSize = cfgCursorHeldCountFontSize;
-        cursorHeldCountText.color = F_Utility_Config_Colours.cfgColourGuiText;
+        cursorHeldCountText.color = F_Utility_Config_Gui.cfgGuiColourText;
         cursorHeldCountText.raycastTarget = false;
         cursorHeldCountText.rectTransform.pivot = new Vector2(1f, 0f);
         cursorHeldCountText.rectTransform.sizeDelta = cursorHeldCountBoxSize;

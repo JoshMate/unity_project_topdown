@@ -9,16 +9,12 @@ using UnityEngine.UI;
 /// </summary>
 public class F_GUI_SmoothScrollRect : ScrollRect
 {
-    [Header("Constants Public")]
-    // Default glide speed; higher reaches the target faster (exponential ease, per second)
-    public const float scrollSmoothSpeedDefault = 14f;
-
     [Header("Constants Private")]
     // Normalised distance from the target at which the glide snaps and stops
     private const float scrollSmoothSnapDistance = 0.0005f;
 
     [Header("Scroll Settings")]
-    public float scrollSmoothSpeed = scrollSmoothSpeedDefault;
+    public float scrollSmoothSpeed = F_Utility_Config_Gui.cfgGuiScrollSmoothSpeed;
 
     [Header("Privates")]
     private bool scrollSmoothIsActive;

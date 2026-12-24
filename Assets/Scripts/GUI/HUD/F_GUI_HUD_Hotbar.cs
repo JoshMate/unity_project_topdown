@@ -8,10 +8,10 @@ using UnityEngine;
 public class F_GUI_HUD_Hotbar : MonoBehaviour
 {
     [Header("Constants Private")]
-    private const float hotbarScreenEdgePadding = 24f;
-    private const float hotbarSlotSize = 64f;
-    private const float hotbarSlotSpacing = 8f;
-    private const float hotbarGroupSpacing = 32f;
+    private const float hotbarScreenEdgePadding = F_Utility_Config_Gui.cfgGuiSpacingScreenEdge;
+    private const float hotbarSlotSize = F_Utility_Config_Gui.cfgGuiSlotSize;
+    private const float hotbarSlotSpacing = F_Utility_Config_Gui.cfgGuiSlotSpacing;
+    private const float hotbarGroupSpacing = F_Utility_Config_Gui.cfgGuiSlotGroupSpacing;
     private const string hotbarMirrorNamePrefix = "HUD_Hotbar_";
 
     [Header("Object Refs")]
