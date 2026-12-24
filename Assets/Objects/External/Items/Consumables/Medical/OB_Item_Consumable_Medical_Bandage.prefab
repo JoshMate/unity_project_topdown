@@ -175,15 +175,18 @@ MonoBehaviour:
   itemCountMax: 3
   itemSoundPickup: {fileID: 8300000, guid: c8cc8d29ee7859a42a662a934ea05eed, type: 3}
   itemSoundDrop: {fileID: 8300000, guid: 4590570b29a59d641bab77bd402dd6c8, type: 3}
-  consumableUseTimeDelay: 2
-  consumableHealthChange: 25
+  consumableUseTimeDelay: 1.5
+  consumableHealthChange: 5
   consumableStaminaChange: 0
   consumableHungerChange: 0
   consumableThirstChange: 0
   consumableToxicChange: 0
   consumableBuffChanges:
-  - buffChangeBuff: {fileID: 11400000, guid: 9e246b6f3b1d387478376ff56f2a05e9, type: 2}
+  - buffChangeBuff: {fileID: 11400000, guid: e4855ff5ed1c12b4b8af417e83144044, type: 2}
     buffChangeType: 0
-    buffChangeStacks: 0
+    buffChangeStacks: 1
+  - buffChangeBuff: {fileID: 11400000, guid: 9e246b6f3b1d387478376ff56f2a05e9, type: 2}
+    buffChangeType: 1
+    buffChangeStacks: 3
   consumableSoundUseStart: {fileID: 8300000, guid: d19fb67eea836f745a1929f18ec9852a, type: 3}
   consumableSoundUseFinish: {fileID: 8300000, guid: 3bf87ced6f01e95468c967eba8e562b7, type: 3}

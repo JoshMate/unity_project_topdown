@@ -38,7 +38,7 @@ public class F_Character_Buffs : MonoBehaviour
         }
     }
 
-    /// <summary>Gives this character stacks of a buff, refreshing its timer when already active. Ignored when dead.</summary>
+    /// <summary>Gives this character stacks of a buff, following its stack behaviour when already active. Ignored when dead.</summary>
     /// <param name="buff">The buff to give.</param>
     /// <param name="stackCount">Stacks to give, capped at the buff's maximum.</param>
     /// <param name="source">The object that applied the buff, may be null.</param>
@@ -49,7 +49,8 @@ public class F_Character_Buffs : MonoBehaviour
             return;
         }
 
-        F_Buff_Active activeBuff = FindActiveBuff(buff);
+        bool isUniqueStack = buff.buffStackBehaviour == enumBuffStackBehaviour.AddNewUniqueStack;
+        F_Buff_Active activeBuff = isUniqueStack ? null : FindActiveBuff(buff);
         if (activeBuff == null)
         {
             activeBuff = new F_Buff_Active(buff);
@@ -60,20 +61,30 @@ public class F_Character_Buffs : MonoBehaviour
     }
 
     /// <summary>Removes stacks of a buff, ending it when none are left. Removes every stack by default.</summary>
+    /// <remarks>Buffs using AddNewUniqueStack can be active several times, so stacks are taken from the oldest first.</remarks>
     /// <param name="buff">The buff to remove.</param>
-    /// <param name="stackCount">Stacks to remove.</param>
+    /// <param name="stackCount">Stacks to remove in total.</param>
     public void RemoveBuff(F_Buff buff, int stackCount = int.MaxValue)
     {
-        F_Buff_Active activeBuff = FindActiveBuff(buff);
-        if (activeBuff == null)
+        int stacksToRemove = stackCount;
+        int buffIndex = 0;
+        while (buffIndex < buffsActive.Count && stacksToRemove > 0)
         {
-            return;
-        }
+            F_Buff_Active activeBuff = buffsActive[buffIndex];
+            if (activeBuff.Definition == buff)
+            {
+                int stacksBefore = activeBuff.Stacks;
+                activeBuff.RemoveStacks(stacksToRemove);
+                stacksToRemove -= stacksBefore - activeBuff.Stacks;
+                if (activeBuff.IsExpired)
+                {
+                    // The next buff moves into this index
+                    buffsActive.RemoveAt(buffIndex);
+                    continue;
+                }
+            }
 
-        activeBuff.RemoveStacks(stackCount);
-        if (activeBuff.IsExpired)
-        {
-            buffsActive.Remove(activeBuff);
+            buffIndex++;
         }
     }
 

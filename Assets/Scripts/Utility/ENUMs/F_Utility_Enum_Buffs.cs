@@ -6,7 +6,7 @@ public enum enumBuffPolarity
     Neutral
 }
 
-/// <summary>What happens to a buff's timer when it is applied again while already active.</summary>
+/// <summary>What happens when a buff is applied again while already active.</summary>
 public enum enumBuffStackBehaviour
 {
     // The timer goes back to the base duration
@@ -14,7 +14,9 @@ public enum enumBuffStackBehaviour
     // The buff's add duration is added to the time left, up to the max duration
     AddTimeToLeftOnStack,
     // Stacks are still added, but the time left stays as it is
-    DontAffectDuration
+    DontAffectDuration,
+    // A separate buff with its own stacks and timer is added, leaving the existing ones untouched
+    AddNewUniqueStack
 }
 
 /// <summary>Stats that buffs multiply while they are active.</summary>

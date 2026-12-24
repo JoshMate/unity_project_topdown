@@ -36,9 +36,10 @@ public class F_Buff : ScriptableObject
     [Min(buffDurationTickDelayMin)] public float buffDurationTickDelay = 1f;
 
     [Header("Buff Stacks")]
-    // How many stacks a character can have at once; every stack applies the buff's effects again
+    // How many stacks a character can have at once; every stack applies the buff's effects again. With AddNewUniqueStack
+    // this limits each separate buff, not how many of them there can be
     [Min(buffStackMin)] public int buffStackMax = buffStackMin;
-    // What happens to the timer when the buff is applied again while active
+    // What happens when the buff is applied again while active
     public enumBuffStackBehaviour buffStackBehaviour = enumBuffStackBehaviour.ResetTimeLeftOnStack;
 
     [Header("Buff Features")]

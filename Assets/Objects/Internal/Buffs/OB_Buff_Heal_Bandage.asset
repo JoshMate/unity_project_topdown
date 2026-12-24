@@ -17,11 +17,11 @@ MonoBehaviour:
   buffArtIcon: {fileID: 21300000, guid: 962da573ce0cb0844bef7203b1d42ca6, type: 3}
   buffPolarity: 0
   buffDurationBase: 10
-  buffDurationAdd: 10
-  buffDurationMax: 9999
+  buffDurationAdd: 0
+  buffDurationMax: 10
   buffDurationTickDelay: 1
-  buffStackMax: 999
-  buffStackBehaviour: 1
+  buffStackMax: 1
+  buffStackBehaviour: 3
   buffFeatureIsInfiniteDuration: 0
   buffAlterHealth: 1
   buffAlterStamina: 0
