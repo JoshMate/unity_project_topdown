@@ -1,6 +1,6 @@
 /// <summary>
-/// Tools in the level editor Placement bar, in button order. Buttons are generated from this enum with icons from
-/// OB_Config_LevelEditorTools, so new tools only need a value, an icon and their behaviour.
+/// Tools in the level editor Placement bar, in button order. Buttons are generated from this enum with icons and tooltip
+/// descriptions from OB_Config_LevelEditorTools, so new tools only need a value, an icon, a description and their behaviour.
 /// </summary>
 public enum enumLevelEditorTool
 {

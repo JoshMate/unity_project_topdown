@@ -2,17 +2,20 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Icon for one level editor tool button.</summary>
+/// <summary>Icon and tooltip description for one level editor tool button.</summary>
 [Serializable]
 public class F_Utility_Config_LevelEditorToolEntry
 {
     [Header("Tool")]
     public enumLevelEditorTool toolType;
     public Sprite toolIcon;
+    // Shown under the tool's name when its button is hovered
+    [TextArea]
+    public string toolDescription;
 }
 
 /// <summary>
-/// Level editor tool button icons, stored in a Resources folder so they are available in any scene and in builds.
+/// Level editor tool button icons and descriptions, stored in a Resources folder so they are available in any scene and in builds.
 /// One entry is kept per enumLevelEditorTool value; a tool without an icon shows its name instead.
 /// </summary>
 [CreateAssetMenu(fileName = "OB_Config_LevelEditorTools", menuName = "Config/Level Editor Tools")]
@@ -64,19 +67,19 @@ public class F_Utility_Config_LevelEditorTools : ScriptableObject
     /// <returns>The icon sprite, or null when the asset or icon is missing.</returns>
     public static Sprite GetIcon(enumLevelEditorTool tool)
     {
-        F_Utility_Config_LevelEditorTools config = Get();
-        if (config == null)
-        {
-            return null;
-        }
+        return FindEntry(tool)?.toolIcon;
+    }
 
-        foreach (F_Utility_Config_LevelEditorToolEntry entry in config.cfgLevelEditorToolEntries)
-        {
-            if (entry != null && entry.toolType == tool)
-            {
-                return entry.toolIcon;
-            }
-        }
-        return null;
+    /// <summary>The tooltip description configured for a tool.</summary>
+    /// <returns>The description, or empty when the asset or entry is missing.</returns>
+    public static string GetDescription(enumLevelEditorTool tool)
+    {
+        return FindEntry(tool)?.toolDescription ?? string.Empty;
+    }
+
+    private static F_Utility_Config_LevelEditorToolEntry FindEntry(enumLevelEditorTool tool)
+    {
+        F_Utility_Config_LevelEditorTools config = Get();
+        return config == null ? null : config.cfgLevelEditorToolEntries.Find(entry => entry != null && entry.toolType == tool);
     }
 }

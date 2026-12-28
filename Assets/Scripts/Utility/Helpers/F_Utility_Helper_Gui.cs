@@ -288,6 +288,24 @@ public static class F_Utility_Helper_Gui
         popupRect.anchoredPosition = new Vector2(popupX, -popupTop);
     }
 
+    /// <summary>Places a popup below an element with their left edges aligned, kept on screen.</summary>
+    /// <param name="popupRect">The popup to place, a direct child of the canvas; its size must already be set.</param>
+    /// <param name="popupCanvas">The root canvas holding both the popup and the element.</param>
+    /// <param name="elementRect">The element to place the popup below.</param>
+    /// <param name="gap">Distance kept between the element and the popup.</param>
+    public static void PlacePopupBelowElement(RectTransform popupRect, Canvas popupCanvas, RectTransform elementRect, float gap)
+    {
+        RectTransform canvasRect = (RectTransform)popupCanvas.transform;
+        Rect canvasBounds = canvasRect.rect;
+        Vector2 elementBottomLeft = canvasRect.InverseTransformPoint(elementRect.TransformPoint(elementRect.rect.min));
+
+        float edgePadding = F_Utility_Config_Gui.cfgGuiSpacingLarge;
+        Vector2 popupSize = popupRect.sizeDelta;
+        float popupX = Mathf.Clamp(elementBottomLeft.x - canvasBounds.xMin, edgePadding, canvasBounds.width - popupSize.x - edgePadding);
+        float popupTop = Mathf.Clamp(canvasBounds.yMax - elementBottomLeft.y + gap, edgePadding, canvasBounds.height - popupSize.y - edgePadding);
+        PlaceRect(popupRect, new Vector2(0f, 1f), new Vector2(popupX, -popupTop), popupSize);
+    }
+
     /// <summary>Adds a fixed preferred height to an element inside a layout group.</summary>
     public static void SetPreferredHeight(Component element, float preferredHeight)
     {

@@ -138,7 +138,8 @@ public class F_GUI_LevelEditor : MonoBehaviour
         {
             enumLevelEditorTool buttonTool = tool;
             Sprite toolIcon = F_Utility_Config_LevelEditorTools.GetIcon(tool);
-            string toolLabel = toolIcon == null ? F_Utility_Helper_Gui.FormatDisplayName(tool.ToString()) : string.Empty;
+            string toolName = F_Utility_Helper_Gui.FormatDisplayName(tool.ToString());
+            string toolLabel = toolIcon == null ? toolName : string.Empty;
             float toolButtonWidth = toolIcon == null ? buttonWidth : buttonHeight;
             Button toolButton = F_Utility_Helper_Gui.CreateButton($"TopBar_Tool_{tool}", barFill, enumGuiFrameStyle.Option,
                 toolLabel, fontSize, () => guiLevelEditor.SetTool(buttonTool));
@@ -149,6 +150,7 @@ public class F_GUI_LevelEditor : MonoBehaviour
                 F_Utility_Helper_Gui.StretchRect(iconImage.rectTransform, F_Utility_Config_LevelEditor.cfgLevelEditorGuiToolIconPadding);
             }
 
+            F_GUI_HoverTooltip.AddTo(toolButton, toolName, F_Utility_Config_LevelEditorTools.GetDescription(tool));
             guiToolButtons[tool] = toolButton;
             cursorX += toolButtonWidth + padding;
         }
