@@ -86,10 +86,13 @@ public class F_Utility_Config_LevelPrefabs : ScriptableObject
     [Header("Privates")]
     private static F_Utility_Config_LevelPrefabs instance;
     private Dictionary<string, F_Utility_Config_LevelPrefabEntry> levelPrefabLookup;
+    // Not serialised, as Unity would otherwise restore the null cache as an empty list after a script reload
+    [NonSerialized]
+    private List<F_Item> levelPrefabItems;
 
     private void OnValidate()
     {
-        levelPrefabLookup = null;
+        ClearCaches();
     }
 
     /// <summary>Loads (and caches) the registry asset from Resources.</summary>
@@ -108,6 +111,30 @@ public class F_Utility_Config_LevelPrefabs : ScriptableObject
     {
         F_Utility_Config_LevelPrefabs config = Get();
         return config != null ? config.cfgLevelPrefabEntries : (IReadOnlyList<F_Utility_Config_LevelPrefabEntry>)Array.Empty<F_Utility_Config_LevelPrefabEntry>();
+    }
+
+    /// <summary>Returns every registered item prefab, so new items are included automatically.</summary>
+    public static IReadOnlyList<F_Item> GetItems()
+    {
+        F_Utility_Config_LevelPrefabs config = Get();
+        if (config == null)
+        {
+            return Array.Empty<F_Item>();
+        }
+
+        if (config.levelPrefabItems == null)
+        {
+            config.levelPrefabItems = new List<F_Item>();
+            foreach (F_Utility_Config_LevelPrefabEntry entry in config.cfgLevelPrefabEntries)
+            {
+                if (entry != null && entry.prefabObject != null && entry.prefabObject.TryGetComponent(out F_Item prefabItem))
+                {
+                    config.levelPrefabItems.Add(prefabItem);
+                }
+            }
+        }
+
+        return config.levelPrefabItems;
     }
 
     /// <summary>Finds an entry by its stable ID.</summary>
@@ -146,7 +173,13 @@ public class F_Utility_Config_LevelPrefabs : ScriptableObject
     public void SetEntries(List<F_Utility_Config_LevelPrefabEntry> entries)
     {
         cfgLevelPrefabEntries = entries;
+        ClearCaches();
+    }
+
+    private void ClearCaches()
+    {
         levelPrefabLookup = null;
+        levelPrefabItems = null;
     }
 
     private void RebuildLookup()

@@ -133,7 +133,7 @@ public class F_Item_Weapon_Firearm : F_Item_Weapon
     private const float reloadMiddleFraction = 0.5f;
     private const float reloadCompletionDelay = 0.3f;
     private const float oneAtATimeFirstRoundDelayMultiplier = 2f;
-    private const enumItemType firearmDefaultItemType = enumItemType.WeaponGunTwoHanded;
+    private const enumItemType firearmDefaultItemType = enumItemType.WeaponFirearmLongArm;
 
     [Header("Privates")]
     private int currentAmmoLoaded;

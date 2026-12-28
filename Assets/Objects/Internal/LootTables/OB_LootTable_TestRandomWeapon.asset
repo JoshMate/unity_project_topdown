@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d76a3add771fce6428f88842e3e3df6e, type: 3}
   m_Name: OB_LootTable_TestRandomWeapon
   m_EditorClassIdentifier: Assembly-CSharp::F_LootTable
+  lootTableSelectionType: 0
   lootTableChance: 100
+  lootTableItemType: 0
+  lootTableItemRarity: 0
   lootTableEntries:
   - lootEntryObject: {fileID: 5194119782603112733, guid: 6dc79cad537b9104ba9cd4b713884a3c, type: 3}
     lootEntryWeight: 1
@@ -39,3 +42,7 @@ MonoBehaviour:
     lootEntryCountMin: 1
     lootEntryCountMax: 1
     lootEntryCountType: 0
+  lootTableDurabilityMin: 100
+  lootTableDurabilityMax: 100
+  lootTableDurabilityMaxLostMin: 0
+  lootTableDurabilityMaxLostMax: 0

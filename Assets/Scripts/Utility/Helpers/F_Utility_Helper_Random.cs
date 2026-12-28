@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class F_Utility_Helper_Random
 {
     [Header("Constants Private")]
-    // More samples give a tighter bell; three is a close, cheap approximation of a normal distribution
-    private const int randomBellCurveSampleCount = 3;
+    // How many rolls the bell, cliff and ramp curves combine; more rolls favour the middle, low or high values more strongly
+    private const int randomCurveRollCount = 3;
     private const float randomChanceNever = 0f;
     private const float randomChanceAlways = 1f;
 
@@ -34,26 +35,68 @@ public static class F_Utility_Helper_Random
         return Mathf.Min(minValue + rolledOffset, maxValue);
     }
 
-    // Returns a value from 0 to 1 distributed by the curve
+    /// <summary>Picks one option with probability proportional to its weight.</summary>
+    /// <param name="options">The options to pick from.</param>
+    /// <param name="getWeight">Returns an option's weight; zero or below means it is never picked.</param>
+    /// <returns>The picked option, or null when no option has a weight above zero.</returns>
+    public static T PickWeighted<T>(IReadOnlyList<T> options, System.Func<T, float> getWeight) where T : class
+    {
+        float totalWeight = 0f;
+        foreach (T option in options)
+        {
+            totalWeight += Mathf.Max(0f, getWeight(option));
+        }
+
+        float weightRoll = Random.value * totalWeight;
+        T lastWeightedOption = null;
+        foreach (T option in options)
+        {
+            float optionWeight = getWeight(option);
+            if (optionWeight <= 0f)
+            {
+                continue;
+            }
+
+            lastWeightedOption = option;
+            weightRoll -= optionWeight;
+            if (weightRoll < 0f)
+            {
+                break;
+            }
+        }
+
+        // Random.value can return exactly 1, which lands on the end of the final weighted option
+        return lastWeightedOption;
+    }
+
+    // Returns a value from 0 to 1, combining several even rolls in the way the curve requires
     private static float RollNormalised(enumRandomCurve curve)
     {
+        // A single roll is already even; combining several would favour part of the range
+        if (curve == enumRandomCurve.Random)
+        {
+            return Random.value;
+        }
+
+        float rollTotal = 0f;
+        float rollLowest = float.MaxValue;
+        float rollHighest = float.MinValue;
+        for (int rollIndex = 0; rollIndex < randomCurveRollCount; rollIndex++)
+        {
+            float roll = Random.value;
+            rollTotal += roll;
+            rollLowest = Mathf.Min(rollLowest, roll);
+            rollHighest = Mathf.Max(rollHighest, roll);
+        }
+
         switch (curve)
         {
-            case enumRandomCurve.BellCurve:
-                float sampleTotal = 0f;
-                for (int sampleIndex = 0; sampleIndex < randomBellCurveSampleCount; sampleIndex++)
-                {
-                    sampleTotal += Random.value;
-                }
-                return sampleTotal / randomBellCurveSampleCount;
             case enumRandomCurve.CliffCurve:
-                // The lower of two uniform rolls has a linearly falling distribution
-                return Mathf.Min(Random.value, Random.value);
+                return rollLowest;
             case enumRandomCurve.RampCurve:
-                // The higher of two uniform rolls has a linearly rising distribution
-                return Mathf.Max(Random.value, Random.value);
+                return rollHighest;
             default:
-                return Random.value;
+                return rollTotal / randomCurveRollCount;
         }
     }
 }

@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d76a3add771fce6428f88842e3e3df6e, type: 3}
   m_Name: OB_LootTable_TestRandomAmmo
   m_EditorClassIdentifier: Assembly-CSharp::F_LootTable
+  lootTableSelectionType: 0
   lootTableChance: 100
+  lootTableItemType: 0
+  lootTableItemRarity: 0
   lootTableEntries:
   - lootEntryObject: {fileID: 5194119782603112733, guid: 8be919d8b1276674da1c1db6fcac0137, type: 3}
     lootEntryWeight: 1
@@ -22,7 +25,7 @@ MonoBehaviour:
   - lootEntryObject: {fileID: 5194119782603112733, guid: 7e226b366eb06a347897a1f7ee111c2d, type: 3}
     lootEntryWeight: 1
     lootEntryCountMin: 1
-    lootEntryCountMax: 120
+    lootEntryCountMax: 90
     lootEntryCountType: 1
   - lootEntryObject: {fileID: 5194119782603112733, guid: 04d01e6d74af6af40b591a757e41bd02, type: 3}
     lootEntryWeight: 1
@@ -34,3 +37,7 @@ MonoBehaviour:
     lootEntryCountMin: 1
     lootEntryCountMax: 32
     lootEntryCountType: 1
+  lootTableDurabilityMin: 100
+  lootTableDurabilityMax: 100
+  lootTableDurabilityMaxLostMin: 0
+  lootTableDurabilityMaxLostMax: 0

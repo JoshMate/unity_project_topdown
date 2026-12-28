@@ -29,13 +29,15 @@ public class F_Item : MonoBehaviour
     [Header("Item Information")]
     public string itemName = "<Item Name>";
     public string itemDescription = "<Item Description>";
-    public enumItemType itemType = enumItemType.MiscJunk;
+    public enumItemType itemType = enumItemType.Junk;
     public enumItemRarity itemRarity = enumItemRarity.Rarity00Junk;
     public float itemWeight = 1.0f;
     public int itemValue = 1;
     [F_ItemCountSlider(nameof(itemCountMax))]
     public int itemCount = itemCountMinimum;
     public enumItemMaxCount itemCountMax = enumItemMaxCount.CountMaxSingle;
+    // When false, loot tables selecting by item type or rarity never pick this item (e.g. unarmed attacks); manual entries still can
+    public bool itemIsLootable = true;
 
     [Header("Item Art")]
     public AudioClip itemSoundPickup;
@@ -72,6 +74,13 @@ public class F_Item : MonoBehaviour
     public virtual bool ApplyUseEffects(F_Character itemUser)
     {
         return false;
+    }
+
+    /// <summary>Sets this item's durability; does nothing by default, override in item types that have durability.</summary>
+    /// <param name="durabilityCurrent">The durability the item has left.</param>
+    /// <param name="durabilityMaxLost">The maximum durability the item has permanently lost.</param>
+    public virtual void SetItemDurability(float durabilityCurrent, float durabilityMaxLost)
+    {
     }
 
     private void Awake()

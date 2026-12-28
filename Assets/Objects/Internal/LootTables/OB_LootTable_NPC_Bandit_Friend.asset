@@ -12,10 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d76a3add771fce6428f88842e3e3df6e, type: 3}
   m_Name: OB_LootTable_NPC_Bandit_Friend
   m_EditorClassIdentifier: Assembly-CSharp::F_LootTable
+  lootTableSelectionType: 0
   lootTableChance: 100
+  lootTableItemType: 10
+  lootTableItemRarity: 0
+  lootTableSelectionDurability:
+    lootDurabilityCurrentMin: 100
+    lootDurabilityCurrentMax: 100
+    lootDurabilityLostMin: 0
+    lootDurabilityLostMax: 0
   lootTableEntries:
   - lootEntryObject: {fileID: 489975696165763748, guid: acbde03d11abcba4bb2e63e882b909f7, type: 3}
     lootEntryWeight: 1
     lootEntryCountMin: 1
     lootEntryCountMax: 1
     lootEntryCountType: 0
+    lootEntryDurability:
+      lootDurabilityCurrentMin: 100
+      lootDurabilityCurrentMax: 100
+      lootDurabilityLostMin: 0
+      lootDurabilityLostMax: 0

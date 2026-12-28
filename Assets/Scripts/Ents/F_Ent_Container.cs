@@ -109,7 +109,8 @@ public class F_Ent_Container : F_Ent
     {
         foreach (F_LootTable containerLootTable in containerLootTables)
         {
-            if (containerLootTable == null || !containerLootTable.RollLoot(out GameObject lootObject, out int lootCount))
+            if (containerLootTable == null ||
+                !containerLootTable.RollLoot(out GameObject lootObject, out int lootCount, out F_LootTable_Durability lootDurability))
             {
                 continue;
             }
@@ -117,7 +118,7 @@ public class F_Ent_Container : F_Ent
             F_Item lootItem = lootObject.GetComponent<F_Item>();
             if (lootItem != null)
             {
-                F_Utility_Helper_Inventory.AddItemToContainer(lootItem, lootCount, this);
+                F_Utility_Helper_Inventory.AddItemToContainer(lootItem, lootCount, this, lootDurability.RollItemDurability);
             }
         }
 

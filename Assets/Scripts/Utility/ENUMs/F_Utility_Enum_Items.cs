@@ -1,23 +1,37 @@
+/// <summary>
+/// The category of an item, used by inventory slots, loot tables and tooltips.
+/// Prefabs and loot tables save the number, not the name: never change or reuse one. Entries can be reordered freely;
+/// give new entries the next unused number (currently 23).
+/// </summary>
 public enum enumItemType
 {
-    MiscJunk,
-    MiscMaterial,
-    MiscAmmo,
-    MiscQuestItem,
-    MiscMod,
-    ActiveConsumable,
-    WeaponMeleeOneHanded,
-    WeaponMeleeTwoHanded,
-    WeaponGunOneHanded,
-    WeaponGunTwoHanded,
-    GearHelmet,
-    GearFace,
-    GearChest,
-    GearLegs,
-    GearGloves,
-    GearBoots,
-    GearAccesory,
-    GearBackpack
+    Junk                    = 0,
+    Material                = 1,
+    Currency                = 18,
+    Ammo                    = 2,
+    QuestItem               = 3,
+
+    ConsumableFood          = 19,
+    ConsumableDrink         = 20,
+    ConsumableMedicine      = 5,
+    ConsumableUtility       = 21,
+
+    Gadget                  = 22,
+    ModWeapon               = 4,
+
+    WeaponMeleeOneHanded    = 6,
+    WeaponMeleeTwoHanded    = 7,
+    WeaponFirearmSmallArm   = 8,
+    WeaponFirearmLongArm    = 9,
+
+    GearHelmet              = 10,
+    GearFace                = 11,
+    GearChest               = 12,
+    GearLegs                = 13,
+    GearGloves              = 14,
+    GearBoots               = 15,
+    GearBack                = 17,
+    GearAccessory           = 16
 }
 
 public enum enumItemRarity
@@ -42,8 +56,8 @@ public enum enumSlotType
     GearLegs,
     GearGloves,
     GearBoots,
-    GearAccesory,
-    GearBackpack
+    GearAccessory,
+    GearBack
 }
 
 public enum enumInventorySlotHotkeyGroup

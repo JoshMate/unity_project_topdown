@@ -1,12 +1,12 @@
 /// <summary>How a random value is distributed between its minimum and maximum.</summary>
 public enum enumRandomCurve
 {
-    // Every value is equally likely
+    // One roll: every value is equally likely
     Random,
-    // Middle values are more common than the extremes
+    // Average of three rolls: middle values are more common than the extremes
     BellCurve,
-    // Lower values are most common, fading off linearly towards higher ones
+    // Lowest of three rolls: low values are most common, fading off towards higher ones
     CliffCurve,
-    // Higher values are most common, fading off linearly towards lower ones
+    // Highest of three rolls: high values are most common, fading off towards lower ones
     RampCurve
 }

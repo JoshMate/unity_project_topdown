@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>One weighted option in a loot table: what to create and how many.</summary>
+/// <summary>One weighted option in a loot table: what to create, how many and with what durability.</summary>
 [System.Serializable]
 public class F_LootTable_Entry
 {
@@ -25,6 +25,8 @@ public class F_LootTable_Entry
     public int lootEntryCountMax = lootEntryCountLowest;
     // How the count is distributed between min and max
     public enumRandomCurve lootEntryCountType = enumRandomCurve.Random;
+    // Durability rolled for each item this entry creates
+    public F_LootTable_Durability lootEntryDurability = new F_LootTable_Durability();
 
     /// <summary>Whether this entry can be picked: it has an object assigned and a weight above zero.</summary>
     public bool IsLootable => lootEntryObject != null && lootEntryWeight > lootEntryWeightMin;

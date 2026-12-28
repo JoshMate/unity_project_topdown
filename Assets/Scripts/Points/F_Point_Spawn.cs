@@ -26,16 +26,16 @@ public class F_Point_Spawn : F_Point
     public List<GameObject> SpawnFromLootTable()
     {
         List<GameObject> spawnedObjects = new List<GameObject>();
-        if (spawnLootTable != null && spawnLootTable.RollLoot(out GameObject lootObject, out int lootCount))
+        if (spawnLootTable != null && spawnLootTable.RollLoot(out GameObject lootObject, out int lootCount, out F_LootTable_Durability lootDurability))
         {
-            SpawnLoot(lootObject, lootCount, spawnedObjects);
+            SpawnLoot(lootObject, lootCount, lootDurability, spawnedObjects);
         }
 
         return spawnedObjects;
     }
 
     // Spawns the rolled count of a template, splitting items into stacks no larger than their max count
-    private void SpawnLoot(GameObject lootObject, int lootCount, List<GameObject> spawnedObjects)
+    private void SpawnLoot(GameObject lootObject, int lootCount, F_LootTable_Durability lootDurability, List<GameObject> spawnedObjects)
     {
         F_Item templateItem = lootObject.GetComponent<F_Item>();
         int countPerInstance = templateItem != null ? Mathf.Max(1, templateItem.ItemCountMaxValue) : 1;
@@ -47,7 +47,9 @@ public class F_Point_Spawn : F_Point
             GameObject spawnedObject = SpawnInstance(lootObject);
             if (templateItem != null)
             {
-                spawnedObject.GetComponent<F_Item>().itemCount = instanceCount;
+                F_Item spawnedItem = spawnedObject.GetComponent<F_Item>();
+                spawnedItem.itemCount = instanceCount;
+                lootDurability.RollItemDurability(spawnedItem);
             }
 
             spawnedObjects.Add(spawnedObject);

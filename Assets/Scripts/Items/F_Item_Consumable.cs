@@ -24,6 +24,8 @@ public class F_Item_Consumable : F_Item
     private const EnumSoundType consumableSoundType = EnumSoundType.Spatial;
     private const EnumSoundLoudness consumableSoundUseLoudness = EnumSoundLoudness.EffectImpactTiny;
     private const float consumableSoundVolume = 100f;
+    // Applied when an item type that isn't a consumable type is selected
+    private const enumItemType consumableDefaultItemType = enumItemType.ConsumableUtility;
 
     [Header("Consumable Stats")]
     // Seconds after activating before the effects apply and the item is consumed; the player's hands are busy meanwhile
@@ -56,11 +58,15 @@ public class F_Item_Consumable : F_Item
     /// <summary>Seconds between starting to use this consumable and its effects being applied.</summary>
     public override float ItemUseDelay => Mathf.Max(consumableUseTimeDelayMin, consumableUseTimeDelay);
 
-    /// <summary>Keeps consumables as active consumables, so they fit quick slots, and the use delay non-negative.</summary>
+    /// <summary>Keeps the item type as one of the consumable types, so it fits quick slots, and the use delay non-negative.</summary>
     protected override void ValidateItemData()
     {
         base.ValidateItemData();
-        itemType = enumItemType.ActiveConsumable;
+        if (!F_Utility_Helper_Inventory.IsConsumableItemType(itemType))
+        {
+            itemType = consumableDefaultItemType;
+        }
+
         consumableUseTimeDelay = Mathf.Max(consumableUseTimeDelayMin, consumableUseTimeDelay);
     }
 

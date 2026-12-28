@@ -24,14 +24,14 @@ public static class F_Utility_Helper_Inventory
             return true;
         }
 
-        if (slotToCheck.slotType == enumSlotType.GearAccesory)
+        if (slotToCheck.slotType == enumSlotType.GearAccessory)
         {
-            return itemToCheck.itemType == enumItemType.GearAccesory;
+            return itemToCheck.itemType == enumItemType.GearAccessory;
         }
 
-        if (slotToCheck.slotType == enumSlotType.GearBackpack)
+        if (slotToCheck.slotType == enumSlotType.GearBack)
         {
-            return itemToCheck.itemType == enumItemType.GearBackpack;
+            return itemToCheck.itemType == enumItemType.GearBack;
         }
 
         if (slotToCheck.slotType == enumSlotType.GearBoots)
@@ -66,22 +66,31 @@ public static class F_Utility_Helper_Inventory
 
         if (slotToCheck.slotType == enumSlotType.MiscActive)
         {
-            return itemToCheck.itemType == enumItemType.ActiveConsumable;
+            return IsConsumableItemType(itemToCheck.itemType);
         }
 
         if (slotToCheck.slotType == enumSlotType.WeaponPrimary)
         {
-            return itemToCheck.itemType == enumItemType.WeaponGunTwoHanded ||
+            return itemToCheck.itemType == enumItemType.WeaponFirearmLongArm ||
                    itemToCheck.itemType == enumItemType.WeaponMeleeTwoHanded;
         }
 
         if (slotToCheck.slotType == enumSlotType.WeaponSecondary)
         {
-            return itemToCheck.itemType == enumItemType.WeaponGunOneHanded ||
+            return itemToCheck.itemType == enumItemType.WeaponFirearmSmallArm ||
                    itemToCheck.itemType == enumItemType.WeaponMeleeOneHanded;
         }
 
         return false;
+    }
+
+    /// <summary>Returns whether the item type is a consumable type, which can be placed in quick slots.</summary>
+    public static bool IsConsumableItemType(enumItemType itemType)
+    {
+        return itemType == enumItemType.ConsumableFood ||
+               itemType == enumItemType.ConsumableDrink ||
+               itemType == enumItemType.ConsumableMedicine ||
+               itemType == enumItemType.ConsumableUtility;
     }
 
     /// <summary>Creates new item instances from a template, stacks them where possible, and drops any remainder at the player.</summary>
@@ -153,8 +162,9 @@ public static class F_Utility_Helper_Inventory
     /// <param name="itemTemplate">The item prefab used as the instance template.</param>
     /// <param name="count">The number of items to add.</param>
     /// <param name="container">The container that receives the new item instances.</param>
+    /// <param name="onItemCreated">Called with each new item instance, e.g. to roll its durability; not called for stacks that only grow.</param>
     /// <returns>The number of items actually added.</returns>
-    public static int AddItemToContainer(F_Item itemTemplate, int count, F_Ent_Container container)
+    public static int AddItemToContainer(F_Item itemTemplate, int count, F_Ent_Container container, System.Action<F_Item> onItemCreated = null)
     {
         if (itemTemplate == null || container == null || count <= 0)
         {
@@ -195,6 +205,7 @@ public static class F_Utility_Helper_Inventory
                 // in the container's scene so it is not destroyed when the active (loading) scene unloads
                 SceneManager.MoveGameObjectToScene(newItem.gameObject, container.gameObject.scene);
                 newItem.SetInventoryStoredState(true);
+                onItemCreated?.Invoke(newItem);
                 containerItems[slotIndex] = newItem;
                 remainingCount -= stackCount;
             }

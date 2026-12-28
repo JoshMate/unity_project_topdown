@@ -218,6 +218,15 @@ public abstract class F_Item_Weapon : F_Item
         }
     }
 
+    /// <summary>Sets the weapon's permanent durability loss, then its current durability limited to what remains.</summary>
+    /// <param name="durabilityCurrent">The durability the weapon has left.</param>
+    /// <param name="durabilityMaxLost">The maximum durability the weapon has permanently lost.</param>
+    public override void SetItemDurability(float durabilityCurrent, float durabilityMaxLost)
+    {
+        weaponDurabilityMaxLost = Mathf.Clamp(durabilityMaxLost, weaponDurabilityMin, weaponDurabilityMax);
+        weaponDurabilityCurrent = Mathf.Clamp(durabilityCurrent, weaponDurabilityMin, GetDurabilityMaxEffective());
+    }
+
     /// <summary>Maximum durability currently available after permanent losses are removed.</summary>
     public float GetDurabilityMaxEffective()
     {
