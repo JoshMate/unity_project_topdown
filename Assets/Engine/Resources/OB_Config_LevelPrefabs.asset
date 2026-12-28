@@ -103,6 +103,136 @@ MonoBehaviour:
     prefabWorldShape: 0
     prefabWorldMaterial: 0
     prefabIsPoint: 0
+  - prefabId: d802c4e51cbf16a44bf7e22e7c6051a4
+    prefabObject: {fileID: 6494980212133994328, guid: d802c4e51cbf16a44bf7e22e7c6051a4, type: 3}
+    prefabDisplayName: Composite
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: c4041ad5e64715149b52e8c1c9361fca, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 8aad9f92cec14f6488fd924636ac7b5b
+    prefabObject: {fileID: 5321055883123448455, guid: 8aad9f92cec14f6488fd924636ac7b5b, type: 3}
+    prefabDisplayName: Dirt
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 410c6bda3ba1a8642abcbc6afd7f2e87, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: e21243c873e0de849b62d04f92512f62
+    prefabObject: {fileID: 3798558119776379754, guid: e21243c873e0de849b62d04f92512f62, type: 3}
+    prefabDisplayName: Glass
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: f39da9f9703a3c441ad1cb56306e1968, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 1f9c705fe3f941e49a874dfb30131c73
+    prefabObject: {fileID: 2074687959312286669, guid: 1f9c705fe3f941e49a874dfb30131c73, type: 3}
+    prefabDisplayName: Grass
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: f93d730206805cf479e85edc5bc57897, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: c07ed74dc4636f14792428e614fc8aab
+    prefabObject: {fileID: 8038734291956699982, guid: c07ed74dc4636f14792428e614fc8aab, type: 3}
+    prefabDisplayName: Meat
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: ec52c1ce7eb765346b3baf12112661db, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 9bd85881b571fdf42a6c6450702969b8
+    prefabObject: {fileID: 7396776660905704710, guid: 9bd85881b571fdf42a6c6450702969b8, type: 3}
+    prefabDisplayName: Metal
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: e2413d108882134429999b2995e2a693, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 9781526fe7f974648b107eb0313295a0
+    prefabObject: {fileID: 7581665234456591139, guid: 9781526fe7f974648b107eb0313295a0, type: 3}
+    prefabDisplayName: Perspex
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 7ecd33a1417235046a1a6711fff98f20, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 508a8d5b082090149b58cce3d0ea6be1
+    prefabObject: {fileID: 8406697823613145696, guid: 508a8d5b082090149b58cce3d0ea6be1, type: 3}
+    prefabDisplayName: Plastic
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 07fe3b0ccdd4b7f42858ab5bb6947d53, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 03653909ee87cb54392f3e764a908df0
+    prefabObject: {fileID: 5897520523254566005, guid: 03653909ee87cb54392f3e764a908df0, type: 3}
+    prefabDisplayName: Sand
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 64ba724f08d3824409921fa4155f6c92, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: bc4a44d3a4c5d6348998b9296fe50b61
+    prefabObject: {fileID: 4229431180552576967, guid: bc4a44d3a4c5d6348998b9296fe50b61, type: 3}
+    prefabDisplayName: Snow
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: db4227f3c821e06488a47486dd087a7d, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 91a1b6d8d9b3d5546abe24818bbdfcb2
+    prefabObject: {fileID: 4403728713869229055, guid: 91a1b6d8d9b3d5546abe24818bbdfcb2, type: 3}
+    prefabDisplayName: Stone
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 6292d98289a818444bafc198ef363739, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 7ec44397ec00a1d4e99c0c1c19d43f02
+    prefabObject: {fileID: 3635011667802430521, guid: 7ec44397ec00a1d4e99c0c1c19d43f02, type: 3}
+    prefabDisplayName: Water
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 91a813c53cbf47a4184c54872f3cbb16, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 1997d5c2220ba9b419d3ec71ce5a9822
+    prefabObject: {fileID: 4979365182835161477, guid: 1997d5c2220ba9b419d3ec71ce5a9822, type: 3}
+    prefabDisplayName: Wood
+    prefabCategoryPath: Items/Materials
+    prefabIconSprite: {fileID: 21300000, guid: 933b55ae9d8a88342ab1afc83ca639bc, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
   - prefabId: ab4d493efe9d07c43bf0c52191b3ff85
     prefabObject: {fileID: 5194119782603112733, guid: ab4d493efe9d07c43bf0c52191b3ff85, type: 3}
     prefabDisplayName: Ak47

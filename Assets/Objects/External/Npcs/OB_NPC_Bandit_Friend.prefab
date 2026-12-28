@@ -94,9 +94,9 @@ MonoBehaviour:
   npcPersonalityMemoryDuration: 20
   npcPersonalityLOSConeSize: 180
   npcIdleWanderRange: 6
-  npcStatWanderWaitTimeMin: 1
-  npcStatWanderWaitTimeMax: 6
-  npcStatWanderSpeedMultiplier: 0.5
+  npcIdleWanderWaitTimeMin: 1
+  npcIdleWanderWaitTimeMax: 6
+  npcIdleWanderSpeedMultiplier: 0.5
 --- !u!212 &1638702732451332049
 SpriteRenderer:
   serializedVersion: 2
