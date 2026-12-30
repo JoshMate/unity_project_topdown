@@ -430,25 +430,22 @@ MonoBehaviour:
   entInfoName: Player
   entInfoDescription: The Player controlled character
   entFeatureMaterial: 11
-  entFeatureOverrideMaterialHealth: 1
   entStatHealth: 100
   entStatHealthMax: 100
-  entStatToxic: 0
-  entStatToxicMax: 1000
-  entFeatureOverrideResistances: 1
-  entResistanceMelee: 0
-  entResistanceBullet: 0
-  entResistanceEnergy: 0
-  entResistanceFire: 0
-  entResistanceExplosive: 0
-  entResistanceToxic: 0
+  characterStatToxic: 0
+  characterStatToxicMax: 1000
+  characterResistanceMelee: 0
+  characterResistanceBullet: 0
+  characterResistanceEnergy: 0
+  characterResistanceFire: 0
+  characterResistanceExplosive: 0
+  characterResistanceToxic: 0
   entFeatureCanSeeThrough: 0
   entFeatureCanWalkThrough: 0
   entFeatureCanShootOver: 0
   entFeatureShatterOnDeath: 1
   entFeatureCreateBloodOnHit: 1
   entFeatureCreateDecalOnDestroy: 1
-  entFeatureOverrideMaterialStats: 0
   characterFaction: 0
   characterStatStamina: 100
   characterStatStaminaMax: 100

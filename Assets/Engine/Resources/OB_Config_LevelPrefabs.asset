@@ -353,26 +353,6 @@ MonoBehaviour:
     prefabWorldShape: 0
     prefabWorldMaterial: 0
     prefabIsPoint: 1
-  - prefabId: 69f94e68078b1d4458b5af78e27c4578
-    prefabObject: {fileID: 2869604562255069208, guid: 69f94e68078b1d4458b5af78e27c4578, type: 3}
-    prefabDisplayName: Test Random Ammo
-    prefabCategoryPath: Points/ItemSpawns
-    prefabIconSprite: {fileID: 21300000, guid: db4f81f2c0f6ed043b5c6580cf91b03c, type: 3}
-    prefabIconLabel: Test Random Ammo
-    prefabIsWorld: 0
-    prefabWorldShape: 0
-    prefabWorldMaterial: 0
-    prefabIsPoint: 1
-  - prefabId: f3df2ada3a8381f4b83ed58091158f7f
-    prefabObject: {fileID: 2869604562255069208, guid: f3df2ada3a8381f4b83ed58091158f7f, type: 3}
-    prefabDisplayName: Test Random Weapon
-    prefabCategoryPath: Points/ItemSpawns
-    prefabIconSprite: {fileID: 21300000, guid: db4f81f2c0f6ed043b5c6580cf91b03c, type: 3}
-    prefabIconLabel: Test Random Weapon
-    prefabIsWorld: 0
-    prefabWorldShape: 0
-    prefabWorldMaterial: 0
-    prefabIsPoint: 1
   - prefabId: f78afb6b85e34f1448567a9319c1c96f
     prefabObject: {fileID: 7159448023948557509, guid: f78afb6b85e34f1448567a9319c1c96f, type: 3}
     prefabDisplayName: Bandit Friend

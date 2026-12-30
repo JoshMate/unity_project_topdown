@@ -18,8 +18,16 @@ public static class F_Utility_Config_Loot
 
     // Weight shared by every item when a loot table selects by rarity, so all are equally likely
     public const float cfgLootEvenWeight = 1f;
-    // How many of the chosen item are created; manual entries configure their own counts instead
-    public const int cfgLootSelectionItemCount = 1;
+
+    // ---------------------------------------------------------------------------------------------
+    // Count limits
+    // ---------------------------------------------------------------------------------------------
+
+    // The fewest of anything a successful roll creates
+    public const int cfgLootCountLowest = 1;
+    // Slider limits for counts set as a percentage of the picked item's max count
+    public const float cfgLootCountPercentLowest = 0f;
+    public const float cfgLootCountPercentHighest = 100f;
 
     // ---------------------------------------------------------------------------------------------
     // Durability slider limits

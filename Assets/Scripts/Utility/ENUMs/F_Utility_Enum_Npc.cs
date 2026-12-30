@@ -15,7 +15,7 @@ public enum enumNpcState
     Hold,
     // Moving to a spot with a clear shot because a friendly is in its line of fire
     Reposition,
-    // Following the ally it guards
+    // Catching up with the ally it is staying close to or helping
     Follow,
     // Heading to where it last saw its target, which it can no longer see
     Search,
@@ -48,11 +48,19 @@ public enum enumNpcPersonalityCombatApproach
     // Gets to cover and defends itself, but never charges the target
     DefensiveMobile,
     // Never moves; returns fire on the spot, even when out of ammo or out of range
-    DefensiveStationary,
-    // Guards an ally (the player when nearby): stays very close, fights beside it and always catches up before fighting or defending
-    BodyGuardClose,
-    // Guards an ally (the player when nearby): fights independently using cover and repositioning, then follows once the threat has gone
-    BodyGuardLoose
+    DefensiveStationary
+}
+
+/// <summary>How an NPC works with its allies, whatever its combat approach. Each value maps to a teamwork profile in F_Utility_Config_Npc.</summary>
+/// <remarks>Serialised by index: only append new values at the end, never reorder or remove existing ones.</remarks>
+public enum enumNpcPersonalityTeamwork
+{
+    // Does its own thing with no care for what its allies are doing
+    LoneWolf,
+    // Does its own thing until a nearby ally gets into a fight, then joins in and fights loosely around that ally
+    HelpAlliesInNeed,
+    // Helps allies in fights, and out of combat stays close to them (the player when nearby), wandering around them
+    StayCloseSquad
 }
 
 /// <summary>

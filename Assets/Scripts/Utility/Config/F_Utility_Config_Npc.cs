@@ -28,25 +28,11 @@ public readonly struct F_NpcCombatProfile
     public readonly bool profileAttacksOutOfRange;
     // Whether the NPC keeps pulling the trigger on an empty firearm with no ammo left
     public readonly bool profileDryFiresWhenEmpty;
-    // Whether the NPC picks a friendly to guard (the player when nearby, otherwise the closest ally) and follows it instead of wandering
-    public readonly bool profileGuardsAlly;
-    // While not fighting, the guard follows once further than this from its guarded ally
-    public readonly float profileGuardFollowDistance;
-    // While fighting, the guard drops everything to catch up once further than this from its guarded ally, and never moves further away
-    public readonly float profileGuardLeashDistance;
-    // While not fighting and within its follow distance, whether the guard wanders around its guarded ally instead of standing beside it
-    public readonly bool profileGuardWandersNearWard;
-    // Whether the NPC leaves what it is doing to investigate hostile sounds it hears
-    public readonly bool profileInvestigatesSounds;
 
     public F_NpcCombatProfile(bool canMove, enumNpcApproachMode approachFirearm, enumNpcApproachMode approachMelee,
         bool holdsAtFiringRange, bool coverWhenReloading, bool coverWhenHit, bool coverWhenNoticed, float coverHoldTime,
-        bool sprintsWhenApproaching, bool attacksOutOfRange, bool dryFiresWhenEmpty,
-        bool guardsAlly, float guardFollowDistance, float guardLeashDistance, bool guardWandersNearWard,
-        bool investigatesSounds)
+        bool sprintsWhenApproaching, bool attacksOutOfRange, bool dryFiresWhenEmpty)
     {
-        profileInvestigatesSounds = investigatesSounds;
-        profileGuardWandersNearWard = guardWandersNearWard;
         profileCanMove = canMove;
         profileApproachFirearm = approachFirearm;
         profileApproachMelee = approachMelee;
@@ -58,9 +44,30 @@ public readonly struct F_NpcCombatProfile
         profileSprintsWhenApproaching = sprintsWhenApproaching;
         profileAttacksOutOfRange = attacksOutOfRange;
         profileDryFiresWhenEmpty = dryFiresWhenEmpty;
-        profileGuardsAlly = guardsAlly;
-        profileGuardFollowDistance = guardFollowDistance;
-        profileGuardLeashDistance = guardLeashDistance;
+    }
+}
+
+/// <summary>
+/// How an NPC works with its allies. Kept apart from its combat profile so any teamwork personality works with any combat
+/// approach; a new one is a new enumNpcPersonalityTeamwork value plus a profile in F_Utility_Config_Npc.GetTeamworkProfile.
+/// </summary>
+public readonly struct F_NpcTeamworkProfile
+{
+    // Whether the NPC joins in when a nearby ally gets into a fight
+    public readonly bool profileHelpsAllies;
+    // While fighting alongside an ally, the furthest the NPC strays from it before catching up
+    public readonly float profileCombatLeashDistance;
+    // Whether the NPC stays near an ally (the player when nearby, otherwise the closest) while not fighting, wandering around it instead of its spawn point
+    public readonly bool profileStaysWithAllies;
+    // While not fighting, the NPC catches up once further than this from the ally it stays with
+    public readonly float profileFollowDistance;
+
+    public F_NpcTeamworkProfile(bool helpsAllies, float combatLeashDistance, bool staysWithAllies, float followDistance)
+    {
+        profileHelpsAllies = helpsAllies;
+        profileCombatLeashDistance = combatLeashDistance;
+        profileStaysWithAllies = staysWithAllies;
+        profileFollowDistance = followDistance;
     }
 }
 
@@ -213,35 +220,27 @@ public static class F_Utility_Config_Npc
     // Seconds an NPC sticks to melee after switching to it because a friendly blocked its shot and it found no clear shot nearby
     public const float cfgNpcFriendlyFireMeleeModeDuration = 3f;
 
-    // Constants Public: Body guards
-    // Seconds between a body guard's checks for who it should guard
-    public const float cfgNpcGuardWardScanInterval = 0.5f;
-    // Furthest distance a body guard looks for an ally to guard; it lets go of an ally further than this
-    public const float cfgNpcGuardWardSearchRange = 15f;
-    // A friendly player within this distance always becomes the body guard's focus
-    public const float cfgNpcGuardPlayerPriorityRange = 10f;
-    // A body guard catching up sprints (when it can sprint) while further than this from its guarded ally
-    public const float cfgNpcGuardSprintDistance = 4f;
-    // A body guard catching up heads for this fraction of its follow distance from its guarded ally, so it doesn't stop and start at the edge
-    public const float cfgNpcGuardFollowArriveFraction = 0.6f;
-    // A wandering body guard picks wander points within this fraction of its follow distance from its guarded ally
-    public const float cfgNpcGuardWanderRangeFraction = 0.6f;
+    // Constants Public: Teamwork (see enumNpcPersonalityTeamwork)
+    // An NPC that helps its allies joins fights involving an ally within this distance
+    public const float cfgNpcTeamworkHelpRange = 15f;
+    // Seconds between an NPC's checks for which ally it should stay with
+    public const float cfgNpcTeamworkCompanionScanInterval = 0.5f;
+    // Furthest distance an NPC looks for an ally to stay with; it lets go of an ally further than this
+    public const float cfgNpcTeamworkCompanionSearchRange = 15f;
+    // A friendly player within this distance is always the ally an NPC stays with
+    public const float cfgNpcTeamworkPlayerPriorityRange = 10f;
+    // An NPC catching up with an ally sprints (when it can sprint) while further than this from it
+    public const float cfgNpcTeamworkSprintDistance = 4f;
+    // An NPC catching up heads for this fraction of the distance it is allowed from its ally, so it doesn't stop and start at the edge
+    public const float cfgNpcTeamworkArriveFraction = 0.6f;
+    // An NPC staying with an ally picks wander points within this fraction of its follow distance from that ally
+    public const float cfgNpcTeamworkWanderRangeFraction = 0.6f;
 
-    // Constants Private: Body guard profile values (follow and leash distances in units)
-    private const bool cfgNpcProfileGuardsAllyNone = false;
-    private const bool cfgNpcProfileGuardWandersNearWardNone = false;
-    private const float cfgNpcProfileGuardFollowDistanceNone = 0f;
-    private const float cfgNpcProfileGuardFollowDistanceClose = 1.5f;
-    private const float cfgNpcProfileGuardFollowDistanceLoose = 5f;
-    private const float cfgNpcProfileGuardLeashDistanceClose = 5f;
-    // No leash: the guard fights freely and only follows again once the threat has gone
-    private const float cfgNpcProfileGuardLeashDistanceUnlimited = float.MaxValue;
-
-    // Constants Private: Hearing profile values (whether a personality leaves what it is doing to investigate hostile sounds)
-    private const bool cfgNpcProfileInvestigatesSoundsDefault = true;
-    // A close body guard never leaves its ally to chase a sound
-    private const bool cfgNpcProfileInvestigatesSoundsBodyGuardClose = false;
-    private const bool cfgNpcProfileInvestigatesSoundsBodyGuardLoose = true;
+    // Constants Private: Teamwork profile values (distances in units)
+    private const float cfgNpcProfileTeamworkDistanceNone = 0f;
+    // Longer than typical firing ranges, so melee allies can still reach whatever the ally they are helping is shooting at
+    private const float cfgNpcProfileTeamworkCombatLeashDistance = 12f;
+    private const float cfgNpcProfileTeamworkFollowDistance = 5f;
 
     // Constants Private: Profile values (the personality profiles below are built from these)
     private const float cfgNpcProfileCoverHoldTimeBalanced = 1.5f;
@@ -377,41 +376,34 @@ public static class F_Utility_Config_Npc
         {
             case enumNpcPersonalityCombatApproach.ChargerAggressive:
                 return new F_NpcCombatProfile(true, enumNpcApproachMode.Direct, enumNpcApproachMode.Direct,
-                    false, false, false, false, cfgNpcProfileCoverHoldTimeNone, true, false, false,
-                    cfgNpcProfileGuardsAllyNone, cfgNpcProfileGuardFollowDistanceNone, cfgNpcProfileGuardLeashDistanceUnlimited, cfgNpcProfileGuardWandersNearWardNone,
-                    cfgNpcProfileInvestigatesSoundsDefault);
+                    false, false, false, false, cfgNpcProfileCoverHoldTimeNone, true, false, false);
             case enumNpcPersonalityCombatApproach.ChargerFlanker:
                 return new F_NpcCombatProfile(true, enumNpcApproachMode.Flank, enumNpcApproachMode.Flank,
-                    false, true, false, false, cfgNpcProfileCoverHoldTimeNone, true, false, false,
-                    cfgNpcProfileGuardsAllyNone, cfgNpcProfileGuardFollowDistanceNone, cfgNpcProfileGuardLeashDistanceUnlimited, cfgNpcProfileGuardWandersNearWardNone,
-                    cfgNpcProfileInvestigatesSoundsDefault);
+                    false, true, false, false, cfgNpcProfileCoverHoldTimeNone, true, false, false);
             case enumNpcPersonalityCombatApproach.DefensiveMobile:
                 return new F_NpcCombatProfile(true, enumNpcApproachMode.None, enumNpcApproachMode.None,
-                    true, true, true, true, cfgNpcProfileCoverHoldTimeDefensive, false, false, false,
-                    cfgNpcProfileGuardsAllyNone, cfgNpcProfileGuardFollowDistanceNone, cfgNpcProfileGuardLeashDistanceUnlimited, cfgNpcProfileGuardWandersNearWardNone,
-                    cfgNpcProfileInvestigatesSoundsDefault);
+                    true, true, true, true, cfgNpcProfileCoverHoldTimeDefensive, false, false, false);
             case enumNpcPersonalityCombatApproach.DefensiveStationary:
                 return new F_NpcCombatProfile(false, enumNpcApproachMode.None, enumNpcApproachMode.None,
-                    true, false, false, false, cfgNpcProfileCoverHoldTimeNone, false, true, true,
-                    cfgNpcProfileGuardsAllyNone, cfgNpcProfileGuardFollowDistanceNone, cfgNpcProfileGuardLeashDistanceUnlimited, cfgNpcProfileGuardWandersNearWardNone,
-                    cfgNpcProfileInvestigatesSoundsDefault);
-            // Sticks to its ally: holds and shoots beside it, only closes in for melee within its short leash, never leaves for cover, never wanders
-            case enumNpcPersonalityCombatApproach.BodyGuardClose:
-                return new F_NpcCombatProfile(true, enumNpcApproachMode.None, enumNpcApproachMode.Direct,
-                    true, false, false, false, cfgNpcProfileCoverHoldTimeNone, true, false, false,
-                    true, cfgNpcProfileGuardFollowDistanceClose, cfgNpcProfileGuardLeashDistanceClose, false,
-                    cfgNpcProfileInvestigatesSoundsBodyGuardClose);
-            // Wanders near its ally, fights on its own with a defensive focus (cover, peeking, cover hopping), then returns to its ally once the threat has gone
-            case enumNpcPersonalityCombatApproach.BodyGuardLoose:
-                return new F_NpcCombatProfile(true, enumNpcApproachMode.None, enumNpcApproachMode.CoverHop,
-                    true, true, true, true, cfgNpcProfileCoverHoldTimeBalanced, false, false, false,
-                    true, cfgNpcProfileGuardFollowDistanceLoose, cfgNpcProfileGuardLeashDistanceUnlimited, true,
-                    cfgNpcProfileInvestigatesSoundsBodyGuardLoose);
+                    true, false, false, false, cfgNpcProfileCoverHoldTimeNone, false, true, true);
             default:
                 return new F_NpcCombatProfile(true, enumNpcApproachMode.Direct, enumNpcApproachMode.CoverHop,
-                    true, true, true, false, cfgNpcProfileCoverHoldTimeBalanced, true, false, false,
-                    cfgNpcProfileGuardsAllyNone, cfgNpcProfileGuardFollowDistanceNone, cfgNpcProfileGuardLeashDistanceUnlimited, cfgNpcProfileGuardWandersNearWardNone,
-                    cfgNpcProfileInvestigatesSoundsDefault);
+                    true, true, true, false, cfgNpcProfileCoverHoldTimeBalanced, true, false, false);
+        }
+    }
+
+    /// <summary>Returns the teamwork profile for a teamwork personality.</summary>
+    /// <param name="teamwork">The NPC's teamwork personality.</param>
+    public static F_NpcTeamworkProfile GetTeamworkProfile(enumNpcPersonalityTeamwork teamwork)
+    {
+        switch (teamwork)
+        {
+            case enumNpcPersonalityTeamwork.HelpAlliesInNeed:
+                return new F_NpcTeamworkProfile(true, cfgNpcProfileTeamworkCombatLeashDistance, false, cfgNpcProfileTeamworkDistanceNone);
+            case enumNpcPersonalityTeamwork.StayCloseSquad:
+                return new F_NpcTeamworkProfile(true, cfgNpcProfileTeamworkCombatLeashDistance, true, cfgNpcProfileTeamworkFollowDistance);
+            default:
+                return new F_NpcTeamworkProfile(false, cfgNpcProfileTeamworkDistanceNone, false, cfgNpcProfileTeamworkDistanceNone);
         }
     }
 }

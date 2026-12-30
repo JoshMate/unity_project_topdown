@@ -15,33 +15,11 @@ public class F_Ent : MonoBehaviour
     public enumMaterialType entFeatureMaterial;
 
     [Header("Ent Health Stats")]
-    // When enabled, this ent uses its prefab health values instead of its material health settings.
-    public bool entFeatureOverrideMaterialHealth = false;
+    // Set by hand for characters; for every other ent prefab F_Editor_EntHealthSync fills both values from OB_Config_EntMaterials
     // Current health points when this reaches zero the entity should run a on death method 
     public float entStatHealth = 100f;
     // Max health points, current health can't go above this
     public float entStatHealthMax = 100f;
-    // How much toxic damage this ent has taken
-    public float entStatToxic = 0f;
-    // How much toxic damage this ent can take
-    public float entStatToxicMax = 1000f;
-
-    [Header("Ent Resistance Stats")]
-    // When enabled, this ent uses its prefab resistance values instead of its material resistance settings.
-    public bool entFeatureOverrideResistances = false;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceMelee = 0.0f;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceBullet = 0.0f;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceEnergy = 0.0f;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceFire = 0.0f;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceExplosive = 0.0f;
-    // How much to reduce incoming damage of this type by 1.0 fully immune. 0.0 takes full damge.
-    [Range(entResistanceMin, entResistanceMax)] public float entResistanceToxic = 0.0f;
-    
 
     [Header("Ent Features")]
     // Whether or not this ent blocks npcs vision (reserved for NPC vision)
@@ -71,8 +49,6 @@ public class F_Ent : MonoBehaviour
     [Header("Constants Private")]
     private const float entHealthFloor = 0f;
     private const float entStatMultiplierUnchanged = 1f;
-    private const float entResistanceMin = 0f;
-    private const float entResistanceMax = 1f;
     private const float entSoundVolume = 100f;
     // How far hearing systems hear this ent being hit (bullet and melee impacts) and being destroyed
     private const EnumSoundLoudness entSoundHitLoudness = EnumSoundLoudness.EffectImpactSmall;
@@ -80,8 +56,6 @@ public class F_Ent : MonoBehaviour
     private const float entKnockbackMinimumDirectionSqr = 0.0001f;
 
     [Header("Privates")]
-    // Kept hidden so existing prefabs retain the previous override-both behaviour after the split.
-    [SerializeField, HideInInspector] private bool entFeatureOverrideMaterialStats = false;
     private bool entIsDead = false;
     // Knockback speed added on top of a mover's own movement; fades over time
     private Vector2 entKnockbackVelocity;
@@ -121,23 +95,6 @@ public class F_Ent : MonoBehaviour
     protected virtual void Awake()
     {
         entRigidbody = GetComponent<Rigidbody2D>();
-
-        // Preserve the old combined setting on existing prefab and scene data.
-        if (entFeatureOverrideMaterialStats)
-        {
-            entFeatureOverrideMaterialHealth = true;
-            entFeatureOverrideResistances = true;
-        }
-
-        if (!entFeatureOverrideMaterialHealth)
-        {
-            ApplyMaterialHealthStats();
-        }
-        if (!entFeatureOverrideResistances)
-        {
-            ApplyMaterialResistanceStats();
-        }
-
         entStatHealth = Mathf.Clamp(entStatHealth, entHealthFloor, entStatHealthMax);
         ApplyMaterialConfig();
         if (IsMover)
@@ -149,43 +106,6 @@ public class F_Ent : MonoBehaviour
         {
             gameObject.AddComponent<F_Ent_HealthBar>();
         }
-    }
-
-    /// <summary>Copies the health maximum configured for this ent's material, and starts it at full health.</summary>
-    public void ApplyMaterialHealthStats()
-    {
-        F_Ent_MaterialSettings settings = F_Logic_Globals.GetEntMaterialSettings(entFeatureMaterial);
-        if (settings == null)
-        {
-            return;
-        }
-
-        entStatHealthMax = settings.materialHealthMax;
-        entStatHealth = settings.materialHealthMax;
-    }
-
-    /// <summary>Copies the resistances configured for this ent's material.</summary>
-    public void ApplyMaterialResistanceStats()
-    {
-        F_Ent_MaterialSettings settings = F_Logic_Globals.GetEntMaterialSettings(entFeatureMaterial);
-        if (settings == null)
-        {
-            return;
-        }
-
-        entResistanceMelee = settings.materialResistanceMelee;
-        entResistanceBullet = settings.materialResistanceBullet;
-        entResistanceEnergy = settings.materialResistanceEnergy;
-        entResistanceFire = settings.materialResistanceFire;
-        entResistanceExplosive = settings.materialResistanceExplosive;
-        entResistanceToxic = settings.materialResistanceToxic;
-    }
-
-    /// <summary>Copies the health maximum and resistances configured for this ent's material.</summary>
-    public void ApplyMaterialStats()
-    {
-        ApplyMaterialHealthStats();
-        ApplyMaterialResistanceStats();
     }
 
     /// <summary>Copies the hit sound, death sound and blood colours configured for this ent's material.</summary>
@@ -273,7 +193,7 @@ public class F_Ent : MonoBehaviour
         entKnockbackVelocity = Vector2.MoveTowards(entKnockbackVelocity, Vector2.zero, F_Utility_Config_Physics.cfgPhysicsKnockbackDecayRate * Time.deltaTime);
     }
 
-    /// <summary>Applies damage after the source's damage dealt multiplier and this ent's resistance. Toxic damage fills the toxic stat instead of reducing health.</summary>
+    /// <summary>Applies damage after the source's damage dealt multiplier and, for characters only, the target's resistance.</summary>
     /// <param name="rawDamage">Damage before resistance.</param>
     /// <param name="damageType">The damage type.</param>
     /// <param name="damageSource">The object that caused the damage, if known.</param>
@@ -299,16 +219,7 @@ public class F_Ent : MonoBehaviour
             CreateHitBlood(finalDamage, hitDirection, hitPoint);
         }
 
-        if (damageType == enumDamageType.Toxic)
-        {
-            entStatToxic = Mathf.Clamp(entStatToxic + finalDamage, entHealthFloor, entStatToxicMax);
-            OnDamaged?.Invoke(this, finalDamage, damageType);
-            OnAnyEntDamaged?.Invoke(this, finalDamage, damageType, damageSource);
-            PlayEntSound(entMaterialHitSounds, entSoundHitLoudness, damageSource);
-            return finalDamage;
-        }
-
-        entStatHealth = Mathf.Max(entHealthFloor, entStatHealth - finalDamage);
+        ApplyDamageToStats(finalDamage, damageType);
         OnDamaged?.Invoke(this, finalDamage, damageType);
         OnAnyEntDamaged?.Invoke(this, finalDamage, damageType, damageSource);
 
@@ -322,6 +233,12 @@ public class F_Ent : MonoBehaviour
         }
 
         return finalDamage;
+    }
+
+    // Every damage type reduces health by default; override for types that affect another stat instead.
+    protected virtual void ApplyDamageToStats(float finalDamage, enumDamageType damageType)
+    {
+        entStatHealth = Mathf.Max(entHealthFloor, entStatHealth - finalDamage);
     }
 
     /// <summary>Restores health up to the maximum. Ignored when dead.</summary>
@@ -348,21 +265,6 @@ public class F_Ent : MonoBehaviour
         return restored;
     }
 
-    /// <summary>Reduces the toxic stat, clamped to zero.</summary>
-    /// <param name="amount">Toxic to remove.</param>
-    /// <returns>The amount actually removed.</returns>
-    public float ReduceToxic(float amount)
-    {
-        if (amount <= 0f)
-        {
-            return 0f;
-        }
-
-        float previousToxic = entStatToxic;
-        entStatToxic = Mathf.Max(entHealthFloor, entStatToxic - amount);
-        return previousToxic - entStatToxic;
-    }
-
     /// <summary>Changes health by a signed amount: positive heals up to the maximum, negative deals typeless damage down to zero.</summary>
     /// <param name="amount">Signed health change.</param>
     /// <param name="changeSource">The object that caused the change, if known.</param>
@@ -372,21 +274,6 @@ public class F_Ent : MonoBehaviour
         return amount >= 0f
             ? Heal(amount, changeSource)
             : -TakeDamage(-amount, enumDamageType.Typeless, changeSource);
-    }
-
-    /// <summary>Changes the toxic stat by a signed amount, clamped between zero and the maximum, ignoring toxic resistance.</summary>
-    /// <param name="amount">Signed toxic change.</param>
-    /// <returns>The signed amount toxic actually changed by.</returns>
-    public float ChangeToxic(float amount)
-    {
-        if (entIsDead)
-        {
-            return 0f;
-        }
-
-        float previousToxic = entStatToxic;
-        entStatToxic = Mathf.Clamp(entStatToxic + amount, entHealthFloor, entStatToxicMax);
-        return entStatToxic - previousToxic;
     }
 
     // Kills this ent; the killer is credited with the destroy sound.

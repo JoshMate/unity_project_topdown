@@ -29,6 +29,15 @@ public class F_LootTable : ScriptableObject
     // One item of this rarity is picked, with every item equally likely
     public enumItemRarity lootTableItemRarity = enumItemRarity.Rarity00Junk;
 
+    [Header("Selection Count (% Of The Picked Item's Max Count)")]
+    // Lowest and highest count for items picked by type or rarity; always creates at least one. Manual entries use their own counts instead
+    [Range(F_Utility_Config_Loot.cfgLootCountPercentLowest, F_Utility_Config_Loot.cfgLootCountPercentHighest)]
+    public float lootTableSelectionCountMinPercent = F_Utility_Config_Loot.cfgLootCountPercentLowest;
+    [Range(F_Utility_Config_Loot.cfgLootCountPercentLowest, F_Utility_Config_Loot.cfgLootCountPercentHighest)]
+    public float lootTableSelectionCountMaxPercent = F_Utility_Config_Loot.cfgLootCountPercentLowest;
+    // How the count is distributed between min and max
+    public enumRandomCurve lootTableSelectionCountType = enumRandomCurve.Random;
+
     // Durability rolled for items picked by type or rarity; manual entries use their own instead
     public F_LootTable_Durability lootTableSelectionDurability = new F_LootTable_Durability();
 
@@ -38,6 +47,7 @@ public class F_LootTable : ScriptableObject
 
     private void OnValidate()
     {
+        lootTableSelectionCountMaxPercent = Mathf.Max(lootTableSelectionCountMinPercent, lootTableSelectionCountMaxPercent);
         lootTableSelectionDurability.ValidateDurability();
         foreach (F_LootTable_Entry lootEntry in lootTableEntries)
         {
@@ -85,9 +95,19 @@ public class F_LootTable : ScriptableObject
         }
 
         lootObject = lootItem.gameObject;
-        lootCount = F_Utility_Config_Loot.cfgLootSelectionItemCount;
+        lootCount = F_Utility_Helper_Random.RollIntegerInRange(
+            GetSelectionCount(lootItem, lootTableSelectionCountMinPercent),
+            GetSelectionCount(lootItem, lootTableSelectionCountMaxPercent),
+            lootTableSelectionCountType);
         lootDurability = lootTableSelectionDurability;
         return true;
+    }
+
+    // Converts a percentage of the item's max count to a whole count, never below the lowest loot count
+    private static int GetSelectionCount(F_Item lootItem, float countPercent)
+    {
+        float countFraction = countPercent / F_Utility_Config_Loot.cfgLootCountPercentHighest;
+        return Mathf.Max(F_Utility_Config_Loot.cfgLootCountLowest, Mathf.RoundToInt(lootItem.ItemCountMaxValue * countFraction));
     }
 
     // Items that do not match the selection weigh nothing, so they are never picked

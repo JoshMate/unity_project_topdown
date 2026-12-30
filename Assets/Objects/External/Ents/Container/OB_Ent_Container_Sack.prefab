@@ -186,25 +186,14 @@ MonoBehaviour:
   entInfoName: Sack
   entInfoDescription: A cloth sack that can hold a few items.
   entFeatureMaterial: 8
-  entStatHealth: 100
-  entStatHealthMax: 100
-  entStatToxic: 0
-  entStatToxicMax: 1000
-  entResistanceMelee: 0
-  entResistanceBullet: 0
-  entResistanceEnergy: 0
-  entResistanceFire: 0
-  entResistanceExplosive: 0
-  entResistanceToxic: 0
-  entFeatureOverrideMaterialHealth: 0
-  entFeatureOverrideResistances: 0
+  entStatHealth: 1000
+  entStatHealthMax: 1000
   entFeatureCanSeeThrough: 1
   entFeatureCanWalkThrough: 1
   entFeatureCanShootOver: 1
   entFeatureShatterOnDeath: 1
   entFeatureCreateBloodOnHit: 1
   entFeatureCreateDecalOnDestroy: 1
-  entFeatureOverrideMaterialStats: 0
   containerSoundOpen: {fileID: 8300000, guid: 7e21bccbe8eb9b74d852ac1cfadff1e6, type: 3}
   containerSlotCount: 10
   containerDestroyWhenEmpty: 1

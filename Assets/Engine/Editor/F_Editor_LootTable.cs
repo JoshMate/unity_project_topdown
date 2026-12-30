@@ -10,7 +10,9 @@ public sealed class F_Editor_LootTable : Editor
     [Header("Privates")]
     private static readonly string[] manualHiddenProperties =
     {
-        nameof(F_LootTable.lootTableItemType), nameof(F_LootTable.lootTableItemRarity), nameof(F_LootTable.lootTableSelectionDurability)
+        nameof(F_LootTable.lootTableItemType), nameof(F_LootTable.lootTableItemRarity),
+        nameof(F_LootTable.lootTableSelectionCountMinPercent), nameof(F_LootTable.lootTableSelectionCountMaxPercent),
+        nameof(F_LootTable.lootTableSelectionCountType), nameof(F_LootTable.lootTableSelectionDurability)
     };
     private static readonly string[] itemTypeHiddenProperties = { nameof(F_LootTable.lootTableItemRarity), nameof(F_LootTable.lootTableEntries) };
     private static readonly string[] itemRarityHiddenProperties = { nameof(F_LootTable.lootTableItemType), nameof(F_LootTable.lootTableEntries) };

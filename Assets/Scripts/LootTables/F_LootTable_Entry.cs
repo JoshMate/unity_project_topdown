@@ -7,7 +7,7 @@ public class F_LootTable_Entry
     [Header("Constants Private")]
     private const float lootEntryWeightDefault = 1f;
     private const float lootEntryWeightMin = 0f;
-    private const int lootEntryCountLowest = 1;
+    private const int lootEntryCountLowest = F_Utility_Config_Loot.cfgLootCountLowest;
 
     [Header("Loot Entry")]
     // The prefab to create (item, ent, character, etc.)

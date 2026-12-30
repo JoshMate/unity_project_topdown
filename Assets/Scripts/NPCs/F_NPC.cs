@@ -75,7 +75,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     [FormerlySerializedAs("npcPersonalityCombat")]
     [FormerlySerializedAs("npcPersonalityCombatApproach")]
     public enumNpcPersonalityCombatApproach npcPersonalityApproach = enumNpcPersonalityCombatApproach.Balanced;
-     // What this NPC does when walls stop it reaching its target or a heard sound: loses interest, or breaks the weakest part of the wall (see enumNpcPersonalityCombatWallBehaviour)
+    // How this NPC works with its allies: ignores them, helps them in fights, or also stays close to them like a squad (see enumNpcPersonalityTeamwork and F_Utility_Config_Npc)
+    public enumNpcPersonalityTeamwork npcPersonalityTeamwork = enumNpcPersonalityTeamwork.LoneWolf;
+    // What this NPC does when walls stop it reaching its target or a heard sound: loses interest, or breaks the weakest part of the wall (see enumNpcPersonalityCombatWallBehaviour)
     [FormerlySerializedAs("npcPersonalityCombatWallBehaviour")]
     public enumNpcPersonalityCombatWallBehaviour npcPersonalityWallBehaviour = enumNpcPersonalityCombatWallBehaviour.NeverBreakWalls;
     // How well this NPC aims and fires firearms, from 0 (aims off the target most of the time and never leads) to 100 (every shot aimed and led perfectly); blended from the key level profiles in F_Utility_Config_Npc
@@ -167,9 +169,12 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     // Whether the current roll lets this NPC fire through a friendly in its line of fire
     private bool npcIsFriendlyFireShotAllowed;
     private float npcFriendlyFireMeleeUntilTime;
-    // Body guard
-    private F_Character npcGuardWard;
-    private float npcNextGuardWardScanTime;
+    // Teamwork
+    // The ally this NPC stays close to while not fighting, or null when none
+    private F_Character npcCompanion;
+    private float npcNextCompanionScanTime;
+    // The ally whose fight this NPC joined, until it disengages; null when it is fighting for itself
+    private F_Character npcHelpedAlly;
     // Awareness
     private bool npcIsNoticingTarget;
     // When the target came into sight, while it is being noticed
@@ -214,11 +219,11 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
     /// <summary>What this NPC is currently doing.</summary>
     public enumNpcState NpcState => npcStatusState;
 
-    /// <summary>Whether this NPC's personality guards an ally.</summary>
-    public bool IsBodyGuard => CombatProfile.profileGuardsAlly;
+    /// <summary>Whether this NPC's teamwork personality keeps it close to its allies.</summary>
+    public bool IsStayingWithAllies => TeamworkProfile.profileStaysWithAllies;
 
-    /// <summary>The ally this NPC is guarding, or null when it guards no one.</summary>
-    public F_Character GuardWard => npcGuardWard;
+    /// <summary>The hostile character this NPC is fighting and can currently see, or null when there is none.</summary>
+    public F_Character VisibleCombatTarget => npcIsEngaged && npcCanSeeTarget ? npcTargetEnt as F_Character : null;
 
     /// <summary>Whether this NPC has noticed its target and is fighting it.</summary>
     public bool IsEngaged => npcIsEngaged;
@@ -245,6 +250,12 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
     // The behaviour profile for the current personality; read live so it can be changed at runtime.
     private F_NpcCombatProfile CombatProfile => F_Utility_Config_Npc.GetCombatProfile(npcPersonalityApproach);
+
+    // The teamwork profile for the current teamwork personality; read live so it can be changed at runtime.
+    private F_NpcTeamworkProfile TeamworkProfile => F_Utility_Config_Npc.GetTeamworkProfile(npcPersonalityTeamwork);
+
+    // The ally this NPC fights around: the one it is helping while alive, otherwise the one it stays with, or null when none.
+    private F_Character CombatAnchor => npcHelpedAlly != null && !npcHelpedAlly.IsDead ? npcHelpedAlly : npcCompanion;
 
     // The firearm aiming profile for the current aiming skill; read live so it can be changed at runtime.
     private F_NpcAimingProfile AimingProfile => F_Utility_Config_Npc.GetAimingProfile(npcPersonalitySkillAiming);
@@ -445,7 +456,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        UpdateGuardWard();
+        UpdateTeamwork();
         UpdateTargetAwareness();
         UpdateObstacleTarget();
         UpdateAimLock();
@@ -591,39 +602,91 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // ---------- Target awareness ----------
+    // ---------- Teamwork ----------
 
-    // Body guards drop a dead or no longer friendly ward, then every scan interval pick a new one when they have none,
-    // the current one is out of range, or a friendly player comes near (the player is always the focus).
-    private void UpdateGuardWard()
+    // Drops allies the teamwork personality no longer cares about (it can change at runtime), then every scan interval
+    // re-picks the ally it stays close to.
+    private void UpdateTeamwork()
     {
-        if (!IsBodyGuard)
+        F_NpcTeamworkProfile teamworkProfile = TeamworkProfile;
+        if (!teamworkProfile.profileHelpsAllies)
         {
-            npcGuardWard = null;
+            npcHelpedAlly = null;
+        }
+
+        if (!teamworkProfile.profileStaysWithAllies)
+        {
+            npcCompanion = null;
             return;
         }
 
-        bool isWardInvalid = npcGuardWard != null && (npcGuardWard.IsDead || !F_Utility_Helper_Faction.IsFriendly(this, npcGuardWard));
-        if (isWardInvalid)
-        {
-            npcGuardWard = null;
-        }
-
-        if (Time.time < npcNextGuardWardScanTime)
+        if (Time.time < npcNextCompanionScanTime)
         {
             return;
         }
 
-        npcNextGuardWardScanTime = Time.time + F_Utility_Config_Npc.cfgNpcGuardWardScanInterval;
-        F_Character bestWard = F_Utility_Helper_Npc.FindGuardWard(this, npcRigidbody.position,
-            F_Utility_Config_Npc.cfgNpcGuardWardSearchRange, F_Utility_Config_Npc.cfgNpcGuardPlayerPriorityRange);
-        float searchRangeSqr = F_Utility_Config_Npc.cfgNpcGuardWardSearchRange * F_Utility_Config_Npc.cfgNpcGuardWardSearchRange;
-        bool isWardOutOfRange = npcGuardWard != null && ((Vector2)npcGuardWard.transform.position - npcRigidbody.position).sqrMagnitude > searchRangeSqr;
-        if (npcGuardWard == null || isWardOutOfRange || bestWard is F_PlayerStats)
+        npcNextCompanionScanTime = Time.time + F_Utility_Config_Npc.cfgNpcTeamworkCompanionScanInterval;
+        npcCompanion = F_Utility_Helper_Npc.FindCompanion(this, npcRigidbody.position, npcCompanion,
+            F_Utility_Config_Npc.cfgNpcTeamworkCompanionSearchRange, F_Utility_Config_Npc.cfgNpcTeamworkPlayerPriorityRange);
+    }
+
+    // Joins the closest ally's fight, or while already helping, learns from it where a target it can't see is now.
+    private void TryHelpAllyInCombat()
+    {
+        if (!TeamworkProfile.profileHelpsAllies)
         {
-            npcGuardWard = bestWard;
+            return;
+        }
+
+        F_NPC allyInCombat = F_Utility_Helper_Npc.FindAllyInCombat(this, npcRigidbody.position, F_Utility_Config_Npc.cfgNpcTeamworkHelpRange);
+        if (allyInCombat != null)
+        {
+            FightHostile(allyInCombat.VisibleCombatTarget, allyInCombat);
         }
     }
+
+    // Whether damage between two other characters is a nearby ally fighting a hostile (either way round), so attacks by
+    // and against the player call for help too.
+    private bool TryGetAllyFight(F_Character damagedCharacter, F_Character attackerCharacter, out F_Character ally, out F_Character hostile)
+    {
+        bool isAllyDamaged = F_Utility_Helper_Faction.IsFriendly(this, damagedCharacter);
+        ally = isAllyDamaged ? damagedCharacter : attackerCharacter;
+        hostile = isAllyDamaged ? attackerCharacter : damagedCharacter;
+        float helpRange = F_Utility_Config_Npc.cfgNpcTeamworkHelpRange;
+        return ally != this && !hostile.IsDead &&
+               F_Utility_Helper_Faction.IsFriendly(this, ally) && F_Utility_Helper_Faction.IsHostile(this, hostile) &&
+               ((Vector2)ally.transform.position - npcRigidbody.position).sqrMagnitude <= helpRange * helpRange &&
+               !IsIgnoringTarget(hostile);
+    }
+
+    // Fights a hostile that revealed itself: switches to it when idle or unable to see the current target, otherwise
+    // remembers it so the closest-first scan can deal with it next. helpedAlly is the ally whose fight this is, or null
+    // for its own. Returns whether the hostile is now its target.
+    private bool FightHostile(F_Character hostile, F_Character helpedAlly)
+    {
+        if (hostile.transform != npcTarget && (!npcIsEngaged || !npcCanSeeTarget))
+        {
+            ChangeTarget(hostile.transform, npcIsEngaged);
+        }
+
+        if (hostile.transform != npcTarget)
+        {
+            RememberHostile(hostile);
+            return false;
+        }
+
+        // Fighting reveals where the target is, even when it can't be seen
+        RememberTargetPosition();
+        if (!npcIsEngaged)
+        {
+            Engage();
+            npcHelpedAlly = helpedAlly;
+        }
+
+        return true;
+    }
+
+    // ---------- Target awareness ----------
 
     // Picks hostile targets, notices the target on sight within detection range, remembers where it was last seen, and
     // forgets it once out of sight for longer than its combat memory or when it dies. While engaged, a lost target is
@@ -861,8 +924,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Every scan interval: while engaged, re-picks the closest known hostile; while idle, switches to the closest visible
-    // hostile character it hasn't lost interest in.
+    // Every scan interval: helps an ally in combat unless busy with a target in sight, then while engaged, re-picks the
+    // closest known hostile; while idle, switches to the closest visible hostile character it hasn't lost interest in.
     private void UpdateTargetScan()
     {
         if (Time.time < npcNextTargetScanTime)
@@ -871,6 +934,11 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
 
         npcNextTargetScanTime = Time.time + F_Utility_Config_Npc.cfgNpcTargetScanInterval;
+        if (!npcIsEngaged || !npcCanSeeTarget)
+        {
+            TryHelpAllyInCombat();
+        }
+
         if (npcIsEngaged)
         {
             TrySelectCombatTarget(false);
@@ -883,46 +951,41 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         SetTarget(closestHostile != null ? closestHostile.transform : null);
     }
 
-    // Being hit by a hostile character (or a body guard's ward being hit) makes the NPC notice it (switching to it when
-    // idle or unable to see its target, otherwise remembering it to deal with next), and sends cover-seeking
-    // personalities to cover when it was the one hit. Hits from allies and neutrals are ignored.
+    // Being hit by a hostile character makes the NPC fight it, and sends cover-seeking personalities to cover. NPCs that
+    // help their allies also join in when a nearby ally hits or is hit by a hostile. Hits from allies and neutrals are ignored.
     private void HandleAnyEntDamaged(F_Ent damagedEnt, float damageAmount, enumDamageType damageType, GameObject damageSource)
     {
-        bool isSelfDamaged = damagedEnt == this;
-        bool isWardDamaged = npcGuardWard != null && damagedEnt == npcGuardWard;
-        if ((!isSelfDamaged && !isWardDamaged) || IsDead)
+        F_Character damagedCharacter = damagedEnt as F_Character;
+        bool isSelfDamaged = damagedCharacter == this;
+        if (IsDead || damagedCharacter == null || (!isSelfDamaged && !TeamworkProfile.profileHelpsAllies))
         {
             return;
         }
 
         F_Character attackerCharacter = F_Utility_Helper_Faction.GetSourceCharacter(damageSource);
-        if (attackerCharacter == null || attackerCharacter == this || attackerCharacter.IsDead || !F_Utility_Helper_Faction.IsHostile(this, attackerCharacter))
+        if (attackerCharacter == null)
         {
             return;
         }
 
-        if (attackerCharacter.transform != npcTarget && (!npcIsEngaged || !npcCanSeeTarget))
+        if (!isSelfDamaged)
         {
-            ChangeTarget(attackerCharacter.transform, npcIsEngaged);
-        }
+            if (TryGetAllyFight(damagedCharacter, attackerCharacter, out F_Character ally, out F_Character hostile))
+            {
+                FightHostile(hostile, ally);
+            }
 
-        if (attackerCharacter.transform != npcTarget)
-        {
-            // Busy with a target in sight: remember the attacker so the closest-first scan can deal with it
-            RememberHostile(attackerCharacter);
             return;
         }
 
-        // Attacking reveals where the target is, even when it can't be seen
-        RememberTargetPosition();
-
-        if (!npcIsEngaged)
+        if (attackerCharacter == this || attackerCharacter.IsDead || !F_Utility_Helper_Faction.IsHostile(this, attackerCharacter) ||
+            !FightHostile(attackerCharacter, null))
         {
-            Engage();
+            return;
         }
 
         F_NpcCombatProfile combatProfile = CombatProfile;
-        if (isSelfDamaged && combatProfile.profileCoverWhenHit)
+        if (combatProfile.profileCoverWhenHit)
         {
             npcCoverUntilTime = Time.time + combatProfile.profileCoverHoldTime;
             npcNextRepathTime = 0f;
@@ -933,11 +996,11 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
     // An idle NPC investigates a hostile character's sound when it is within both its hearing range and the sound's
     // loudness radius; a newer sound replaces the one it was investigating. Targets in sight come first, so sounds are
-    // ignored while noticing or fighting. Sounds made by allies, neutrals or nobody are ignored, as are all sounds for
-    // personalities whose combat profile doesn't investigate sounds (e.g. close body guards).
+    // ignored while noticing or fighting. Sounds made by allies, neutrals or nobody are ignored, as are sounds that would
+    // lead an NPC staying close to an ally too far away from it.
     private void HandleWorldSoundPlayed(Vector2 soundPosition, float soundRadius, F_Character soundOwner)
     {
-        if (IsDead || npcIsEngaged || npcIsNoticingTarget || !CombatProfile.profileInvestigatesSounds)
+        if (IsDead || npcIsEngaged || npcIsNoticingTarget)
         {
             return;
         }
@@ -954,7 +1017,12 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        StartInvestigating(soundPosition);
+        bool isTooFarFromCompanion = npcCompanion != null &&
+            Vector2.Distance(soundPosition, npcCompanion.transform.position) > TeamworkProfile.profileCombatLeashDistance;
+        if (!isTooFarFromCompanion)
+        {
+            StartInvestigating(soundPosition);
+        }
     }
 
     // Heads for a heard sound with a question mark above its head, replacing any previous investigation.
@@ -1013,6 +1081,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         // Only the fight's obstacle is dropped; an investigation keeps breaking towards its sound without a target
         ClearObstacleTarget();
         npcIsEngaged = false;
+        npcHelpedAlly = null;
         npcKnownHostiles.Clear();
         npcThought.ClearThought(enumNpcThought.Alerted);
         npcCoverUntilTime = 0f;
@@ -1433,8 +1502,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Whether the NPC lost interest in this target recently and is still ignoring it.
-    private bool IsIgnoringTarget(F_Ent target)
+    /// <summary>Whether this NPC lost interest in a target recently and is still ignoring it.</summary>
+    /// <param name="target">The target to check.</param>
+    public bool IsIgnoringTarget(F_Ent target)
     {
         if (target == null || !npcIgnoredTargets.TryGetValue(target, out float ignoreUntilTime))
         {
@@ -1512,8 +1582,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
 
     // ---------- Movement ----------
 
-    // Fights the target while engaged, otherwise investigates a heard sound, otherwise follows its ward when guarding
-    // one, otherwise idles and wanders.
+    // Fights the target while engaged, otherwise investigates a heard sound, otherwise stays close to its companion when
+    // it has one, otherwise idles and wanders.
     private void UpdateState()
     {
         if (npcIsEngaged)
@@ -1524,9 +1594,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         {
             InvestigateUpdate();
         }
-        else if (npcGuardWard != null)
+        else if (npcCompanion != null)
         {
-            GuardFollowUpdate();
+            CompanionFollowUpdate();
         }
         else
         {
@@ -1596,22 +1666,16 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Every repath interval, follows the ward once further than the follow distance. Within it, wandering guards wander
-    // around the ward and the rest wait beside it.
-    private void GuardFollowUpdate()
+    // Every repath interval, catches up with the companion once further than the follow distance; within it, wanders
+    // around the companion.
+    private void CompanionFollowUpdate()
     {
-        F_NpcCombatProfile combatProfile = CombatProfile;
+        float followDistance = TeamworkProfile.profileFollowDistance;
         if (Time.time >= npcNextRepathTime)
         {
             npcNextRepathTime = Time.time + npcRepathInterval;
-            if (TryCatchUpToWard(combatProfile.profileGuardFollowDistance))
+            if (TryCatchUpToAlly(npcCompanion, followDistance))
             {
-                return;
-            }
-
-            if (!combatProfile.profileGuardWandersNearWard)
-            {
-                HoldPosition(enumNpcState.Idle);
                 return;
             }
 
@@ -1622,51 +1686,51 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             }
         }
 
-        if (combatProfile.profileGuardWandersNearWard && npcStatusState != enumNpcState.Follow)
+        if (npcStatusState != enumNpcState.Follow)
         {
-            float guardWanderRange = combatProfile.profileGuardFollowDistance * F_Utility_Config_Npc.cfgNpcGuardWanderRangeFraction;
-            WanderUpdate(npcGuardWard.transform.position, guardWanderRange);
+            WanderUpdate(npcCompanion.transform.position, followDistance * F_Utility_Config_Npc.cfgNpcTeamworkWanderRangeFraction);
         }
     }
 
-    // Heads back towards the ward when further than the given distance, stopping at a fraction of the follow distance so
-    // it doesn't stop and start at the edge, and sprinting while far behind. Returns false when already close enough.
-    private bool TryCatchUpToWard(float catchUpDistance)
+    // Heads back towards an ally when further than the given distance, aiming for a fraction of it so it doesn't stop
+    // and start at the edge, and sprinting while far behind. Returns false when already close enough.
+    private bool TryCatchUpToAlly(F_Character ally, float catchUpDistance)
     {
-        Vector2 wardPosition = npcGuardWard.transform.position;
-        Vector2 wardToSelf = npcRigidbody.position - wardPosition;
-        float wardDistance = wardToSelf.magnitude;
-        if (wardDistance <= catchUpDistance)
+        Vector2 allyPosition = ally.transform.position;
+        Vector2 allyToSelf = npcRigidbody.position - allyPosition;
+        float allyDistance = allyToSelf.magnitude;
+        if (allyDistance <= catchUpDistance)
         {
             return false;
         }
 
-        float arriveDistance = CombatProfile.profileGuardFollowDistance * F_Utility_Config_Npc.cfgNpcGuardFollowArriveFraction;
-        Vector2 arrivePoint = wardPosition + wardToSelf / wardDistance * arriveDistance;
-        Vector2 destination = F_Utility_Helper_Navigation.TrySamplePosition(arrivePoint, out Vector2 navArrivePoint) ? navArrivePoint : wardPosition;
-        npcIsSprintRequested = characterStatStaminaCanSprint && wardDistance > F_Utility_Config_Npc.cfgNpcGuardSprintDistance;
+        float arriveDistance = catchUpDistance * F_Utility_Config_Npc.cfgNpcTeamworkArriveFraction;
+        Vector2 arrivePoint = allyPosition + allyToSelf / allyDistance * arriveDistance;
+        Vector2 destination = F_Utility_Helper_Navigation.TrySamplePosition(arrivePoint, out Vector2 navArrivePoint) ? navArrivePoint : allyPosition;
+        npcIsSprintRequested = characterStatStaminaCanSprint && allyDistance > F_Utility_Config_Npc.cfgNpcTeamworkSprintDistance;
         MoveTo(destination, enumNpcState.Follow, false);
         return true;
     }
 
-    // While engaged, keeps a body guard's destination within its leash of the ward, so it never strays to fight.
-    private Vector2 ClampToGuardLeash(Vector2 destination)
+    // While engaged, keeps a destination within the combat leash of the ally this NPC fights around, if it has one.
+    private Vector2 ClampToCombatLeash(Vector2 destination)
     {
-        if (!npcIsEngaged || npcGuardWard == null)
+        F_Character combatAnchor = CombatAnchor;
+        if (!npcIsEngaged || combatAnchor == null)
         {
             return destination;
         }
 
-        float leashDistance = CombatProfile.profileGuardLeashDistance;
-        Vector2 wardPosition = npcGuardWard.transform.position;
-        Vector2 wardToDestination = destination - wardPosition;
-        if (wardToDestination.sqrMagnitude <= leashDistance * leashDistance)
+        float leashDistance = TeamworkProfile.profileCombatLeashDistance;
+        Vector2 anchorPosition = combatAnchor.transform.position;
+        Vector2 anchorToDestination = destination - anchorPosition;
+        if (anchorToDestination.sqrMagnitude <= leashDistance * leashDistance)
         {
             return destination;
         }
 
-        Vector2 leashPoint = wardPosition + wardToDestination.normalized * leashDistance;
-        return F_Utility_Helper_Navigation.TrySamplePosition(leashPoint, out Vector2 navLeashPoint) ? navLeashPoint : wardPosition;
+        Vector2 leashPoint = anchorPosition + anchorToDestination.normalized * leashDistance;
+        return F_Utility_Helper_Navigation.TrySamplePosition(leashPoint, out Vector2 navLeashPoint) ? navLeashPoint : anchorPosition;
     }
 
     // Decides where to move every repath interval, from the personality profile and the weapon in use.
@@ -1696,8 +1760,9 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             return;
         }
 
-        // Body guards that have strayed past their leash catch up before fighting or defending
-        if (npcGuardWard != null && TryCatchUpToWard(combatProfile.profileGuardLeashDistance))
+        // Too far from the ally it is fighting alongside: catch up before fighting or defending
+        F_Character combatAnchor = CombatAnchor;
+        if (combatAnchor != null && TryCatchUpToAlly(combatAnchor, TeamworkProfile.profileCombatLeashDistance))
         {
             return;
         }
@@ -1857,7 +1922,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         return true;
     }
 
-    // Sets a destination (kept within a body guard's leash) and state; falls back to holding when the destination can't be reached.
+    // Sets a destination (kept within the combat leash) and state; falls back to holding when the destination can't be reached.
     private void MoveTo(Vector2 destination, enumNpcState movingState, bool stopSprinting = true)
     {
         if (stopSprinting)
@@ -1865,7 +1930,7 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
             npcIsSprintRequested = false;
         }
 
-        if (npcAgent.SetDestination(ClampToGuardLeash(destination)))
+        if (npcAgent.SetDestination(ClampToCombatLeash(destination)))
         {
             npcStatusState = movingState;
         }
@@ -1911,8 +1976,8 @@ public class F_NPC : F_Character, IF_Item_Weapon_AmmoReserve
         }
     }
 
-    // Walks to a random NavMesh point within the wander range of the wander centre (the spawn point, or a body guard's
-    // ward), and only once it arrives starts the random wait before picking the next point. A range of 0 stands still
+    // Walks to a random NavMesh point within the wander range of the wander centre (the spawn point, or the ally it
+    // stays close to), and only once it arrives starts the random wait before picking the next point. A range of 0 stands still
     // wherever it is. While noticing a target it stops to watch it (facing is tracked in FixedUpdate), then pauses
     // before wandering again once it engages or loses sight.
     private void WanderUpdate(Vector2 wanderCentre, float wanderRange)

@@ -192,7 +192,7 @@ public class F_PlayerStats : F_Character
         UpdateStatBar(playerRefHudManager.staminaBar, characterStatStamina, characterStatStaminaMax);
         UpdateStatBar(playerRefHudManager.hungerBar, playerStatHunger, playerStatHungerMax);
         UpdateStatBar(playerRefHudManager.thirstBar, playerStatThirst, playerStatThirstMax);
-        UpdateStatBar(playerRefHudManager.toxicBar, entStatToxic, entStatToxicMax);
+        UpdateStatBar(playerRefHudManager.toxicBar, characterStatToxic, characterStatToxicMax);
 
         playerRefHudManager.weightBar.SetValue(playerStatWeight, WeightMaxCurrent,
             playerStatWeight.ToString("0.##", CultureInfo.InvariantCulture), WeightMaxCurrent.ToString("0.##", CultureInfo.InvariantCulture));

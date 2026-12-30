@@ -32,12 +32,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.43137255, g: 0.3137255, b: 0.19607843, a: 1}
     materialDecalColour: {r: 0.3137255, g: 0.22745098, b: 0.13725491, a: 1}
     materialHealthMax: 50
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 1
     materialHitSounds:
     - {fileID: 8300000, guid: 31cc8da8d4cc5f941be1d926ef68a0c5, type: 3}
@@ -55,12 +49,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.9019608, g: 0.8039216, b: 0.54901963, a: 1}
     materialDecalColour: {r: 0.78431374, g: 0.6862745, b: 0.4509804, a: 1}
     materialHealthMax: 50
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 2
     materialHitSounds:
     - {fileID: 8300000, guid: 31cc8da8d4cc5f941be1d926ef68a0c5, type: 3}
@@ -78,12 +66,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.9411765, g: 0.9607843, b: 1, a: 1}
     materialDecalColour: {r: 0.84313726, g: 0.88235295, b: 0.9411765, a: 1}
     materialHealthMax: 50
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 3
     materialHitSounds:
     - {fileID: 8300000, guid: 31cc8da8d4cc5f941be1d926ef68a0c5, type: 3}
@@ -101,12 +83,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.3529412, g: 0.627451, b: 0.23529412, a: 1}
     materialDecalColour: {r: 0.25490198, g: 0.47058824, b: 0.1764706, a: 1}
     materialHealthMax: 50
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 4
     materialHitSounds:
     - {fileID: 8300000, guid: 1d8e19dadb2380b4ab8fcf0256e0cb0f, type: 3}
@@ -124,12 +100,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.54509807, g: 0.39215687, b: 0.23529412, a: 1}
     materialDecalColour: {r: 0.39215687, g: 0.27450982, b: 0.15686275, a: 1}
     materialHealthMax: 50
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.25
-    materialResistanceEnergy: 0.5
-    materialResistanceFire: 0
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 5
     materialHitSounds:
     - {fileID: 8300000, guid: d4fca66fac195054892ee0dabe82a4f8, type: 3}
@@ -147,12 +117,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.8627451, g: 0.27450982, b: 0.27450982, a: 1}
     materialDecalColour: {r: 0.6666667, g: 0.19607843, b: 0.19607843, a: 1}
     materialHealthMax: 100
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 6
     materialHitSounds:
     - {fileID: 8300000, guid: 7c6d328c0d642f54b818a53b5f92898d, type: 3}
@@ -170,12 +134,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.627451, g: 0.627451, b: 0.5882353, a: 1}
     materialDecalColour: {r: 0.43137255, g: 0.43137255, b: 0.4117647, a: 1}
     materialHealthMax: 250
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 7
     materialHitSounds:
     - {fileID: 8300000, guid: fbfcac7766a9c52449dec4f8e068ec63, type: 3}
@@ -195,12 +153,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.58431375, g: 0.6039216, b: 0.6431373, a: 1}
     materialDecalColour: {r: 0.37254903, g: 0.39215687, b: 0.43137255, a: 1}
     materialHealthMax: 500
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 8
     materialHitSounds:
     - {fileID: 8300000, guid: 984880b736f7d1d4d9ca87c274ce5df1, type: 3}
@@ -217,12 +169,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.5921569, g: 0.37254903, b: 0.58431375, a: 1}
     materialDecalColour: {r: 0.41960788, g: 0.27058825, b: 0.4156863, a: 1}
     materialHealthMax: 1000
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 9
     materialHitSounds:
     - {fileID: 8300000, guid: 18b19a66dddddcc4b899650788ddd94c, type: 3}
@@ -240,12 +186,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.67058825, g: 0.9098039, b: 0.9529412, a: 1}
     materialDecalColour: {r: 0.54901963, g: 0.78431374, b: 0.84313726, a: 1}
     materialHealthMax: 5
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 10
     materialHitSounds:
     - {fileID: 8300000, guid: 0be61117eade3c24cb678854b9cd44a9, type: 3}
@@ -262,12 +202,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.78431374, g: 0.92156863, b: 0.9607843, a: 1}
     materialDecalColour: {r: 0.64705884, g: 0.78431374, b: 0.84313726, a: 1}
     materialHealthMax: 500
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 11
     materialHitSounds:
     - {fileID: 8300000, guid: 4d5877066491ffa4b8546b6081968a49, type: 3}
@@ -285,12 +219,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.62352943, g: 0, b: 0, a: 1}
     materialDecalColour: {r: 0.47058824, g: 0, b: 0, a: 1}
     materialHealthMax: 100
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0
-    materialResistanceEnergy: 0
-    materialResistanceFire: 0
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 0
   - materialType: 12
     materialHitSounds: []
     materialDestroySounds: []
@@ -304,12 +232,6 @@ MonoBehaviour:
     materialBloodColour: {r: 0.23529412, g: 0.54901963, b: 0.8627451, a: 1}
     materialDecalColour: {r: 0.1764706, g: 0.43137255, b: 0.7254902, a: 1}
     materialHealthMax: 100
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1
   - materialType: 13
     materialHitSounds: []
     materialDestroySounds: []
@@ -319,9 +241,3 @@ MonoBehaviour:
     materialBloodColour: {r: 0.88235295, g: 0.88235295, b: 0.88235295, a: 1}
     materialDecalColour: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     materialHealthMax: 100
-    materialResistanceMelee: 0
-    materialResistanceBullet: 0.4
-    materialResistanceEnergy: 0.6
-    materialResistanceFire: 0.8
-    materialResistanceExplosive: 0
-    materialResistanceToxic: 1

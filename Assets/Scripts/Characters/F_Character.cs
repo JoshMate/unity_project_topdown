@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 /// <summary>
-/// Generic base for all characters (player, NPCs, enemies). Adds stamina, movement speeds, sprinting
+/// Generic base for all characters (player, NPCs, enemies). Adds stamina, toxic, resistances, movement speeds, sprinting
 /// and material-specific footsteps on top of the shared ent stats.
 /// </summary>
 public class F_Character : F_Ent
@@ -28,6 +28,21 @@ public class F_Character : F_Ent
     [FormerlySerializedAs("npcCanSprint")]
     public bool characterStatStaminaCanSprint = false;
 
+    [Header("Character Toxic Stats")]
+    // Current toxic, filled by toxic damage instead of losing health.
+    public float characterStatToxic = 0f;
+    // Max toxic, current toxic can't go above this.
+    public float characterStatToxicMax = 1000f;
+
+    [Header("Character Resistance Stats")]
+    // How much incoming damage of each type is reduced by: 0 takes full damage, 1 is fully immune.
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceMelee = 0f;
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceBullet = 0f;
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceEnergy = 0f;
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceFire = 0f;
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceExplosive = 0f;
+    [Range(characterResistanceMin, characterResistanceMax)] public float characterResistanceToxic = 0f;
+
     [Header("Character Movement Stats")]
     // Normal movement speed.
     public float characterStatSpeedMove;
@@ -42,6 +57,8 @@ public class F_Character : F_Ent
     private const float characterStaminaRegenStartDelay = 2f;
     private const float characterStaminaStepAmount = 1f;
     private const float characterStatFloor = 0f;
+    private const float characterResistanceMin = 0f;
+    private const float characterResistanceMax = 1f;
     private const float characterFootstepMaxSpeed = 7f;
     private const float characterFootstepMinimumMaxSpeed = 0.01f;
     private const float characterFootstepMaxSoundsPerSecond = 5f;
@@ -124,6 +141,33 @@ public class F_Character : F_Ent
     /// <param name="amount">Signed thirst change.</param>
     /// <returns>The signed amount thirst actually changed by.</returns>
     public virtual float ChangeThirst(float amount) => 0f;
+
+    /// <summary>Changes the toxic stat by a signed amount, clamped between zero and the maximum, ignoring toxic resistance.</summary>
+    /// <param name="amount">Signed toxic change.</param>
+    /// <returns>The signed amount toxic actually changed by.</returns>
+    public float ChangeToxic(float amount)
+    {
+        if (IsDead)
+        {
+            return 0f;
+        }
+
+        float previousToxic = characterStatToxic;
+        characterStatToxic = Mathf.Clamp(characterStatToxic + amount, characterStatFloor, characterStatToxicMax);
+        return characterStatToxic - previousToxic;
+    }
+
+    // Toxic damage fills the toxic stat instead of reducing health.
+    protected override void ApplyDamageToStats(float finalDamage, enumDamageType damageType)
+    {
+        if (damageType == enumDamageType.Toxic)
+        {
+            ChangeToxic(finalDamage);
+            return;
+        }
+
+        base.ApplyDamageToStats(finalDamage, damageType);
+    }
 
     /// <summary>Applies signed changes to every stat at once, used by consumables and buffs.</summary>
     /// <param name="changeSource">The object that caused the change, if known.</param>

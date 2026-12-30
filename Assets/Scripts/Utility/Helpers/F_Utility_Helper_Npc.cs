@@ -154,41 +154,91 @@ public static class F_Utility_Helper_Npc
     }
 
     /// <summary>
-    /// Finds the friendly character a body guard should guard: a friendly player within the priority range always wins,
-    /// otherwise the closest living ally within range. Other body guards are skipped so guards never guard each other.
+    /// Finds the ally an NPC should stay with: a friendly player within the priority range always wins, then its current
+    /// companion while still in range, otherwise the closest living ally. Allies that also stay with others only count when
+    /// they became active first, so a squad always has a leader and never ends up following itself in a circle.
     /// </summary>
-    /// <param name="guard">The body guard searching; its faction decides who counts as an ally.</param>
-    /// <param name="guardPosition">Where the guard is.</param>
+    /// <param name="follower">The NPC searching; its faction decides who counts as an ally.</param>
+    /// <param name="followerPosition">Where the follower is.</param>
+    /// <param name="currentCompanion">The ally it already stays with, or null.</param>
     /// <param name="searchRange">Allies further than this are ignored.</param>
     /// <param name="playerPriorityRange">A friendly player within this distance is always chosen.</param>
-    /// <returns>The ally to guard, or null when there is none.</returns>
-    public static F_Character FindGuardWard(F_Character guard, Vector2 guardPosition, float searchRange, float playerPriorityRange)
+    /// <returns>The ally to stay with, or null when there is none.</returns>
+    public static F_Character FindCompanion(F_NPC follower, Vector2 followerPosition, F_Character currentCompanion, float searchRange,
+        float playerPriorityRange)
     {
         IReadOnlyList<F_Character> activeCharacters = F_Character.ActiveCharacters;
         float playerPriorityRangeSqr = playerPriorityRange * playerPriorityRange;
-        float closestDistanceSqr = searchRange * searchRange;
+        float searchRangeSqr = searchRange * searchRange;
+        float closestDistanceSqr = float.MaxValue;
+        bool isPastFollower = false;
         F_Character closestAlly = null;
 
         for (int characterIndex = 0; characterIndex < activeCharacters.Count; characterIndex++)
         {
             F_Character candidate = activeCharacters[characterIndex];
-            bool isOtherGuard = candidate is F_NPC candidateNpc && candidateNpc.IsBodyGuard;
-            if (candidate == null || candidate == guard || candidate.IsDead || isOtherGuard || !F_Utility_Helper_Faction.IsFriendly(guard, candidate))
+            if (candidate == follower)
+            {
+                isPastFollower = true;
+                continue;
+            }
+
+            bool isLaterSquadMember = isPastFollower && candidate is F_NPC candidateNpc && candidateNpc.IsStayingWithAllies;
+            if (candidate == null || candidate.IsDead || isLaterSquadMember || !F_Utility_Helper_Faction.IsFriendly(follower, candidate))
             {
                 continue;
             }
 
-            float distanceSqr = ((Vector2)candidate.transform.position - guardPosition).sqrMagnitude;
+            float distanceSqr = ((Vector2)candidate.transform.position - followerPosition).sqrMagnitude;
             if (candidate is F_PlayerStats && distanceSqr <= playerPriorityRangeSqr)
             {
                 return candidate;
             }
 
-            if (distanceSqr <= closestDistanceSqr)
+            // The current companion beats every other ally, so the follower doesn't flicker between allies
+            float candidatePriority = candidate == currentCompanion ? 0f : distanceSqr;
+            if (distanceSqr <= searchRangeSqr && candidatePriority < closestDistanceSqr)
             {
-                closestDistanceSqr = distanceSqr;
+                closestDistanceSqr = candidatePriority;
                 closestAlly = candidate;
             }
+        }
+
+        return closestAlly;
+    }
+
+    /// <summary>
+    /// Finds the closest friendly NPC within range that is fighting a hostile it can see. Allies only searching for a lost
+    /// target don't count, so helpers never keep each other fighting after the threat has gone.
+    /// </summary>
+    /// <param name="helper">The NPC offering help; its faction decides who counts as an ally and as hostile.</param>
+    /// <param name="helperPosition">Where the helper is.</param>
+    /// <param name="helpRange">Allies further than this are ignored.</param>
+    /// <returns>The ally to help, or null when there is none.</returns>
+    public static F_NPC FindAllyInCombat(F_NPC helper, Vector2 helperPosition, float helpRange)
+    {
+        IReadOnlyList<F_Character> activeCharacters = F_Character.ActiveCharacters;
+        float closestDistanceSqr = helpRange * helpRange;
+        F_NPC closestAlly = null;
+
+        for (int characterIndex = 0; characterIndex < activeCharacters.Count; characterIndex++)
+        {
+            if (!(activeCharacters[characterIndex] is F_NPC candidate) || candidate == helper || candidate.IsDead)
+            {
+                continue;
+            }
+
+            F_Character combatTarget = candidate.VisibleCombatTarget;
+            float distanceSqr = ((Vector2)candidate.transform.position - helperPosition).sqrMagnitude;
+            if (combatTarget == null || combatTarget.IsDead || distanceSqr > closestDistanceSqr ||
+                !F_Utility_Helper_Faction.IsFriendly(helper, candidate) || !F_Utility_Helper_Faction.IsHostile(helper, combatTarget) ||
+                helper.IsIgnoringTarget(combatTarget))
+            {
+                continue;
+            }
+
+            closestDistanceSqr = distanceSqr;
+            closestAlly = candidate;
         }
 
         return closestAlly;

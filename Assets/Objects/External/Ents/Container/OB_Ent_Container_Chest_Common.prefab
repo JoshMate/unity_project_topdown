@@ -156,34 +156,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 509a30e275ed04b4cb4275c57ca0874e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::F_Ent_Container
-  entInfoName: Common Chest
-  entInfoDescription: A chest filled with items
+  entInfoName: Assortment Chest
+  entInfoDescription: A chest filled with one of every item type
   entFeatureMaterial: 4
-  entStatHealth: 1
-  entStatHealthMax: 1
-  entStatToxic: 0
-  entStatToxicMax: 1000
-  entResistanceMelee: 0
-  entResistanceBullet: 0
-  entResistanceEnergy: 0
-  entResistanceFire: 0
-  entResistanceExplosive: 0
-  entResistanceToxic: 0
-  entFeatureOverrideMaterialHealth: 0
-  entFeatureOverrideResistances: 0
+  entStatHealth: 50
+  entStatHealthMax: 50
   entFeatureCanSeeThrough: 1
   entFeatureCanWalkThrough: 0
   entFeatureCanShootOver: 0
   entFeatureShatterOnDeath: 1
   entFeatureCreateBloodOnHit: 1
   entFeatureCreateDecalOnDestroy: 1
-  entFeatureOverrideMaterialStats: 0
   containerSoundOpen: {fileID: 8300000, guid: f36f842deb493d54e8d72766706e74f5, type: 3}
   containerSlotCount: 10
   containerDestroyWhenEmpty: 0
   containerIsInfiniteSize: 0
   containerTakeOnly: 0
   containerLootTables:
-  - {fileID: 11400000, guid: 5deab0558142f2f43bd9e9babcbe9644, type: 2}
-  - {fileID: 11400000, guid: 5deab0558142f2f43bd9e9babcbe9644, type: 2}
-  - {fileID: 11400000, guid: 7b17bb16c8e88364795a02a7a1696156, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
+  - {fileID: 11400000, guid: 5a38af4ae36516a4a8e981cca5aa316b, type: 2}
+  - {fileID: 11400000, guid: f588384fd26962f40b5923418c8e1cc1, type: 2}
+  - {fileID: 11400000, guid: 2905785b4992460498d61346dcca9ed0, type: 2}
+  - {fileID: 11400000, guid: 0910b9a4ef7062e43bed89898ddb5e45, type: 2}
+  - {fileID: 11400000, guid: 955c6eb0683b186438cfd3ebe1c4185f, type: 2}
+  - {fileID: 11400000, guid: 4f93ec60b9d71d649a0aafa5404a4ae9, type: 2}
+  - {fileID: 11400000, guid: 9892a85fdd90a584289190abc772f553, type: 2}
+  - {fileID: 11400000, guid: 4654360fefc5f9346944a4e41356db78, type: 2}
+  - {fileID: 11400000, guid: c50ff191e5056ec48858e0472b98d460, type: 2}
+  - {fileID: 11400000, guid: bb7cdacc01bd13a40b33f33ac4233f8f, type: 2}
+  - {fileID: 11400000, guid: c2f83b03e026e6846bdf9d5198a78a9b, type: 2}
+  - {fileID: 11400000, guid: 4ced0db60b57a54449fca1088ee379f2, type: 2}
+  - {fileID: 11400000, guid: 974a7476e397cba43b1b392db5eaffff, type: 2}
+  - {fileID: 11400000, guid: b904933ffb437624fb8c65c9ec55185b, type: 2}
+  - {fileID: 11400000, guid: 9bd1dec4472b4f4488115d9f95bb7380, type: 2}
+  - {fileID: 11400000, guid: cb3aaba80afc44b4abec7a62f99ec240, type: 2}
+  - {fileID: 11400000, guid: 9fb256b874fecbb4f932b6bc90f7a026, type: 2}
+  - {fileID: 11400000, guid: c450fc04f5c245d4a86b215bf5696ddc, type: 2}
+  - {fileID: 11400000, guid: 09f0776e4a554b145b1a2872a9f575ea, type: 2}
+  - {fileID: 11400000, guid: acc8e7925c56d5b49b190897e63ead92, type: 2}

@@ -101,12 +101,16 @@ PrefabInstance:
       value: Meat Wall Strip
       objectReference: {fileID: 0}
     - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
-      propertyPath: entFeatureMaterial
-      value: 11
+      propertyPath: entStatHealth
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
-      propertyPath: entFeatureOverrideMaterialStats
-      value: 0
+      propertyPath: entStatHealthMax
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
+      propertyPath: entFeatureMaterial
+      value: 11
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -61,12 +61,16 @@ PrefabInstance:
       value: Stone Wall Square
       objectReference: {fileID: 0}
     - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
-      propertyPath: entFeatureMaterial
-      value: 6
+      propertyPath: entStatHealth
+      value: 250
       objectReference: {fileID: 0}
     - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
-      propertyPath: entFeatureOverrideMaterialStats
-      value: 0
+      propertyPath: entStatHealthMax
+      value: 250
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413522968095097262, guid: 8a248399f9e1f50468d4d578a14884bf, type: 3}
+      propertyPath: entFeatureMaterial
+      value: 6
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
