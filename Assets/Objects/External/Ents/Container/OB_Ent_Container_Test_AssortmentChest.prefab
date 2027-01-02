@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2348385222863694934}
   - component: {fileID: 7972769976998930984}
   m_Layer: 0
-  m_Name: OB_Ent_Container_Chest_Common
+  m_Name: OB_Ent_Container_Test_AssortmentChest
   m_TagString: Tag_Ent
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 8
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 8a6b901d3fcae644b98608a9548fc24f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2176881e8c8dba644b5a96759bdf5cc0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -158,9 +158,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::F_Ent_Container
   entInfoName: Assortment Chest
   entInfoDescription: A chest filled with one of every item type
-  entFeatureMaterial: 4
-  entStatHealth: 50
-  entStatHealthMax: 50
+  entFeatureMaterial: 7
+  entStatHealth: 500
+  entStatHealthMax: 500
   entFeatureCanSeeThrough: 1
   entFeatureCanWalkThrough: 0
   entFeatureCanShootOver: 0
@@ -173,7 +173,6 @@ MonoBehaviour:
   containerIsInfiniteSize: 1
   containerTakeOnly: 0
   containerLootTables:
-  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
   - {fileID: 11400000, guid: 5a38af4ae36516a4a8e981cca5aa316b, type: 2}
   - {fileID: 11400000, guid: f588384fd26962f40b5923418c8e1cc1, type: 2}
   - {fileID: 11400000, guid: 2905785b4992460498d61346dcca9ed0, type: 2}
@@ -194,6 +193,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c450fc04f5c245d4a86b215bf5696ddc, type: 2}
   - {fileID: 11400000, guid: 09f0776e4a554b145b1a2872a9f575ea, type: 2}
   - {fileID: 11400000, guid: acc8e7925c56d5b49b190897e63ead92, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
   - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
   - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
   - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}

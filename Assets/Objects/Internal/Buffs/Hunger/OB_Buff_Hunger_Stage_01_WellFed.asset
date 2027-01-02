@@ -23,7 +23,7 @@ MonoBehaviour:
   buffStackMax: 1
   buffStackBehaviour: 2
   buffFeatureIsInfiniteDuration: 1
-  buffAlterHealth: 0
+  buffAlterHealth: 1
   buffAlterStamina: 0
   buffAlterHunger: 0
   buffAlterThirst: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   buffEffectMaxCarryWeight: 1
   buffEffectStaminaRegenRate: 1
   buffEffectStaminaRegenStartDelay: 1
-  buffEffectHealsReceived: 1.25
+  buffEffectHealsReceived: 1
   buffEffectDamageDealtMelee: 1
   buffEffectDamageDealtBullet: 1
   buffEffectDamageDealtEnergy: 1

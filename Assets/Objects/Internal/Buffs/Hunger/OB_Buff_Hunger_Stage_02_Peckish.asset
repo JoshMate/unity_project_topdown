@@ -29,7 +29,7 @@ MonoBehaviour:
   buffAlterThirst: 0
   buffAlterToxic: 0
   buffEffectSpeed: 1
-  buffEffectMaxCarryWeight: 1
+  buffEffectMaxCarryWeight: 0.9
   buffEffectStaminaRegenRate: 1
   buffEffectStaminaRegenStartDelay: 1
   buffEffectHealsReceived: 0.9

@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: OB_Config_LevelPrefabs
   m_EditorClassIdentifier: Assembly-CSharp::F_Utility_Config_LevelPrefabs
   cfgLevelPrefabEntries:
-  - prefabId: 629f13020d1cc1e46a59a4aea2c62f10
-    prefabObject: {fileID: 7330765351039066794, guid: 629f13020d1cc1e46a59a4aea2c62f10, type: 3}
-    prefabDisplayName: Chest Common
-    prefabCategoryPath: Ents/Container
-    prefabIconSprite: {fileID: 21300000, guid: 8a6b901d3fcae644b98608a9548fc24f, type: 3}
-    prefabIconLabel: 
-    prefabIsWorld: 0
-    prefabWorldShape: 0
-    prefabWorldMaterial: 0
-    prefabIsPoint: 0
   - prefabId: e19d49a5475601b4e8009eedbb74305c
     prefabObject: {fileID: 7330765351039066794, guid: e19d49a5475601b4e8009eedbb74305c, type: 3}
     prefabDisplayName: Sack
     prefabCategoryPath: Ents/Container
     prefabIconSprite: {fileID: 21300000, guid: 7b67711fff222014b92064b04b44328b, type: 3}
+    prefabIconLabel: 
+    prefabIsWorld: 0
+    prefabWorldShape: 0
+    prefabWorldMaterial: 0
+    prefabIsPoint: 0
+  - prefabId: 629f13020d1cc1e46a59a4aea2c62f10
+    prefabObject: {fileID: 7330765351039066794, guid: 629f13020d1cc1e46a59a4aea2c62f10, type: 3}
+    prefabDisplayName: Test Assortment Chest
+    prefabCategoryPath: Ents/Container
+    prefabIconSprite: {fileID: 21300000, guid: 2176881e8c8dba644b5a96759bdf5cc0, type: 3}
     prefabIconLabel: 
     prefabIsWorld: 0
     prefabWorldShape: 0
