@@ -407,7 +407,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3723274957530582772}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -432,14 +432,6 @@ MonoBehaviour:
   entFeatureMaterial: 11
   entStatHealth: 100
   entStatHealthMax: 100
-  characterStatToxic: 0
-  characterStatToxicMax: 1000
-  characterResistanceMelee: 0
-  characterResistanceBullet: 0
-  characterResistanceEnergy: 0
-  characterResistanceFire: 0
-  characterResistanceExplosive: 0
-  characterResistanceToxic: 0
   entFeatureCanSeeThrough: 0
   entFeatureCanWalkThrough: 0
   entFeatureCanShootOver: 0
@@ -453,6 +445,14 @@ MonoBehaviour:
   characterStatStaminaSprintDrainDelay: 0.05
   characterStatStaminaIsInfinite: 0
   characterStatStaminaCanSprint: 0
+  characterStatToxic: 0
+  characterStatToxicMax: 1000
+  characterResistanceMelee: 0
+  characterResistanceBullet: 0
+  characterResistanceEnergy: 0
+  characterResistanceFire: 0
+  characterResistanceExplosive: 0
+  characterResistanceToxic: 0
   characterStatSpeedMove: 2
   characterStatSpeedSprint: 4
   characterFeatureFootstepsEnabled: 1
@@ -464,6 +464,57 @@ MonoBehaviour:
   playerStatThirst: 100
   playerStatThirstMax: 100
   playerStatThirstDrainRateDelay: 15
+  playerBuffStagesHunger:
+    stagesList:
+    - stageBuff: {fileID: 11400000, guid: d74ca080006ebd94ba0ebe9551766fce, type: 2}
+      stageCondition: 0
+      stagePercent: 0
+    - stageBuff: {fileID: 11400000, guid: 09c64dc38edddcd4c90dc4b76162c83f, type: 2}
+      stageCondition: 1
+      stagePercent: 25
+    - stageBuff: {fileID: 11400000, guid: 7ed360c224af3184e889b1e1d95b6a81, type: 2}
+      stageCondition: 1
+      stagePercent: 50
+    - stageBuff: {fileID: 11400000, guid: e1661d3233752e8409e68901b093fd91, type: 2}
+      stageCondition: 1
+      stagePercent: 75
+    - stageBuff: {fileID: 11400000, guid: 1f255e472cfff7243ae110cb39a115f3, type: 2}
+      stageCondition: 3
+      stagePercent: 90
+  playerBuffStagesThirst:
+    stagesList:
+    - stageBuff: {fileID: 11400000, guid: 359ebba875f030b4ca6fe1424cfdf0f6, type: 2}
+      stageCondition: 0
+      stagePercent: 0
+    - stageBuff: {fileID: 11400000, guid: e07fa0265cc4db54a84683959c21c78c, type: 2}
+      stageCondition: 1
+      stagePercent: 25
+    - stageBuff: {fileID: 11400000, guid: 3660c68a0d1aa4a468618739911108de, type: 2}
+      stageCondition: 1
+      stagePercent: 50
+    - stageBuff: {fileID: 11400000, guid: bdc54eb572e876046ac0a487dfc99eb2, type: 2}
+      stageCondition: 1
+      stagePercent: 75
+    - stageBuff: {fileID: 11400000, guid: e483cc4e7b64bae49bbe59b5aff26318, type: 2}
+      stageCondition: 3
+      stagePercent: 90
+  playerBuffStagesWeight:
+    stagesList:
+    - stageBuff: {fileID: 11400000, guid: 06b587a6481eb6647ba5029e337bdb27, type: 2}
+      stageCondition: 1
+      stagePercent: 25
+    - stageBuff: {fileID: 0}
+      stageCondition: 1
+      stagePercent: 50
+    - stageBuff: {fileID: 11400000, guid: 0252120568bddf64e8aeaef90e028e2d, type: 2}
+      stageCondition: 1
+      stagePercent: 75
+    - stageBuff: {fileID: 11400000, guid: 9b9313814cc7bf240b50d13144999430, type: 2}
+      stageCondition: 1
+      stagePercent: 100
+    - stageBuff: {fileID: 11400000, guid: 0931ab832b31d174487761b4cecc2ddf, type: 2}
+      stageCondition: 3
+      stagePercent: 100
   playerStatWeight: 0
   playerStatWeightMax: 50
   playerStatWeightClass: 0

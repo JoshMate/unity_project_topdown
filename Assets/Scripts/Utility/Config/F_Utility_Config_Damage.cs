@@ -8,6 +8,21 @@ using UnityEngine;
 public static class F_Utility_Config_Damage
 {
     // ---------------------------------------------------------------------------------------------
+    // Damage types
+    // ---------------------------------------------------------------------------------------------
+
+    // Damage types characters can resist, in the order they are listed on the character screen
+    public static readonly enumDamageType[] cfgDamageResistibleTypes =
+    {
+        enumDamageType.Melee,
+        enumDamageType.Bullet,
+        enumDamageType.Energy,
+        enumDamageType.Fire,
+        enumDamageType.Explosive,
+        enumDamageType.Toxic
+    };
+
+    // ---------------------------------------------------------------------------------------------
     // Damage numbers: text
     // ---------------------------------------------------------------------------------------------
 

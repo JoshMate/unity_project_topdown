@@ -170,7 +170,7 @@ MonoBehaviour:
   containerSoundOpen: {fileID: 8300000, guid: f36f842deb493d54e8d72766706e74f5, type: 3}
   containerSlotCount: 10
   containerDestroyWhenEmpty: 0
-  containerIsInfiniteSize: 0
+  containerIsInfiniteSize: 1
   containerTakeOnly: 0
   containerLootTables:
   - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
@@ -194,3 +194,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c450fc04f5c245d4a86b215bf5696ddc, type: 2}
   - {fileID: 11400000, guid: 09f0776e4a554b145b1a2872a9f575ea, type: 2}
   - {fileID: 11400000, guid: acc8e7925c56d5b49b190897e63ead92, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}
+  - {fileID: 11400000, guid: f176140941e61cc45a0918b83024e9c7, type: 2}

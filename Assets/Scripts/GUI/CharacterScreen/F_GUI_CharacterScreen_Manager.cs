@@ -1,11 +1,16 @@
 using UnityEngine;
 
+/// <summary>Opens and closes the character screen: the inventory, character info and container panels.</summary>
 public class F_GUI_CharacterScreen_Manager : MonoBehaviour
 {
     [Header("Object Refs")]
     public GameObject inventoryObject;
+    // Tabbed panel showing the player's stats, buffs and skills
+    public F_GUI_CharacterInfo characterInfoPanel;
     // Panel showing the open container's slots; closed whenever the character screen closes
     public F_GUI_Container containerScreen;
+    // Hides the HUD elements this screen replaces while it is open
+    public F_GUI_HUD_Manager hudManager;
 
     [Header("Public Checks")]
     public bool isMenuOpen = false;
@@ -26,8 +31,7 @@ public class F_GUI_CharacterScreen_Manager : MonoBehaviour
     /// <summary>Shows the character screen.</summary>
     public void OpenInventoryScreen()
     {
-        inventoryObject.SetActive(true);
-        isMenuOpen = true;
+        SetScreenVisible(true);
     }
 
     /// <summary>Hides the character screen and closes any open container.</summary>
@@ -38,8 +42,7 @@ public class F_GUI_CharacterScreen_Manager : MonoBehaviour
             containerScreen.CloseContainer();
         }
 
-        inventoryObject.SetActive(false);
-        isMenuOpen = false;
+        SetScreenVisible(false);
     }
 
     /// <summary>Opens the character screen (if needed) with the given container's slots shown.</summary>
@@ -58,5 +61,13 @@ public class F_GUI_CharacterScreen_Manager : MonoBehaviour
     private void Awake()
     {
         CloseInventoryScreen();
+    }
+
+    private void SetScreenVisible(bool isVisible)
+    {
+        inventoryObject.SetActive(isVisible);
+        characterInfoPanel.gameObject.SetActive(isVisible);
+        hudManager.SetMenuOpen(isVisible);
+        isMenuOpen = isVisible;
     }
 }

@@ -20,6 +20,17 @@ public enum enumGuiFrameStyle
     Screen
 }
 
+/// <summary>
+/// Tabs of the character info panel, shown in this order. To add one, add a value here and map it to its
+/// F_GUI_CharacterTab component in F_GUI_CharacterInfo.
+/// </summary>
+public enum enumCharacterTab
+{
+    Character,
+    Buffs,
+    Skills
+}
+
 /// <summary>Text looks, mapped to a font size, weight and colour from F_Utility_Config_Gui.</summary>
 public enum enumGuiTextStyle
 {

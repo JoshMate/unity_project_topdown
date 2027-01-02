@@ -102,7 +102,7 @@ public class F_Ent : MonoBehaviour
             F_Utility_Helper_Physics.AssignPhysicsLayer(gameObject, F_Utility_Config_Physics.cfgPhysicsLayerMover);
         }
         ApplyPassThroughFeatures();
-        if (GetComponent<F_Ent_HealthBar>() == null)
+        if (ShowsHealthBar && GetComponent<F_Ent_HealthBar>() == null)
         {
             gameObject.AddComponent<F_Ent_HealthBar>();
         }
@@ -132,6 +132,9 @@ public class F_Ent : MonoBehaviour
 
     // Whether this ent walks or slides around and so passes through walk-through ents; override to true for the player and npcs.
     protected virtual bool IsMover => false;
+
+    // Whether a health bar is drawn over this ent while it is damaged; override to false for ents whose health is shown elsewhere, such as the player.
+    protected virtual bool ShowsHealthBar => true;
 
     // Plays a random non-empty clip from the array at this ent, credited to whoever caused it, falling back when no clips are configured.
     private void PlayEntSound(AudioClip[] sounds, EnumSoundLoudness soundLoudness, GameObject soundOwner, AudioClip[] fallbackSounds = null)

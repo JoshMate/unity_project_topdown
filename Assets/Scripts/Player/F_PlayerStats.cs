@@ -12,16 +12,14 @@ public class F_PlayerStats : F_Character
     [Header("Constants Private")]
     private const int playerDefaultInventorySlotsAvailable = 9;
     private const float playerDefaultMaxCarryWeight = 50f;
-    // Weight class thresholds, expressed as a fraction of playerStatWeightMax.
-    private const float playerWeightThresholdLightWeight = 0.25f;
-    private const float playerWeightThresholdMediumWeight = 0.50f;
-    private const float playerWeightThresholdHeavyWeight = 0.75f;
-    private const float playerWeightThresholdTooMuchWeight = 1.00f;
     // Survival drain tuning.
-    private const float playerSurvivalStepAmount = 1f;
     private const float playerSurvivalLowStatRatio = 0.5f;
     private const float playerSurvivalFastDrainDivisor = 2f;
     private const float playerSurvivalStatFloor = 0f;
+
+    [Header("Constants Public")]
+    // Hunger and thirst lost each time they drain.
+    public const float playerSurvivalStepAmount = 1f;
 
     [Header("Player Object Refs")]
     public F_GUI_HUD_Manager playerRefHudManager;
@@ -35,10 +33,20 @@ public class F_PlayerStats : F_Character
     public float playerStatThirstMax;
     public float playerStatThirstDrainRateDelay;
 
+    [Header("Player Survival Buffs")]
+    // The buff the player has at each level of hunger and thirst
+    public F_Buff_Stages playerBuffStagesHunger;
+    public F_Buff_Stages playerBuffStagesThirst;
+
+    [Header("Player Weight Buffs")]
+    // The buff the player has at each weight class. Needs one stage per enumWeightClass value, in the same order, as
+    // these percentages also decide the weight class
+    public F_Buff_Stages playerBuffStagesWeight;
+
     [Header("Player Inventory Stats")]
     public float playerStatWeight;
     public float playerStatWeightMax = playerDefaultMaxCarryWeight;
-    // Carry-weight classification, driven by weight as a percentage of playerStatWeightMax. Used for future gameplay effects on the player.
+    // Carry-weight classification, set from the matching stage in playerBuffStagesWeight.
     public enumWeightClass playerStatWeightClass;
     public int playerStatInventorySlotsAvailable = playerDefaultInventorySlotsAvailable;
     public int playerStatInventorySlotsMax;
@@ -88,6 +96,18 @@ public class F_PlayerStats : F_Character
     /// <summary>The most weight the player can currently carry, including buffs.</summary>
     public float WeightMaxCurrent => playerStatWeightMax * GetStatMultiplier(enumBuffStat.MaxCarryWeight);
 
+    /// <summary>Seconds between each point of hunger lost; shorter while health is low.</summary>
+    public float HungerDrainDelayCurrent => GetSurvivalDrainDelay(playerStatHungerDrainRateDelay, entStatHealth, entStatHealthMax);
+
+    /// <summary>Seconds between each point of thirst lost; shorter while stamina is low.</summary>
+    public float ThirstDrainDelayCurrent => GetSurvivalDrainDelay(playerStatThirstDrainRateDelay, characterStatStamina, characterStatStaminaMax);
+
+    // Shortens a drain delay while the stat that speeds it up is low
+    private static float GetSurvivalDrainDelay(float drainDelay, float linkedStat, float linkedStatMax)
+    {
+        return linkedStat <= linkedStatMax * playerSurvivalLowStatRatio ? drainDelay / playerSurvivalFastDrainDivisor : drainDelay;
+    }
+
     /// <summary>Changes hunger by a signed amount, clamped between zero and the maximum.</summary>
     /// <param name="amount">Signed hunger change.</param>
     /// <returns>The signed amount hunger actually changed by.</returns>
@@ -134,6 +154,9 @@ public class F_PlayerStats : F_Character
     // The player persists after death to avoid breaking systems that reference it.
     protected override bool DestroyOnDeath => false;
 
+    // The HUD already shows the player's health.
+    protected override bool ShowsHealthBar => false;
+
     // Logs player death; death UI is out of scope for now.
     protected override void OnDeath()
     {
@@ -147,6 +170,9 @@ public class F_PlayerStats : F_Character
         UpdateWeightClass();
         HUDUpdate();
         FoodHungerUpdate();
+        playerBuffStagesHunger.Refresh(this, playerStatHunger, playerStatHungerMax);
+        playerBuffStagesThirst.Refresh(this, playerStatThirst, playerStatThirstMax);
+        playerBuffStagesWeight.Refresh(this, playerStatWeight, WeightMaxCurrent);
     }
 
     private void UpdateInventoryWeight()
@@ -157,78 +183,42 @@ public class F_PlayerStats : F_Character
         }
     }
 
-    // Recalculates playerStatWeightClass from the ratio of current weight to the buffed max weight.
+    // Sets playerStatWeightClass from the weight stage that the carried weight is in.
     private void UpdateWeightClass()
     {
-        float weightMaxCurrent = WeightMaxCurrent;
-        float weightPercent = weightMaxCurrent > 0f ? playerStatWeight / weightMaxCurrent : playerWeightThresholdTooMuchWeight;
-
-        if (weightPercent >= playerWeightThresholdTooMuchWeight)
+        int stageIndex = playerBuffStagesWeight.FindStageIndex(playerStatWeight, WeightMaxCurrent);
+        if (stageIndex != F_Buff_Stages.stagesIndexNone)
         {
-            playerStatWeightClass = enumWeightClass.TooMuchWeight;
-        }
-        else if (weightPercent >= playerWeightThresholdHeavyWeight)
-        {
-            playerStatWeightClass = enumWeightClass.HeavyWeight;
-        }
-        else if (weightPercent >= playerWeightThresholdMediumWeight)
-        {
-            playerStatWeightClass = enumWeightClass.MediumWeight;
-        }
-        else if (weightPercent >= playerWeightThresholdLightWeight)
-        {
-            playerStatWeightClass = enumWeightClass.LightWeight;
-        }
-        else
-        {
-            playerStatWeightClass = enumWeightClass.FreeWeight;
+            playerStatWeightClass = (enumWeightClass)stageIndex;
         }
     }
 
     // Update HUD
     private void HUDUpdate()
     {
-        UpdateStatBar(playerRefHudManager.healthBar, entStatHealth, entStatHealthMax);
-        UpdateStatBar(playerRefHudManager.staminaBar, characterStatStamina, characterStatStaminaMax);
-        UpdateStatBar(playerRefHudManager.hungerBar, playerStatHunger, playerStatHungerMax);
-        UpdateStatBar(playerRefHudManager.thirstBar, playerStatThirst, playerStatThirstMax);
-        UpdateStatBar(playerRefHudManager.toxicBar, characterStatToxic, characterStatToxicMax);
+        playerRefHudManager.healthBar.SetStat(entStatHealth, entStatHealthMax);
+        playerRefHudManager.staminaBar.SetStat(characterStatStamina, characterStatStaminaMax);
+        playerRefHudManager.hungerBar.SetStat(playerStatHunger, playerStatHungerMax);
+        playerRefHudManager.thirstBar.SetStat(playerStatThirst, playerStatThirstMax);
+        playerRefHudManager.toxicBar.SetStat(characterStatToxic, characterStatToxicMax);
 
         playerRefHudManager.weightBar.SetValue(playerStatWeight, WeightMaxCurrent,
             playerStatWeight.ToString("0.##", CultureInfo.InvariantCulture), WeightMaxCurrent.ToString("0.##", CultureInfo.InvariantCulture));
         playerRefHudManager.weightBar.SetWeightClass(playerStatWeightClass);
     }
 
-    // Stats are shown rounded up, so a bar never reads zero while some is left
-    private static void UpdateStatBar(F_GUI_HUD_Bar statBar, float value, float valueMax)
-    {
-        statBar.SetValue(value, valueMax, Math.Ceiling(value).ToString(), Math.Ceiling(valueMax).ToString());
-    }
-
     // Handle Food and Water Drain
     private void FoodHungerUpdate()
     {
         // Hunger
-        // Hunger Drains faster if Health is low
-        float hungerDrainRateDelayFinal = playerStatHungerDrainRateDelay;
-        if (entStatHealth <= entStatHealthMax * playerSurvivalLowStatRatio)
-        {
-            hungerDrainRateDelayFinal = playerStatHungerDrainRateDelay / playerSurvivalFastDrainDivisor;
-        }
-        if (Time.time > playerLastHungerDrainTime + hungerDrainRateDelayFinal)
+        if (Time.time > playerLastHungerDrainTime + HungerDrainDelayCurrent)
         {
             playerLastHungerDrainTime = Time.time;
             playerStatHunger = Math.Clamp(playerStatHunger - playerSurvivalStepAmount, playerSurvivalStatFloor, playerStatHungerMax);
         }
 
         // Thirst
-        // Thirst Drains faster if Stamina is below half
-        float thirstDrainRateDelayFinal = playerStatThirstDrainRateDelay;
-        if (characterStatStamina <= characterStatStaminaMax * playerSurvivalLowStatRatio)
-        {
-            thirstDrainRateDelayFinal = playerStatThirstDrainRateDelay / playerSurvivalFastDrainDivisor;
-        }
-        if (Time.time > playerLastThirstDrainTime + thirstDrainRateDelayFinal)
+        if (Time.time > playerLastThirstDrainTime + ThirstDrainDelayCurrent)
         {
             playerLastThirstDrainTime = Time.time;
             playerStatThirst = Math.Clamp(playerStatThirst - playerSurvivalStepAmount, playerSurvivalStatFloor, playerStatThirstMax);

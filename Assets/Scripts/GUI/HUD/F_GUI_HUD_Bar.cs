@@ -10,6 +10,8 @@ public class F_GUI_HUD_Bar : MonoBehaviour
     private const string barTextName = "Bar_Text";
     private const string barTextMaxName = "Bar_TextMax";
     private const string barCenterTextName = "Bar_CenterText";
+    // Every stat empties at zero
+    private const float barStatMin = 0f;
 
     [Header("Bar Settings")]
     public bool barTextDisplayMax;
@@ -36,6 +38,30 @@ public class F_GUI_HUD_Bar : MonoBehaviour
         bar.SetFill(valueMax > 0f ? value / valueMax : 0f);
         barText.text = valueText;
         barTextMax.text = barTextDisplayMax ? valueMaxText : string.Empty;
+    }
+
+    /// <summary>Shows a stat as whole numbers, with its current value on the left.</summary>
+    /// <param name="value">Current value of the stat.</param>
+    /// <param name="valueMax">Value at which the bar is full.</param>
+    public void SetStat(float value, float valueMax)
+    {
+        SetValue(value, valueMax, FormatStat(value), FormatStat(valueMax));
+    }
+
+    /// <summary>Shows a stat as whole numbers, with its minimum on the left, current value in the middle and maximum on the right.</summary>
+    /// <param name="value">Current value of the stat.</param>
+    /// <param name="valueMax">Value at which the bar is full.</param>
+    public void SetStatRange(float value, float valueMax)
+    {
+        barTextDisplayMax = true;
+        SetValue(value, valueMax, FormatStat(barStatMin), FormatStat(valueMax));
+        barCenterText.text = FormatStat(value);
+    }
+
+    // Rounded up, so a bar never reads zero while some is left
+    private static string FormatStat(float value)
+    {
+        return Mathf.CeilToInt(value).ToString();
     }
 
     /// <summary>Sets the colour of the bar's fill.</summary>

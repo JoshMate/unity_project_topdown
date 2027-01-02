@@ -101,6 +101,10 @@ public class F_Character_Buffs : MonoBehaviour
         return statMultiplier;
     }
 
+    /// <summary>Returns whether a buff is currently active on this character.</summary>
+    /// <param name="buff">The buff to look for.</param>
+    public bool HasBuff(F_Buff buff) => FindActiveBuff(buff) != null;
+
     private F_Buff_Active FindActiveBuff(F_Buff buff)
     {
         for (int buffIndex = 0; buffIndex < buffsActive.Count; buffIndex++)

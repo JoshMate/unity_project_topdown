@@ -482,6 +482,8 @@ public static class F_Utility_Helper_Gui
         scrollRect.scrollSensitivity = scrollSensitivity;
 
         RectTransform viewportRect = CreateRect(name + guiViewportSuffix, viewportParent);
+        // The scroll rect narrows the viewport around its pivot, so this keeps its right edge clear of the scrollbar
+        viewportRect.pivot = new Vector2(0f, 1f);
         StretchRect(viewportRect);
         AddImage(viewportRect, F_Utility_Config_Gui.cfgGuiColourInvisible, true);
         viewportRect.gameObject.AddComponent<RectMask2D>();

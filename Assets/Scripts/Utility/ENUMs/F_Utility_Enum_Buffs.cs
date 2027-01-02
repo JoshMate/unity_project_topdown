@@ -42,6 +42,15 @@ public enum enumBuffStat
     ResistanceToxic
 }
 
+/// <summary>How a stat is compared with a buff stage's percentage.</summary>
+public enum enumBuffStageCondition
+{
+    AtOrBelow,
+    Below,
+    Above,
+    AtOrAbove
+}
+
 /// <summary>What a buff change does to the character it is applied to.</summary>
 public enum enumBuffChangeType
 {

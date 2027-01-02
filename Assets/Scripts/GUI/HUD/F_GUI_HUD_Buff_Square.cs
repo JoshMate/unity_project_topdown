@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>One buff on the HUD: a square coloured by polarity with its icon, stack count (top right) and time left (underneath).</summary>
+/// <summary>One buff on the HUD or character screen: a square coloured by polarity with its icon, stack count (top right) and time left (underneath).</summary>
 public class F_GUI_HUD_Buff_Square : MonoBehaviour
 {
     [Header("Constants Private")]

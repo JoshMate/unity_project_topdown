@@ -13,6 +13,20 @@ public class F_GUI_HUD_Manager : MonoBehaviour
     public F_GUI_HUD_Bar toxicBar;
     public F_GUI_HUD_Bar weightBar;
 
+    [Header("Menu Refs")]
+    // HUD elements hidden while the character screen is open, because it shows the same information
+    public GameObject[] hudHiddenWhileMenuOpen;
+
+    /// <summary>Hides the HUD elements that the character screen replaces while it is open, and shows them again when it closes.</summary>
+    /// <param name="isMenuOpen">Whether the character screen is open.</param>
+    public void SetMenuOpen(bool isMenuOpen)
+    {
+        foreach (GameObject hudElement in hudHiddenWhileMenuOpen)
+        {
+            hudElement.SetActive(!isMenuOpen);
+        }
+    }
+
     private void Awake()
     {
         LayoutHealthBars();

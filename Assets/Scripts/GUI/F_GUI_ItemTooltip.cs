@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The shared tooltip shown beside the pointer for hovered items and buffs.</summary>
+/// <summary>The shared tooltip shown beside the pointer for hovered items, buffs and GUI elements with a tooltip trigger.</summary>
 public class F_GUI_ItemTooltip : MonoBehaviour
 {
     [Header("Constants Private")]
@@ -79,6 +79,20 @@ public class F_GUI_ItemTooltip : MonoBehaviour
 
         F_Buff buff = activeBuff.Definition;
         ShowContent(buff.buffName, buff.buffDescription, buff.buffArtIcon, activeBuff.GetTooltipDetails(), System.Array.Empty<F_Buff_Change>(), pointerScreenPosition);
+    }
+
+    /// <summary>Displays a hovered GUI element's tooltip and positions it beside the pointer.</summary>
+    /// <param name="tooltipTrigger">The hovered element; null hides the tooltip.</param>
+    /// <param name="pointerScreenPosition">The pointer position in screen pixels.</param>
+    public void Show(F_GUI_TooltipTrigger tooltipTrigger, Vector2 pointerScreenPosition)
+    {
+        if (tooltipTrigger == null)
+        {
+            Hide();
+            return;
+        }
+
+        ShowContent(tooltipTrigger.Title, tooltipTrigger.Description, null, tooltipTrigger.GetDetails(), System.Array.Empty<F_Buff_Change>(), pointerScreenPosition);
     }
 
     private void ShowContent(string title, string description, Sprite icon, IReadOnlyList<F_ItemTooltipDetail> details,
@@ -207,7 +221,8 @@ public class F_GUI_ItemTooltip : MonoBehaviour
     private float LayoutSections()
     {
         float contentWidth = Mathf.Max(1f, currentTooltipWidth - contentPadding * 2f);
-        float nameLeft = iconSize + sectionSpacing;
+        // Without an icon the name uses the full width
+        float nameLeft = itemIconImage.enabled ? iconSize + sectionSpacing : 0f;
         F_Utility_Helper_Gui.PlaceRect(itemIconImage.rectTransform, anchorTopLeft, new Vector2(contentPadding, -contentPadding), Vector2.one * iconSize);
         F_Utility_Helper_Gui.PlaceRect(itemNameText.rectTransform, anchorTopLeft, new Vector2(contentPadding + nameLeft, -contentPadding),
             new Vector2(contentWidth - nameLeft, iconSize));

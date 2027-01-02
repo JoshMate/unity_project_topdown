@@ -17,8 +17,6 @@ public class F_Logic_Cursor : MonoBehaviour
     public Transform cursorTransformItem;
     public TMP_Text  cursorText;
     public F_GUI_ItemTooltip itemTooltip;
-    // Shows the tooltip for the hovered buff while the menu is open
-    public F_GUI_HUD_Buffs hudBuffs;
     public F_GUI_ItemContextMenu itemContextMenu;
     public F_GUI_Inventory_Slot cursorModifierPickupSlot;
 
@@ -119,8 +117,23 @@ public class F_Logic_Cursor : MonoBehaviour
             List<RaycastResult> raycastResults = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointerData, raycastResults);
 
+            F_Buff_Active hoveredBuff = null;
+            F_GUI_TooltipTrigger hoveredTrigger = null;
             for (int resultIndex = 0; resultIndex < raycastResults.Count; resultIndex++)
             {
+                F_GUI_HUD_Buff_Square hoveredBuffSquare = raycastResults[resultIndex].gameObject.GetComponentInParent<F_GUI_HUD_Buff_Square>();
+                if (hoveredBuffSquare != null)
+                {
+                    hoveredBuff = hoveredBuffSquare.ShownBuff;
+                    break;
+                }
+
+                hoveredTrigger = raycastResults[resultIndex].gameObject.GetComponentInParent<F_GUI_TooltipTrigger>();
+                if (hoveredTrigger != null)
+                {
+                    break;
+                }
+
                 F_GUI_Inventory_Slot hoveredSlot = raycastResults[resultIndex].gameObject.GetComponentInParent<F_GUI_Inventory_Slot>();
                 if (hoveredSlot == null)
                 {
@@ -136,7 +149,7 @@ public class F_Logic_Cursor : MonoBehaviour
             SetHoveredContainer(null);
             SetHoveredItem(null);
             cursorText.text = string.Empty;
-            UpdateItemTooltip(hoveredItem, pointerScreenPosition);
+            UpdateItemTooltip(hoveredItem, hoveredBuff, hoveredTrigger, pointerScreenPosition);
             return;
         }
 
@@ -194,10 +207,10 @@ public class F_Logic_Cursor : MonoBehaviour
             cursorText.text = string.Empty;
         }
 
-        UpdateItemTooltip(hoveredItem, pointerScreenPosition);
+        UpdateItemTooltip(hoveredItem, null, null, pointerScreenPosition);
     }
 
-    private void UpdateItemTooltip(F_Item hoveredItem, Vector2 pointerScreenPosition)
+    private void UpdateItemTooltip(F_Item hoveredItem, F_Buff_Active hoveredBuff, F_GUI_TooltipTrigger hoveredTrigger, Vector2 pointerScreenPosition)
     {
         if (itemContextMenu != null && itemContextMenu.IsOpen)
         {
@@ -205,13 +218,13 @@ public class F_Logic_Cursor : MonoBehaviour
             return;
         }
 
-        // Buff squares sit over the world, so they take priority over items on the ground but not over inventory slots
-        F_Buff_Active hoveredBuff = characterScreenManager.isMenuOpen && hudBuffs != null && cursorHoveredInventorySlot == null
-            ? hudBuffs.GetBuffAtScreenPosition(pointerScreenPosition)
-            : null;
-        if (hoveredBuff != null)
+        if (characterScreenManager.isMenuOpen && hoveredBuff != null)
         {
             itemTooltip.Show(hoveredBuff, pointerScreenPosition);
+        }
+        else if (characterScreenManager.isMenuOpen && hoveredTrigger != null)
+        {
+            itemTooltip.Show(hoveredTrigger, pointerScreenPosition);
         }
         else if (characterScreenManager.isMenuOpen && hoveredItem != null)
         {

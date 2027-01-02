@@ -91,6 +91,16 @@ public static class F_Utility_Config_Gui
     // Constants Public: HUD weapon panel
     public const float cfgGuiWeaponPanelWidth = 480f;
 
+    // Constants Public: Character info panel
+    public const float cfgGuiTabHeight = 44f;
+    public const float cfgGuiStatRowHeight = 24f;
+    // Extra gap above and below each stat category's heading, and after the last category
+    public const float cfgGuiStatCategoryPadding = cfgGuiSpacingMedium;
+    // Where a stat row's label ends and its bar or value starts, as a fraction of the row's width
+    public const float cfgGuiStatLabelFraction = 0.35f;
+    // Where the value beside a stat's bar starts, as a fraction of the row's width
+    public const float cfgGuiStatBarEndFraction = 0.88f;
+
     // Constants Public: Monochrome palette
     public static readonly Color32 cfgGuiColourPanelBorder = new Color32(240, 240, 240, opaqueAlpha);
     public static readonly Color32 cfgGuiColourPanelFill = new Color32(27, 27, 27, opaqueAlpha);

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90accb25527368042a5a7d74f172070d, type: 3}
+  m_Name: OB_Buff_Weight_Stage_03_MediumWeight
+  m_EditorClassIdentifier: Assembly-CSharp::F_Buff
+  buffName: Medium Weight
+  buffDescription: The load is starting to show. You move slower and recover stamina
+    slower.
+  buffArtIcon: {fileID: 21300000, guid: 894472f77c9f6e845a7c917cd104df3e, type: 3}
+  buffPolarity: 1
+  buffDurationBase: 10
+  buffDurationAdd: 10
+  buffDurationMax: 10
+  buffDurationTickDelay: 1
+  buffStackMax: 1
+  buffStackBehaviour: 2
+  buffFeatureIsInfiniteDuration: 1
+  buffAlterHealth: 0
+  buffAlterStamina: 0
+  buffAlterHunger: 0
+  buffAlterThirst: 0
+  buffAlterToxic: 0
+  buffEffectSpeed: 0.9
+  buffEffectMaxCarryWeight: 1
+  buffEffectStaminaRegenRate: 0.8
+  buffEffectStaminaRegenStartDelay: 1
+  buffEffectHealsReceived: 1
+  buffEffectDamageDealtMelee: 1
+  buffEffectDamageDealtBullet: 1
+  buffEffectDamageDealtEnergy: 1
+  buffEffectDamageDealtFire: 1
+  buffEffectDamageDealtExplosive: 1
+  buffEffectDamageDealtToxic: 1
+  buffEffectDamageDealtTypeless: 1
+  buffEffectResistanceMelee: 1
+  buffEffectResistanceBullet: 1
+  buffEffectResistanceEnergy: 1
+  buffEffectResistanceFire: 1
+  buffEffectResistanceExplosive: 1
+  buffEffectResistanceToxic: 1

@@ -95,25 +95,54 @@ public class F_Buff_Active
             new F_ItemTooltipDetail(buffTooltipLabelStacks, string.Format(buffTooltipStacksFormat, buffStacks, buffDefinition.buffStackMax))
         };
 
-        string tickSuffix = string.Format(CultureInfo.InvariantCulture, buffTooltipTickSuffixFormat, buffDefinition.TickDelay);
-        AddEffectDetail(tooltipDetails, buffTooltipLabelHealth, buffDefinition.buffAlterHealth * buffStacks, tickSuffix);
-        AddEffectDetail(tooltipDetails, buffTooltipLabelStamina, buffDefinition.buffAlterStamina * buffStacks, tickSuffix);
-        AddEffectDetail(tooltipDetails, buffTooltipLabelHunger, buffDefinition.buffAlterHunger * buffStacks, tickSuffix);
-        AddEffectDetail(tooltipDetails, buffTooltipLabelThirst, buffDefinition.buffAlterThirst * buffStacks, tickSuffix);
-        AddEffectDetail(tooltipDetails, buffTooltipLabelToxic, buffDefinition.buffAlterToxic * buffStacks, tickSuffix);
+        AddAlterDetail(tooltipDetails, buffTooltipLabelHealth, buffDefinition.buffAlterHealth);
+        AddAlterDetail(tooltipDetails, buffTooltipLabelStamina, buffDefinition.buffAlterStamina);
+        AddAlterDetail(tooltipDetails, buffTooltipLabelHunger, buffDefinition.buffAlterHunger);
+        AddAlterDetail(tooltipDetails, buffTooltipLabelThirst, buffDefinition.buffAlterThirst);
+        AddAlterDetail(tooltipDetails, buffTooltipLabelToxic, buffDefinition.buffAlterToxic);
 
         // Every buff stat is listed from its enum, so new stats appear without changes here
         foreach (enumBuffStat buffStat in buffTooltipStats)
         {
-            float percentChange = (GetStatMultiplier(buffStat) - 1f) * buffTooltipPercentScale;
-            AddEffectDetail(tooltipDetails, F_Utility_Helper_Gui.FormatDisplayName(buffStat.ToString()), percentChange, buffTooltipPercentSuffix);
+            AddMultiplierDetail(tooltipDetails, F_Utility_Helper_Gui.FormatDisplayName(buffStat.ToString()), buffStat);
         }
 
         return tooltipDetails;
     }
 
-    // Lists a signed change coloured by its sign, skipping stats the buff doesn't affect
-    private static void AddEffectDetail(List<F_ItemTooltipDetail> tooltipDetails, string statLabel, float statChange, string valueSuffix)
+    /// <summary>Lists what this buff multiplies a stat by, as a percentage change; adds nothing when it doesn't affect the stat.</summary>
+    /// <param name="tooltipDetails">The list to add to.</param>
+    /// <param name="label">The text before the change.</param>
+    /// <param name="buffStat">The stat being multiplied.</param>
+    /// <param name="isLowerBetter">Whether a decrease is good, which swaps the colours.</param>
+    public void AddMultiplierDetail(List<F_ItemTooltipDetail> tooltipDetails, string label, enumBuffStat buffStat, bool isLowerBetter = false)
+    {
+        AddEffectDetail(tooltipDetails, label, (GetStatMultiplier(buffStat) - 1f) * buffTooltipPercentScale, buffTooltipPercentSuffix, isLowerBetter);
+    }
+
+    /// <summary>Lists what this buff adds to a stat every tick, across all stacks; adds nothing when it doesn't affect the stat.</summary>
+    /// <param name="tooltipDetails">The list to add to.</param>
+    /// <param name="label">The text before the change.</param>
+    /// <param name="alterPerStack">The definition's Buff Alter value for the stat.</param>
+    /// <param name="isLowerBetter">Whether a decrease is good, which swaps the colours.</param>
+    public void AddAlterDetail(List<F_ItemTooltipDetail> tooltipDetails, string label, float alterPerStack, bool isLowerBetter = false)
+    {
+        AddTickDetail(tooltipDetails, label, alterPerStack * buffStacks, buffDefinition.TickDelay, isLowerBetter);
+    }
+
+    /// <summary>Lists a change that repeats, e.g. "-1 every 30s"; adds nothing when the change is zero.</summary>
+    /// <param name="tooltipDetails">The list to add to.</param>
+    /// <param name="label">The text before the change.</param>
+    /// <param name="tickChange">Signed change per tick.</param>
+    /// <param name="tickDelay">Seconds between ticks.</param>
+    /// <param name="isLowerBetter">Whether a decrease is good, which swaps the colours.</param>
+    public static void AddTickDetail(List<F_ItemTooltipDetail> tooltipDetails, string label, float tickChange, float tickDelay, bool isLowerBetter = false)
+    {
+        AddEffectDetail(tooltipDetails, label, tickChange, string.Format(CultureInfo.InvariantCulture, buffTooltipTickSuffixFormat, tickDelay), isLowerBetter);
+    }
+
+    // Lists a signed change coloured by whether it is good, skipping stats that aren't affected
+    private static void AddEffectDetail(List<F_ItemTooltipDetail> tooltipDetails, string statLabel, float statChange, string valueSuffix, bool isLowerBetter)
     {
         if (Mathf.Approximately(statChange, 0f))
         {
@@ -121,7 +150,7 @@ public class F_Buff_Active
         }
 
         string changeText = statChange.ToString(buffTooltipChangeFormat, CultureInfo.InvariantCulture) + valueSuffix;
-        tooltipDetails.Add(new F_ItemTooltipDetail(statLabel, F_Utility_Helper_Gui.ColourTextBySign(changeText, statChange)));
+        tooltipDetails.Add(new F_ItemTooltipDetail(statLabel, F_Utility_Helper_Gui.ColourTextBySign(changeText, isLowerBetter ? -statChange : statChange)));
     }
 
     /// <summary>Counts down the timer and applies every tick that is due.</summary>

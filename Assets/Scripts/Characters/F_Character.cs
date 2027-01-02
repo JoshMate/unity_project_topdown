@@ -56,6 +56,8 @@ public class F_Character : F_Ent
     [Header("Constants Private")]
     private const float characterStaminaRegenStartDelay = 2f;
     private const float characterStaminaStepAmount = 1f;
+    // Keeps stamina per second finite when a step delay is zero
+    private const float characterStaminaStepDelayMin = 0.001f;
     private const float characterStatFloor = 0f;
     private const float characterResistanceMin = 0f;
     private const float characterResistanceMax = 1f;
@@ -94,6 +96,33 @@ public class F_Character : F_Ent
 
     /// <summary>Whether this character has stamina left to sprint with.</summary>
     public bool CanSprint => characterStatStaminaIsInfinite || characterStatStamina > characterStatFloor;
+
+    /// <summary>Normal movement speed, including buffs.</summary>
+    public float SpeedMoveCurrent => characterStatSpeedMove * GetStatMultiplier(enumBuffStat.Speed);
+
+    /// <summary>Movement speed while sprinting, including buffs.</summary>
+    public float SpeedSprintCurrent => characterStatSpeedSprint * GetStatMultiplier(enumBuffStat.Speed);
+
+    /// <summary>Movement speed while sneaking, including buffs.</summary>
+    public float SpeedSneakCurrent => SpeedMoveCurrent * F_Utility_Config_Stealth.cfgStealthSneakSpeedMultiplier;
+
+    /// <summary>Seconds without using stamina before it starts regenerating, before buffs.</summary>
+    public float StaminaRegenStartDelayBase => characterStaminaRegenStartDelay;
+
+    /// <summary>Seconds without using stamina before it starts regenerating, including buffs.</summary>
+    public float StaminaRegenStartDelayCurrent => StaminaRegenStartDelayBase * GetStatMultiplier(enumBuffStat.StaminaRegenStartDelay);
+
+    /// <summary>Stamina regenerated per second while resting, before buffs.</summary>
+    public float StaminaRegenPerSecondBase => GetStaminaPerSecond(characterStatStaminaRegenDelay);
+
+    /// <summary>Stamina regenerated per second while resting, including buffs.</summary>
+    public float StaminaRegenPerSecond => StaminaRegenPerSecondBase * GetStatMultiplier(enumBuffStat.StaminaRegenRate);
+
+    /// <summary>Stamina drained per second while sprinting.</summary>
+    public float StaminaSprintDrainPerSecond => characterStatStaminaIsInfinite ? characterStatFloor : GetStaminaPerSecond(characterStatStaminaSprintDrainDelay);
+
+    // Converts the seconds between stamina steps into stamina per second
+    private static float GetStaminaPerSecond(float stepDelay) => characterStaminaStepAmount / Mathf.Max(characterStaminaStepDelayMin, stepDelay);
 
     /// <summary>Returns whether this character currently has at least the given amount of stamina (always true with infinite stamina).</summary>
     /// <param name="staminaAmount">The stamina an action requires.</param>
@@ -254,17 +283,15 @@ public class F_Character : F_Ent
     /// <returns>The speed this character should currently move at.</returns>
     public float GetCurrentMoveSpeed()
     {
-        float baseSpeed = characterStatusIsSprinting && CanSprint ? characterStatSpeedSprint : characterStatSpeedMove;
-        baseSpeed *= GetStatMultiplier(enumBuffStat.Speed);
+        float baseSpeed = characterStatusIsSprinting && CanSprint ? SpeedSprintCurrent : SpeedMoveCurrent;
         return characterStatusIsSneaking ? baseSpeed * F_Utility_Config_Stealth.cfgStealthSneakSpeedMultiplier : baseSpeed;
     }
 
     // Handles stamina regeneration while resting and drain while sprinting.
     private void StaminaUpdate()
     {
-        float regenStartDelay = characterStaminaRegenStartDelay * GetStatMultiplier(enumBuffStat.StaminaRegenStartDelay);
         float regenRateMultiplier = GetStatMultiplier(enumBuffStat.StaminaRegenRate);
-        if (!characterStatusIsSprinting && regenRateMultiplier > 0f && Time.time > characterLastStaminaUseTime + regenStartDelay)
+        if (!characterStatusIsSprinting && regenRateMultiplier > 0f && Time.time > characterLastStaminaUseTime + StaminaRegenStartDelayCurrent)
         {
             if (Time.time > characterLastStaminaRegenTime + characterStatStaminaRegenDelay / regenRateMultiplier)
             {

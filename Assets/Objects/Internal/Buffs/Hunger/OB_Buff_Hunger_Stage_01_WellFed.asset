@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90accb25527368042a5a7d74f172070d, type: 3}
+  m_Name: OB_Buff_Hunger_Stage_01_WellFed
+  m_EditorClassIdentifier: Assembly-CSharp::F_Buff
+  buffName: Well Fed
+  buffDescription: A full stomach. Healing is more effective.
+  buffArtIcon: {fileID: 21300000, guid: 9414d8deb6edea140b745f4c43845d76, type: 3}
+  buffPolarity: 0
+  buffDurationBase: 10
+  buffDurationAdd: 10
+  buffDurationMax: 10
+  buffDurationTickDelay: 1
+  buffStackMax: 1
+  buffStackBehaviour: 2
+  buffFeatureIsInfiniteDuration: 1
+  buffAlterHealth: 0
+  buffAlterStamina: 0
+  buffAlterHunger: 0
+  buffAlterThirst: 0
+  buffAlterToxic: 0
+  buffEffectSpeed: 1
+  buffEffectMaxCarryWeight: 1
+  buffEffectStaminaRegenRate: 1
+  buffEffectStaminaRegenStartDelay: 1
+  buffEffectHealsReceived: 1.25
+  buffEffectDamageDealtMelee: 1
+  buffEffectDamageDealtBullet: 1
+  buffEffectDamageDealtEnergy: 1
+  buffEffectDamageDealtFire: 1
+  buffEffectDamageDealtExplosive: 1
+  buffEffectDamageDealtToxic: 1
+  buffEffectDamageDealtTypeless: 1
+  buffEffectResistanceMelee: 1
+  buffEffectResistanceBullet: 1
+  buffEffectResistanceEnergy: 1
+  buffEffectResistanceFire: 1
+  buffEffectResistanceExplosive: 1
+  buffEffectResistanceToxic: 1
